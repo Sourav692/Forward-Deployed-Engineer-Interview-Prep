@@ -3,14 +3,7 @@
 
 ## Start with the plan that assumed access
 
-- Rothbury Telecom, a fictional broadband provider, asks for an assistant that helps its 120 support agents answer tickets. It should find the right knowledge base article and draft a reply inside the ticketing system.
-- The head of support wants it live in six weeks. You have one other engineer.
-
-- Your first plan looks tidy. Week one, discovery. Weeks two to four, build. Week five, pilot. Week six, hand over.
-- Every line after week one assumes you can read the ticketing system's API and export the knowledge base on day three.
-
-- On day three neither is possible. Ticketing API access needs a service account, and Rothbury's security team takes ten working days to approve one.
-- Call this **the borrowed-access plan**: a schedule that depends on access someone else must grant, with no date or owner for the grant.
+Rothbury wants cited reply drafts in its ticketing system for 120 agents in six weeks. You have one other engineer. Make access a dated dependency and put useful work ahead of the first integration.
 
 > **What you'll learn**
 >
@@ -22,18 +15,13 @@
 
 ## Discover: the work, the data and who grants access
 
-Spend the first three days on four questions.
-
-- **What does success mean?** The head of support measures average handling time and tickets reopened within seven days. Take a baseline from the last three months: 14 minutes per ticket and 11% reopened.
-- **What is the work?** Sort a month of tickets by intent. Five intents, including router setup and billing date changes, make up 45% of volume. Start there.
-- **What is the data?** The knowledge base holds 1,800 articles. 240 are internal only: engineering notes agents may read but customers must never see quoted. About 30% of articles are more than two years old.
-- **Who grants what, and when?** List every access you need, its owner and the lead time. The ticketing API needs a service account (security, ten working days). The knowledge base export needs the content owner's approval (two days). Request both on day one.
-
-That last list is the one most plans skip. Put each grant on the plan as a dated dependency with an owner.
+- **Baseline and scope.** Start from 14 minutes per ticket and 11% reopened within seven days. Five intents cover 45% of ticket volume.
+- **Evidence and visibility.** Of 1,800 articles, 240 are internal-only and about 30% are over two years old. Check currency and disclosure separately.
+- **Access.** Request the ticketing service account and knowledge-base export on day one. Security needs ten working days for the first. The content owner needs two days for the second.
 
 ## Design: a plan that works before access arrives
 
-Figure 1 shows the assistant you agree with Rothbury.
+Build the evaluation set before integration. Use 200 cases with intent, expert citation and the reply that resolved the issue. Retain visibility with every article: customer-safe text can enter the draft, internal content can appear as a separate agent reference. Write an internal note and leave sending to the human agent.
 
 ```mermaid
 flowchart LR
@@ -48,13 +36,6 @@ flowchart LR
 
 *Figure 1: The support assistant. Each article carries its visibility label from export to draft, and every reply goes through an agent.*
 
-Two design choices matter most:
-
-- **Visibility travels with the article.** The index stores whether each article is customer-safe or internal. The draft may quote only customer-safe text. Internal articles appear to the agent as references beside the draft, never inside it.
-- **The assistant writes an internal note, not a reply.** An agent reads, edits and sends. The assistant cannot post to a customer.
-
-The plan orders work so that each week has something to do even if access is late.
-
 | Week | Engineer 1 | Engineer 2 | Depends on |
 | --- | --- | --- | --- |
 | 1 | Discovery, baselines, access requests | Evaluation set: 200 resolved tickets from an approved CSV export | Nothing new |
@@ -65,8 +46,6 @@ The plan orders work so that each week has something to do even if access is lat
 | 6 | Fixes, runbook | Handover, decision on roll-out | Support operations owner |
 
 *Table 1: The six-week plan. The right-hand column turns each access grant into a visible dependency.*
-
-- The evaluation set comes first because it needs no new access and decides every later choice. Each of the 200 tickets has the intent, the article an expert would cite and the reply that resolved it.
 
 ## A constraint changes: week three
 

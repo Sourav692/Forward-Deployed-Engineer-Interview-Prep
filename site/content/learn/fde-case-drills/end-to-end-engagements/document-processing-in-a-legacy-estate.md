@@ -3,13 +3,7 @@
 
 ## Start with the average that hid the money
 
-- Selsey Water, a fictional water company, receives about 9,000 supplier invoices a month. Most arrive on paper and are scanned in the post room.
-- Clerks type twelve fields from each into a legacy enterprise resource planning (ERP) system that pays suppliers. Selsey asks you to automate the typing.
-
-- After six weeks the pilot reports 97% field accuracy on a test set of 500 invoices. The finance director is ready to switch off manual entry.
-- Then a clerk notices that an invoice from a Belgian supplier for €1.284,50 was prepared for payment as €128,450.00. She checks a few more and finds two other wrong amounts in one morning.
-
-- The 97% was true. It averaged twelve fields, and the errors were not spread evenly. Call this **the average that hid the money**: one accuracy figure across all fields that conceals where the costly errors sit.
+Selsey scans about 9,000 supplier invoices a month and keys 12 fields into its legacy ERP. The pilot scored 97% on 500 invoices, yet it prepared a €1.284,50 invoice for payment as €128,450.00. Review errors by field before enabling import.
 
 > **What you'll learn**
 >
@@ -21,17 +15,13 @@
 
 ## Discover: the documents, the ERP and the network
 
-Three constraints shape everything, so confirm each in the first week.
-
-- **The documents.** Scans from two post-room machines at 200 dots per inch, some faxed copies, some with handwritten corrections. About 15% of suppliers are in Europe and write amounts with a decimal comma, such as 1.284,50.
-- **The ERP.** A twenty-year-old system with no API. It imports a fixed-format batch file each night and runs its own checks, including a match of invoice to purchase order and goods receipt. Finance trusts those checks and audit relies on them.
-- **The network.** No outbound internet from the finance network. Hosted model APIs are out of reach. Anything you run must be installed inside, with packages and model files brought in through Selsey's approved transfer process.
-
-Ask the finance team one more question: which errors cost most? Their answer: a wrong amount or bank detail pays the wrong money. A wrong delivery address costs a phone call.
+- **Documents.** Sample both 200 dpi scanners, faint pages and handwritten corrections. About 15% of suppliers are in Europe, so include decimal commas and thousands separators in the test set.
+- **ERP.** Get the batch file contract, import schedule and rejection report from the owner.
+- **Network.** Confirm which files and output can move, where the models run and how updates enter the estate.
 
 ## Design: extract inside, import through the front door
 
-- Figure 1 shows the pipeline you agree with Selsey's IT and finance teams.
+Run OCR and extraction within the approved network. Validate types, arithmetic and business rules before creating the existing ERP batch file. Review doubtful or high-impact values before import. Reconcile accepted and rejected rows against the submitted file.
 
 ```mermaid
 flowchart LR
@@ -46,13 +36,6 @@ flowchart LR
 ```
 
 *Figure 1: Selsey's pipeline. Extraction runs inside the network, every entry goes through the ERP's normal import and checks, and failed checks go to a clerk.*
-
-Four decisions carry the design:
-
-- **Run extraction inside.** Optical character recognition (OCR) and a self-hosted extraction model run on servers in Selsey's data centre. You trade some accuracy against hosted models for no data leaving the network, and you plan updates through the transfer process.
-- **Import through the existing batch file.** Write the same file the ERP already reads, so its purchase order match and audit trail still apply. Writing straight to the ERP's database would skip both.
-- **Check fields before import.** Validate formats, arithmetic and the purchase order number against an ERP extract refreshed each night.
-- **Keep a clerk in the path.** Anything that fails a check goes to a review queue with the scan beside the extracted fields.
 
 ## A constraint changes: errors cluster in payment amounts
 

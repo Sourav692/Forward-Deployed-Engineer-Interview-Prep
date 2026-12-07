@@ -17,15 +17,9 @@ tags: [simulation, production readiness, pilots, secrets, recovery, AI cost]
 
 ## Start with the request from Ingleby Pharma
 
-- Ingleby Pharma, a fictional drug maker, runs a medical information team. Its specialists answer questions from doctors and pharmacists about Ingleby's products, using only approved documents. Your team built a pilot assistant in four weeks. It drafts each answer with citations, and a specialist reviews it before it goes out.
-
-Twelve UK specialists used it and liked it. The vice president for medical affairs writes:
+Ingleby's four-week pilot drafted cited medical-information replies for 12 UK specialists to approve. The expansion request adds operating and audit obligations. Every shortcut needs a decision and a named owner before wider rollout.
 
 > "This is exactly what we need. Let's put it in front of all 180 specialists across our six countries. Can we start next month?"
-
-- The pilot had been built to learn, not to last. It used one API key, stored in the code repository. It read documents through one service account that could see the whole document store, drafts included.
-- When it crashed, an engineer on your team restarted it by hand. Its quality rested on 40 questions checked by hand.
-- Call this **the pilot promoted by announcement**: a prototype that becomes production because someone senior says so, with every shortcut still inside.
 
 > **What you'll learn**
 >
@@ -36,8 +30,7 @@ Twelve UK specialists used it and liked it. The vice president for medical affai
 
 ## Discover: list every shortcut and what it risks
 
-- Shortcuts are how a pilot finishes in four weeks. The problem is not that they exist. It is that nobody lists them, so they survive by default.
-- Your first task was to write them down with the specialists' lead and Ingleby's IT security contact, as in Table 1.
+List what was shared, manual or untested during the pilot, and what could go wrong at proposed scale. Carry forward safe choices deliberately. A single region suits the UK start, and prompt changes can use the release process before you need a dedicated admin screen.
 
 | Shortcut | Fine in the pilot because | Risk in production | Fix |
 | --- | --- | --- | --- |
@@ -49,13 +42,9 @@ Twelve UK specialists used it and liked it. The vice president for medical affai
 
 *Table 1: Ingleby's pilot shortcuts. Each row names why it was acceptable and when it stops being acceptable.*
 
-- Two shortcuts were fine to keep. The pilot ran on a single region, which suited a UK launch. It had no admin screen, and prompt changes went through your release process instead.
-
 ## Design: what production means for Ingleby
 
-- Production readiness is a set of conditions agreed with the people who will run and audit the service.
-- At Ingleby they were: no shared credentials, access limited to approved documents, automatic recovery with a named owner, an evaluation gate on every change, monitoring of quality and cost, and a runbook Ingleby's support team could use.
-- Figure 1 shows the design.
+Require scoped identities, approved-document access, recovery with an owner, evaluation before changes, monitoring of quality and cost, and a support runbook. Expand the set from 40 to 200 real questions across the six countries, with approved answers and expected references.
 
 ```mermaid
 flowchart LR
@@ -69,8 +58,6 @@ flowchart LR
 ```
 
 *Figure 1: Ingleby's production design. Dotted lines are controls around the service. The pilot had none of them.*
-
-- The evaluation set grew from 40 to 200 questions, drawn from real enquiries in all six countries. Each question had an approved answer and the documents it should cite.
 
 ## A constraint changes: launch tomorrow, and the bill
 

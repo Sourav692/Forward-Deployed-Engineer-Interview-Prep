@@ -17,14 +17,7 @@ tags: [simulation, integration, data ownership, identifier mapping, rate limits,
 
 ## Start with three versions of every customer
 
-- Bewick Telecom, a fictional business broadband provider, has 48,000 business customers.
-- Sales work in a customer relationship management (CRM) system, finance bills from an enterprise resource planning (ERP) system, and support agents use a separate support desk.
-- The head of customer operations asks: "Our people see three versions of each customer. Make them match."
-
-- A contractor had tried this the year before with a script that copied every changed field to the other two systems, in every direction. A support agent corrected a contact's postal address in the support desk.
-- The script copied it to the ERP as the billing address, and the next month's invoices for that customer went to a site they had left. Finance switched the script off after two weeks.
-
-- Every system wrote to every other system, and nobody decided which one was right. Call this **the three-way echo**: a sync with no owners, which spreads each mistake to every copy.
+Bewick has 48,000 customers and overlapping records in CRM, ERP and support. Resolve ownership at the field level and connect identifiers before you copy updates.
 
 > **What you'll learn**
 >
@@ -36,8 +29,7 @@ tags: [simulation, integration, data ownership, identifier mapping, rate limits,
 
 ## Discover: who owns each field
 
-- Start with fields, not systems. For each field the three systems share, ask which team creates it, which team is accountable when it is wrong, and which system records the real event.
-- Table 1 is the result after a day of interviews with sales, finance and support leads.
+Ask who creates each fact and who fixes it when it is wrong. CRM owns contact details, so support sends a correction request instead of overwriting the contact. Size for about 1,200 changed records a day as well as the initial backfill.
 
 | Field | Owning system | Why | Flows to |
 | --- | --- | --- | --- |
@@ -48,18 +40,9 @@ tags: [simulation, integration, data ownership, identifier mapping, rate limits,
 
 *Table 1: One owner per field. Every other system reads a copy, and a copy is never edited.*
 
-- Two findings change the scope. First, contacts edited in the support desk must go back to sales as a request, not as a write, because the CRM owns them.
-- Second, about 1,200 customer records change each day across the three systems, so the sync must handle a steady flow as well as a one-off backfill.
-
 ## Design: a crosswalk and one-way flows
 
-- The three systems use different identifiers: a CRM account ID, an ERP customer number and a support organisation ID. None holds the others.
-- The design adds a **crosswalk**, a table with one row per real customer, holding each system's identifier, how the match was made, its confidence, and who confirmed it.
-
-Matching runs in two tiers:
-
-1. **Deterministic.** Match on the company registration number, then the value added tax (VAT) number. These link about 44,000 of the 48,000 customers.
-2. **Fuzzy.** Name and postcode similarity for the rest. A fuzzy match goes to a review queue for a finance analyst. It never links on its own.
+Give each real customer a crosswalk row with all three source IDs, match reason, confidence and reviewer. Registration and VAT numbers link roughly 44,000 customers. Send fuzzy matches to review. Read changes after each source watermark, use idempotent updates keyed by crosswalk ID, and log before and after changes.
 
 ```mermaid
 flowchart LR
@@ -75,9 +58,6 @@ flowchart LR
 ```
 
 *Figure 1: The sync design. Every write goes through the crosswalk and the write log, which is what makes the later recovery possible.*
-
-- Each change is read from its owning system since a stored watermark, looked up in the crosswalk, and written to the other systems as an idempotent update keyed by the crosswalk ID.
-- Repeating a write gives the same result. The write log keeps the before and after value of every field the sync touches.
 
 ## The constraint changes: a quota cut and a wrong merge
 

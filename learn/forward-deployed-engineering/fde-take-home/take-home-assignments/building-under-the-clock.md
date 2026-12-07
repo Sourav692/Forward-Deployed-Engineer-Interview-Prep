@@ -17,12 +17,7 @@ tags: [take-home, walking skeleton, evaluation, testing, time box]
 
 ## Start with the infrastructure detour
 
-- A candidate scopes the Whitby Outdoor brief well. The slice is drafting replies with policy citations, a hand-off list and a 30-email evaluation, as in [scoping the brief](scoping-the-brief.md).
-
-- Then they open a tutorial for a vector database. Six policy pages need chunking, embedding and an index, they reason, because that is how retrieval systems are built. They add an orchestration framework they have not used before.
-- At the two-hour mark the index works, the framework throws a version error, and no email has produced a draft. The evaluation and the README share the last 40 minutes.
-
-- Call this **the infrastructure detour**: spending the build time on parts the slice does not need, with tools you are learning on the clock, while the path from input to output never runs.
+Whitby's four-hour slice needs a cited draft, a hand-off list and a 30-email evaluation. A new database and orchestration framework consumed time before one email could complete. Run one real path first and add dependencies only when a test justifies them.
 
 > **What you'll learn**
 >
@@ -32,19 +27,11 @@ tags: [take-home, walking skeleton, evaluation, testing, time box]
 > - Test the deterministic parts and keep the model behind one function.
 > - Decide at the two-hour checkpoint whether to push on, narrow or cut.
 
+**Related lessons.** [scoping the brief](scoping-the-brief.md).
+
 ## Get a walking skeleton running first
 
-- A walking skeleton is the thinnest version of the whole path that runs from end to end.
-- Every part exists, and most are crude. *The Pragmatic Programmer* calls the same idea tracer bullets: code that goes all the way to the target first, so you can see where it lands and adjust.
-
-For Whitby, the skeleton in the first hour looks like this:
-
-- Read one email from the sample file.
-- Pick a policy section by matching a few keywords.
-- Send the email and that section to the model with a short prompt.
-- Print the draft and the section it cites.
-
-None of it is good yet. All of it runs. From then on, every change improves a working path instead of building a part you hope will connect later.
+Get one email through input, policy lookup, draft or hand-off, and observable output. Use the same entry point the reviewer will run. Then add the first evaluation cases and improve the components where evidence is weakest.
 
 ```mermaid
 flowchart LR
@@ -61,8 +48,7 @@ flowchart LR
 
 ## Choose the simplest tools that meet the slice
 
-- Use what you already know. A take-home is not the place to learn a framework, because each hour spent on its errors is an hour not spent on the slice.
-- Then size each part to the data in the pack, not to an imagined production load.
+Six policy pages can fit a simple lookup or careful prompt context. Use tools you can explain and run from a clean checkout. Add an index only if evidence demands better retrieval. Keep the fixture and evaluation executable without external accounts where possible.
 
 | Part | Simplest choice for Whitby | When you would need more |
 | --- | --- | --- |
@@ -73,8 +59,6 @@ flowchart LR
 | Orchestration | Plain function calls. | Several steps with branches and retries you cannot follow in plain code. |
 
 *Table 1: Size each part to the pack. The right-hand column is your answer when the follow-up asks "how would this scale?"*
-
-- Choosing the simple option is not a gap if you can say when you would switch. Write the right-hand column into the README as next steps.
 
 ## Start the evaluation in the first hour
 

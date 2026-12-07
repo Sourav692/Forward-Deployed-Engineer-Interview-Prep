@@ -17,13 +17,7 @@ tags: [take-home, interview, scoring, scope, evaluation]
 
 ## Start with the overtime showcase
 
-- A candidate receives a take-home from an FDE team. The brief is for Whitby Outdoor, a retailer that sells walking and camping gear online. It asks for a tool that drafts replies to customer support emails using the retailer's returns, delivery and warranty policies.
-- The brief includes 150 anonymised emails and six policy pages, and suggests four hours.
-
-- The candidate spends eleven hours. The submission has a login page, a streaming chat window, dark mode and a container set-up. The README explains how to install it. It does not say how good the drafts are, which emails the tool should not answer, or why any choice was made.
-
-- The reviewer opens the app, pastes in an email about a broken tent pole and gets a confident reply that offers a refund the warranty policy does not allow.
-- Nothing in the submission would have caught it. Call this **the overtime showcase**: spending extra hours on surface the reviewer does not score, while the evidence they do score is missing.
+Whitby provides 150 anonymised emails, six policy pages and four suggested hours. A candidate spends eleven hours building a showcase. Reviewers still need a working slice, evidence it handles the brief and a package they can run in minutes.
 
 > **What you'll learn**
 >
@@ -35,19 +29,11 @@ tags: [take-home, interview, scoring, scope, evaluation]
 
 ## What a take-home stands in for
 
-- A take-home is a work sample. It replaces, or comes before, a live design or coding round.
-- The team wants to see how you work when nobody is watching the clock for you: what you choose to build, how you check it and how you explain it.
-
-- For an FDE role the brief is often written as a customer request, with gaps left in on purpose. The team is checking the same habits it needs on an engagement.
-- Do you find the real problem, ship something that works inside a fixed time, show evidence and say plainly what it does not do?
-
-- The submission is then read by one or more engineers, usually before a follow-up session in which you present it and answer questions. That session is the Demo or Take-Home round.
-- The written work and the follow-up are scored together.
+Treat the take-home as a work sample. Make your interpretation, implementation and quality evidence easy to inspect. Use the time box to show how you prioritise and where you would invest next.
 
 ## The signals reviewers score
 
-- Teams write their own rubrics, and no two match. The signals below are the ones the author has seen recur across them, because they are what an engineering team needs from a colleague.
-- Table 1 lists each signal with what strong and weak look like.
+Show what is working, what you measured, what can fail and how the reviewer can reproduce it. Explain one important trade-off with observable evidence. Expect rubrics to differ by employer and follow the brief's deliverables and timing.
 
 | Signal | Strong | Weak |
 | --- | --- | --- |
@@ -59,9 +45,6 @@ tags: [take-home, interview, scoring, scope, evaluation]
 | Defence | Explains every choice and its cost. Changes the design for a good reason only. | Cannot explain a function. Folds or digs in under challenge. |
 
 *Table 1: Six signals a take-home reviewer looks for. The first five come from the submission, the sixth from the follow-up.*
-
-- Look at what is missing. Visual polish, framework choice and extra features rarely appear on a rubric for an engineering role unless the brief asks for them.
-- Google's published code review guidance points the same way: it asks reviewers to check design, functionality, complexity and tests, and warns against over-engineering.
 
 ## How a reviewer reads a submission
 

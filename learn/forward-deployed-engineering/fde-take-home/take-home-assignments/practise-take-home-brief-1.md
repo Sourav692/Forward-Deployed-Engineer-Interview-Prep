@@ -17,12 +17,8 @@ tags: [practice, take-home, classification, evaluation, interview]
 
 ## How to use this practice
 
-This is a full take-home brief of the kind an FDE team might send. Use it in one of two ways.
-
-1. **Full run.** Set a four-hour timer and build it, using the [scoping](scoping-the-brief.md), [building](building-under-the-clock.md) and [delivery](delivering-the-submission.md) lessons. Then answer the defence questions aloud, as in the Demo or Take-Home round.
-2. **Paper run.** Spend 30 minutes writing your scope, build plan and README outline without code, then compare them with the outlines below.
-
-Open each outline only after you have written your own. They are one sound answer, not the only one. Lynmouth Housing is a composite: it, its data and every figure below are illustrative, not a real customer.
+- **Full run.** Build for four hours, following [scope](scoping-the-brief.md), [build](building-under-the-clock.md) and [delivery](delivering-the-submission.md). Then answer the original defence questions aloud.
+- **Paper run.** Take 30 minutes to write the scope, build plan and README outline. Compare them with the worked plan after committing to your own choices.
 
 > **What you'll practise**
 >

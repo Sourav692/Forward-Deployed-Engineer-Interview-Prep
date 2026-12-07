@@ -3,14 +3,7 @@
 
 ## Start with the borrowed-code stumble
 
-- A candidate's Whitby Outdoor submission scored well on paper. In the follow-up session the interviewer shares the screen, scrolls to the function that calls the model and points at the retry loop.
-
-"Why does the wait double each time, and why the random part?"
-
-- The candidate pauses. An AI assistant wrote that function, and it worked, so they never read it closely. They say, "I think that is standard." The interviewer asks what happens if the model provider is down for a minute.
-- The candidate does not know. The rest of the session is spent on code they cannot explain instead of decisions they made well.
-
-- Call this **the borrowed-code stumble**: submitting code you have not made your own, then losing the follow-up to it. The fix is preparation, not avoiding assistants.
+A reviewer asks why your retry waits double and include randomness. “The assistant wrote it” leaves the design undefended. Read the function, explain the failure it handles and be ready to change it live.
 
 > **What you'll learn**
 >
@@ -22,10 +15,7 @@
 
 ## What the follow-up session tests
 
-- The written submission shows what you built.
-- The follow-up checks three more things: that you built it and understand it, that your choices rest on reasons, and how you work when the scope changes in front of you.
-
-- Sessions differ by team. Figure 1 shows a common shape. It is the setting of the Demo or Take-Home round.
+Show that you understand the implementation, can justify a trade-off, and can modify the code without breaking the core path. For AI-assisted changes, explain what you checked and what behaviour your tests establish.
 
 ```mermaid
 flowchart LR
@@ -37,17 +27,11 @@ flowchart LR
 
 *Figure 1: A common shape for a take-home follow-up. Any part can be skipped or reordered, so prepare for all five.*
 
-- Some teams also play the customer, as the [contract review take-home brief](/interview/mock-interviews/contract-review-take-home-brief) describes. Then the challenges arrive as customer requests, and the same preparation applies.
+**Related lessons.** [contract review take-home brief](/interview/mock-interviews/contract-review-take-home-brief).
 
 ## Prepare in the day before
 
-The session can come days after you submitted. Your memory of the code fades faster than you expect.
-
-- **Re-read every file.** For each function, be able to say what it does, why it is there and what breaks without it. Pay most attention to code an assistant or a library example produced.
-- **List your decisions with their costs.** Take them from the README. Add the alternative you rejected for each, and what would make you switch.
-- **Write down three likely challenges.** Your weakest result, your largest cut and your simplest tool choice are the usual targets.
-- **Rehearse the five-minute presentation aloud,** with a timer.
-- **Run it again from a clean copy,** and have one email ready that shows a failure.
+Run from a clean copy and reread every file. Write down decisions and their costs, then rehearse three likely challenges. Present the slice, results and limitations in five minutes, with time left for code and a live change.
 
 ## Present in five minutes, then tour the code
 

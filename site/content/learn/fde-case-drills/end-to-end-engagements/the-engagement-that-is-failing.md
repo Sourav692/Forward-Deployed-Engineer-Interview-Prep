@@ -3,14 +3,7 @@
 
 ## Start with the sunk-cost sprint
 
-- Pateley Energy, a fictional energy retailer, hired your team to build an assistant that drafts replies to billing complaints. The budget was £600,000 over 16 weeks.
-- The goal was to cut handling time by 30% and have 60% of drafts sent with light edits or none.
-
-- You join in week 10, after the previous lead has moved on. £480,000 is spent. Handling time is down 4%. Agents send 18% of drafts with light edits and rewrite the rest.
-- The delivery plan for the last six weeks adds two more complaint types and a dashboard, to "show the full picture" before the budget runs out.
-
-- That plan spends the remaining £120,000 faster in the hope that more features will justify the first £480,000.
-- Call it **the sunk-cost sprint**: speeding up a failing engagement because stopping would admit the spend did not work.
+Pateley set a £600,000 budget for 16 weeks. At week ten it had spent £480,000, handling time was down 4% against a 30% target, and 18% of drafts needed light edits or none against a 60% target. Use the observed cause of failure to assess how to spend the remaining £120,000.
 
 > **What you'll learn**
 >
@@ -22,20 +15,11 @@
 
 ## Discover: find out why value is missing
 
-- Before proposing anything, find which link in the chain broke. An engagement produces value only when four things hold: the right problem, usable data, a design that fits the work, and people using it.
-
-Spend the first week on evidence, not opinions:
-
-- **Read 50 rewritten drafts** next to what the agent sent. At Pateley, 41 of the 50 rewrites added facts the assistant did not have: the customer's last meter read, recent bills and payment plan. The assistant saw only the complaint email.
-- **Sort the complaint volume.** 40% of complaints dispute an estimated meter read. They follow one policy: ask for a reading, re-bill, explain. A rule and a template would draft most of them.
-- **Sit with three agents for a morning.** They trust the assistant on tone and distrust it on numbers, which matches the rewrites.
-- **Check the plan against the goal.** Two more complaint types widen the problem the assistant already fails on.
-
-The diagnosis: the problem is real and the agents would use a good tool. The design failed on data. The assistant drafts billing replies without billing data.
+Read 50 rewrites beside the original drafts. In 41, staff inserted billing facts absent from the assistant's input. Observe three agents and segment complaint volume: 40% dispute an estimated reading and follow a repeatable policy. Bring the missing data and simpler workflow to the decision.
 
 ## Design: three options with the same evidence
 
-- Put the options side by side so the decision rests on the same facts. Figure 1 shows the decision flow.
+Compare three options using the same evidence: recover the original scope, redesign around a narrow proven task, or stop. State remaining cost, delivery time, dependencies and what would make each option viable. Give the sponsor a measurable checkpoint instead of defending sunk spend.
 
 ```mermaid
 flowchart TD
@@ -57,8 +41,6 @@ flowchart TD
 | Stop | Hand over the email triage and the complaint taxonomy, close the engagement | £20,000, 2 weeks | Not needed |
 
 *Table 1: Options for Pateley. Each has a cost, a time and the evidence it rests on.*
-
-- Recovering keeps the original scope but needs money nobody has approved and an integration nobody has tested. Redesigning narrows scope to where the evidence points.
 
 ## A constraint changes: a new sponsor arrives
 

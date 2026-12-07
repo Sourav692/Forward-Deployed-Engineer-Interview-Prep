@@ -17,12 +17,7 @@ tags: [take-home, README, testing, evaluation, demo]
 
 ## Start with the silent submission
 
-- A candidate finishes the Whitby Outdoor slice on time. The drafts are good, the hand-off rules work and a 30-email evaluation sits in a notebook. They zip the folder and send it 20 minutes before the deadline.
-
-- The reviewer unzips it. There is no README at the top level. The setup fails because the code reads a key under a different name from the one in the example settings file.
-- After ten minutes the reviewer finds the notebook, but its results were cleared before saving. They write: "Could not run. No evidence of quality."
-
-- The work was sound. The package said nothing about it. Call this **the silent submission**: good work handed over without the run instructions, results and limits that let a reviewer see it.
+A good Whitby draft did not help a reviewer who found no README and a mismatched API key name. Run the exact submission from a clean checkout before sharing the package.
 
 > **What you'll learn**
 >
@@ -34,7 +29,7 @@ tags: [take-home, README, testing, evaluation, demo]
 
 ## What the package contains
 
-- A submission is more than code. Figure 1 shows the parts and what each one proves.
+Put the brief's required artefacts first. Include a reproducible setup, example input and expected output, tests or evaluation results, scope and known limitations. Keep the example configuration aligned with the code and provide safe sample data.
 
 ```mermaid
 flowchart TD
@@ -51,11 +46,9 @@ flowchart TD
 
 *Figure 1: A take-home package. The README, the evaluation results and the walkthrough carry most of the evidence a reviewer scores.*
 
-- If the brief lists required parts, those come first and use its names. If it asks for a hosted demo, still include the code and a way to run it locally.
-
 ## Write the README in the order it is read
 
-- The README is the first thing a reviewer opens. Order it so that each section answers the next question they have.
+Order the README by reviewer intent: what to run, how to reproduce the result, why you chose the design, and what the evaluation establishes. Show expected failure behaviour and next steps with priorities. Name assumptions and any tools or credentials the reviewer actually needs.
 
 | Section | What it says | Length |
 | --- | --- | --- |
@@ -69,11 +62,6 @@ flowchart TD
 
 *Table 1: A README in reading order. One to two pages in total. Decisions and results get the most space.*
 
-- Write each decision with its cost. "Policies go into the prompt in full, not through an index, because six pages fit. Cost: more tokens per call.
-- Switch when documents no longer fit." A decision without its cost reads as a default you did not question.
-
-The comparison shows two READMEs for the same Whitby code.
-
 <div class="learning-widget evidence-switcher" id="readme-switcher">
 <p class="widget-intro">The same Whitby Outdoor code, sent with two different READMEs. Choose one to see what the reviewer learns in their first two minutes.</p>
 <div class="mode-controls" hidden role="group" aria-label="README to read">
@@ -85,7 +73,7 @@ The comparison shows two READMEs for the same Whitby code.
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-- The second README takes about 30 minutes to write. That is why the budget in [scoping the brief](scoping-the-brief.md) protects 40 minutes for the write-up.
+**Related lessons.** [scoping the brief](scoping-the-brief.md).
 
 ## Report results with their failures
 

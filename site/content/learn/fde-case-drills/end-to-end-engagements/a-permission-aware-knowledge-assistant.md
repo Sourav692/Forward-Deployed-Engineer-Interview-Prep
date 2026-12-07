@@ -3,13 +3,7 @@
 
 ## Start with the index that forgot who was asking
 
-- Denby Insurance, a fictional general insurer, wants an assistant for its 400 claims handlers and underwriters. The head of claims asks: "Our people spend hours searching three places for the right policy.
-- Give them one box that answers with sources."
-
-- An internal team had built a pilot in a fortnight. It indexed everything with one service account and answered well in the demo.
-- In its second week, a claims handler asked how fraud referrals work and received a paragraph from a restricted investigation memo about a named customer. The pilot was switched off the same afternoon.
-
-- The index held every document, but it had no idea which person was allowed to read which one. Call this **the index that forgot who was asking**.
+Denby wants 400 claims handlers and underwriters to get cited answers across three sources. The pilot indexed everything with one service account and showed a handler material outside their role. Prove that the same question produces different permitted evidence for different users.
 
 > **What you'll learn**
 >
@@ -21,7 +15,7 @@
 
 ## Discover: three sources, three rule sets
 
-- Discovery maps each source: who can read it, how often it changes, and how you can learn about changes.
+Map each source's owner, access model, update rate and revocation signal. Build a baseline from 120 real questions. Have a senior handler identify the relevant passage and include cases where the correct action is to withhold an answer.
 
 | Source | Content | Who can read | Changes | Change signal |
 | --- | --- | --- | --- | --- |
@@ -31,15 +25,11 @@
 
 *Table 1: The three sources. Permissions and freshness differ per source. One index-wide rule fits none of them.*
 
-- You also collect 120 real questions from handlers' search logs and team leads, with the passage that answers each one, marked by a senior handler. That set is your evaluation baseline before any design.
-
 ## Design: permissions on every passage
 
-The assistant uses retrieval-augmented generation (RAG): it retrieves passages, then asks a model to answer only from them, with citations. Three design rules follow from discovery.
-
-- **Store access with every passage.** Each indexed passage carries the groups or users allowed to read its source document, copied by the connector for that source.
-- **Filter at query time.** The user's groups come from the identity provider's sign-in token. The search returns only passages whose access list includes one of them. The model never sees a passage the user could not open.
-- **Keep freshness metadata.** Each passage records its source's last change time, its effective-from date if the document has one, and whether a newer version supersedes it. Superseded passages leave the index.
+- **Authorise before generation.** Carry access metadata on every passage and apply the signed-in user's permissions at query time.
+- **Keep policy dates.** Store effective dates, source versions and supersession. Cite the passage used and exclude superseded text from current answers.
+- **Measure each stage.** Retrieval found the marked passage in the top five for 94 of 120 questions. The system answered 84 correctly. Of 36 misses, 26 were retrieval misses and 10 had the right passage but the wrong answer. Fix retrieval first by splitting long procedures and adding a product filter.
 
 ```mermaid
 flowchart LR
@@ -54,8 +44,6 @@ flowchart LR
 ```
 
 *Figure 1: The assistant. Access is filtered in the search and checked again at the source for restricted material.*
-
-**Evaluation is split in two.** On the 120 questions, retrieval found the marked passage in the top five results for 94, which is 78 per cent. Answers were correct for 84. Of the 36 wrong answers, 26 had a retrieval miss and only 10 had the right passage and a wrong answer. Without the split, the team would have tuned the prompt. With it, they fixed retrieval first: they split long procedure pages into smaller passages and added the product line as a filter.
 
 ## The constraint changes: revoked access and contradictory dates
 

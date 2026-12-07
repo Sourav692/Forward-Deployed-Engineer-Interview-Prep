@@ -8669,9 +8669,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-case-drills/end-to-end-engagements/the-vague-ai-for-operations-request.md",
-      "estMinutes": 14,
+      "estMinutes": 13,
       "href": "/learn/fde-case-drills/end-to-end-engagements/the-vague-ai-for-operations-request",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "three-systems-one-customer",
@@ -8681,9 +8681,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-case-drills/end-to-end-engagements/three-systems-one-customer.md",
-      "estMinutes": 14,
+      "estMinutes": 12,
       "href": "/learn/fde-case-drills/end-to-end-engagements/three-systems-one-customer",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "spreadsheets-to-an-approvals-app",
@@ -8693,9 +8693,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-case-drills/end-to-end-engagements/spreadsheets-to-an-approvals-app.md",
-      "estMinutes": 13,
+      "estMinutes": 11,
       "href": "/learn/fde-case-drills/end-to-end-engagements/spreadsheets-to-an-approvals-app",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "a-permission-aware-knowledge-assistant",
@@ -8705,9 +8705,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-case-drills/end-to-end-engagements/a-permission-aware-knowledge-assistant.md",
-      "estMinutes": 13,
+      "estMinutes": 11,
       "href": "/learn/fde-case-drills/end-to-end-engagements/a-permission-aware-knowledge-assistant",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "an-agent-that-changes-accounts",
@@ -8717,9 +8717,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-case-drills/end-to-end-engagements/an-agent-that-changes-accounts.md",
-      "estMinutes": 13,
+      "estMinutes": 12,
       "href": "/learn/fde-case-drills/end-to-end-engagements/an-agent-that-changes-accounts",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "shipping-into-a-locked-down-network",
@@ -8729,9 +8729,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-case-drills/end-to-end-engagements/shipping-into-a-locked-down-network.md",
-      "estMinutes": 13,
+      "estMinutes": 12,
       "href": "/learn/fde-case-drills/end-to-end-engagements/shipping-into-a-locked-down-network",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "the-incident-with-two-suspects",
@@ -8741,9 +8741,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-case-drills/end-to-end-engagements/the-incident-with-two-suspects.md",
-      "estMinutes": 13,
+      "estMinutes": 11,
       "href": "/learn/fde-case-drills/end-to-end-engagements/the-incident-with-two-suspects",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "prototype-to-production",
@@ -8753,9 +8753,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-case-drills/end-to-end-engagements/prototype-to-production.md",
-      "estMinutes": 13,
+      "estMinutes": 11,
       "href": "/learn/fde-case-drills/end-to-end-engagements/prototype-to-production",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "the-live-migration-cutover",
@@ -8765,9 +8765,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-case-drills/end-to-end-engagements/the-live-migration-cutover.md",
-      "estMinutes": 12,
+      "estMinutes": 11,
       "href": "/learn/fde-case-drills/end-to-end-engagements/the-live-migration-cutover",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "the-deployment-users-avoid",
@@ -8777,9 +8777,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-case-drills/end-to-end-engagements/the-deployment-users-avoid.md",
-      "estMinutes": 12,
+      "estMinutes": 11,
       "href": "/learn/fde-case-drills/end-to-end-engagements/the-deployment-users-avoid",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "one-platform-many-customers",
@@ -8789,9 +8789,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-case-drills/end-to-end-engagements/one-platform-many-customers.md",
-      "estMinutes": 15,
+      "estMinutes": 13,
       "href": "/learn/fde-case-drills/end-to-end-engagements/one-platform-many-customers",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "the-engagement-that-is-failing",
@@ -8801,9 +8801,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-case-drills/end-to-end-engagements/the-engagement-that-is-failing.md",
-      "estMinutes": 13,
+      "estMinutes": 11,
       "href": "/learn/fde-case-drills/end-to-end-engagements/the-engagement-that-is-failing",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "a-six-week-support-assistant",
@@ -8813,9 +8813,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-case-drills/end-to-end-engagements/a-six-week-support-assistant.md",
-      "estMinutes": 13,
+      "estMinutes": 11,
       "href": "/learn/fde-case-drills/end-to-end-engagements/a-six-week-support-assistant",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "document-processing-in-a-legacy-estate",
@@ -8825,9 +8825,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-case-drills/end-to-end-engagements/document-processing-in-a-legacy-estate.md",
-      "estMinutes": 12,
+      "estMinutes": 10,
       "href": "/learn/fde-case-drills/end-to-end-engagements/document-processing-in-a-legacy-estate",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "defending-your-engagement-in-the-interview",
@@ -8837,9 +8837,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-case-drills/end-to-end-engagements/defending-your-engagement-in-the-interview.md",
-      "estMinutes": 10,
+      "estMinutes": 9,
       "href": "/learn/fde-case-drills/end-to-end-engagements/defending-your-engagement-in-the-interview",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "practise-case-drills-1",
@@ -8851,7 +8851,7 @@
       "source": "learn/forward-deployed-engineering/fde-case-drills/case-drills/practise-case-drills-1.md",
       "estMinutes": 34,
       "href": "/learn/fde-case-drills/case-drills/practise-case-drills-1",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "how-take-homes-are-scored",
@@ -8861,9 +8861,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-take-home/take-home-assignments/how-take-homes-are-scored.md",
-      "estMinutes": 12,
+      "estMinutes": 10,
       "href": "/learn/fde-take-home/take-home-assignments/how-take-homes-are-scored",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "scoping-the-brief",
@@ -8873,9 +8873,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-take-home/take-home-assignments/scoping-the-brief.md",
-      "estMinutes": 11,
+      "estMinutes": 10,
       "href": "/learn/fde-take-home/take-home-assignments/scoping-the-brief",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "building-under-the-clock",
@@ -8885,9 +8885,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-take-home/take-home-assignments/building-under-the-clock.md",
-      "estMinutes": 11,
+      "estMinutes": 10,
       "href": "/learn/fde-take-home/take-home-assignments/building-under-the-clock",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "delivering-the-submission",
@@ -8897,9 +8897,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-take-home/take-home-assignments/delivering-the-submission.md",
-      "estMinutes": 11,
+      "estMinutes": 10,
       "href": "/learn/fde-take-home/take-home-assignments/delivering-the-submission",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "defending-your-take-home",
@@ -8909,9 +8909,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-take-home/take-home-assignments/defending-your-take-home.md",
-      "estMinutes": 12,
+      "estMinutes": 10,
       "href": "/learn/fde-take-home/take-home-assignments/defending-your-take-home",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "practise-take-home-brief-1",
@@ -8921,9 +8921,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-take-home/take-home-assignments/practise-take-home-brief-1.md",
-      "estMinutes": 12,
+      "estMinutes": 11,
       "href": "/learn/fde-take-home/take-home-assignments/practise-take-home-brief-1",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "practise-take-home-brief-2",
@@ -8935,7 +8935,7 @@
       "source": "learn/forward-deployed-engineering/fde-take-home/take-home-assignments/practise-take-home-brief-2.md",
       "estMinutes": 12,
       "href": "/learn/fde-take-home/take-home-assignments/practise-take-home-brief-2",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "three-formats-for-one-project",
