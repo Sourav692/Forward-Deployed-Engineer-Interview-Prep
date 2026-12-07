@@ -1,9 +1,9 @@
 ---
 name: course-content
 description: >-
-  Create or rewrite forwarddeployedprep.com course lessons in the approved interactive course-page format. Preserve source concepts, evidence and diagrams; teach mechanisms through worked traces and separately explained alternatives; export offline Markdown and HTML with the bundled renderer. Use for a Forward Deployed lesson URL, course lesson, module, or a new course topic.
+  Create or rewrite forwarddeployedprep.com course lessons in the approved interactive course-page format. Preserve source concepts, evidence and diagrams; teach mechanisms through worked traces and separately explained alternatives; export offline Markdown and HTML with the bundled renderer. Also builds each AI Engineering theory lesson's interview guide (`guide.html`, a standalone spec-sheet page with SVG diagrams, sticky TOC and self-check), as the last step of a lesson change or on its own with `guide`. Use for a Forward Deployed lesson URL, course lesson, module, a new course topic, or "convert this lesson into the guide format" / "make an interview guide page".
 metadata:
-  argument-hint: <lesson URL | source path | module/lesson | topic> [review | edit]
+  argument-hint: <lesson URL | source path | module/lesson | topic> [review | edit | guide]
 ---
 
 # Course content
@@ -17,6 +17,7 @@ Use the approved page as the visual and teaching reference for other forwarddepl
 3. [Editorial explanation](references/editorial-explainer.md) and [Voice](references/voice.md): the teaching sequence and theory-only prose.
 4. [Components](references/components.md) when a stepper or comparison earns its place. [Validation](references/validation.md) before delivery.
 5. [Technical content review](../technical-content-review/SKILL.md): read before drafting to establish the original baseline or fresh-content objectives, then apply its mandatory review-and-repair gate before delivery.
+6. [Interview guide](references/guide.md) whenever an AI Engineering theory lesson's `README.md` changes, and in `guide` mode.
 
 Inspect `standalone/references/example-lesson.html` visually and read its paired Markdown. This is the approved target, including both edge-versus-node comparison diagrams restored at the user's request. It replaces the older example lesson. Do not substitute a theme, an earlier adaptation or the unmodified live source page for this target.
 
@@ -27,6 +28,7 @@ Use No AI Slop and Hallmark when available. Hallmark checks the approved house s
 - A URL or supplied source file means adapt that lesson into the approved format. Fetch the actual article and its diagrams. Use a supplied source snapshot when needed, with its provenance recorded. Do not ask whether to proceed when the user already requested the adaptation.
 - A topic without source means create a lesson with cited primary references, labelled illustrations and the same frame. Never transplant the refund question or LangGraph content into an unrelated topic.
 - In a course repository, read its applicable instructions and [Course repository](references/course-repository.md). Preserve exact curriculum concept headings, importer hooks, notebook slots and navigation. Export outside the theory folders through `scripts/export_lesson.py`.
+- `guide` builds or updates only the interview guide (`guide.html`) beside a theory lesson's `README.md`, for one lesson or a batch. Follow [Interview guide](references/guide.md) alone: its fixed design contract, template and checks replace this skill's lesson format, word budget, manifest and rewrite tracker. The lesson itself is not edited.
 - `review` writes reviewable drafts and exports outside the source repository. `edit` changes the authorised source pages. Preserve existing site routes, labs and protected assets. A source URL alone does not authorise publishing to the live site.
 
 ## Plan the source coverage and teaching
@@ -67,6 +69,10 @@ Use `scripts/tracker.py`, never hand-edit the tracker table. Follow [Course repo
 ## Delivery gate
 
 Apply the sibling `technical-content-review` skill in this same run before final delivery. Pass the operation (REWRITE, CREATE, or EXPAND), original source baseline, draft, existing manifest, objectives, output paths, and this lesson's format constraints. Reuse the existing inventory and add the applicable source or curriculum audit without changing manifest schema. Repair identified gaps, rebuild after edits, and rerun affected validation. Deliver its audit report alongside the lesson. Do not recursively restart course-content, require a second user request, or bypass this gate if the sibling skill is missing; report an unavailable review dependency instead. An explicit review-only request limits this step to findings. Keep this skill's draft/export versus source-edit authorisation, word limit, theory-only format, and tracker requirements.
+
+## Interview guide step
+
+When an `edit` run creates or changes an AI Engineering theory lesson in `courses/rag-agents-engineering/`, rebuild that lesson's `guide.html` from the final `README.md` and its notebooks in the same run, following [Interview guide](references/guide.md). A new lesson gets a new guide. Run `scripts/check-guide.mjs` until it prints PASS and report the guide with the lesson. A `review` run lists the guide sections the change would affect instead of editing the guide. Lessons outside that course have no guide.
 
 Before delivery, compare source coverage and the approved component pattern. Confirm every inventoried diagram remains, especially a pair that distinguishes alternatives. Test every stage/mode, keyboard use, disabled controls, internal links, mobile/light/dark, offline assets and the no-script fallback. Inspect every figure. Do not call a deterministic rebuild an independent test of newly authored prose.
 

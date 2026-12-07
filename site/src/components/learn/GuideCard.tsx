@@ -2,7 +2,7 @@ import { buttonClass } from '@/components/ui'
 
 /**
  * A lesson's interview guide: a standalone page under /guides/ that recasts the lesson in the
- * interview-guide format (fdp-lesson-page-builder skill). The theory import copies it from the
+ * interview-guide format (course-content skill, guide step). The theory import copies it from the
  * course and writes the ```guide fence this card comes from.
  */
 export function GuideCard({ src, title }: { src: string; title: string }) {

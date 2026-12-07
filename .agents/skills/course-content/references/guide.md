@@ -1,28 +1,14 @@
----
-name: fdp-lesson-page-builder
-description: >
-  Convert any lesson from forwarddeployedprep.com (or a lesson HTML/notebook
-  the user provides) into the "Forward Deployed Prep" interview-guide page
-  format: a single self-contained HTML file with the spec-sheet design system
-  (indigo=plan-and-execute pattern, green=reflective pattern, amber=cost and
-  limit numbers), numbered sections, SVG pipeline diagrams, sticky TOC, and a
-  self-check accordion. Use when the user says "convert this lesson into the
-  guide format", "make a lesson page like the planner one", "turn this course
-  lesson into an interview guide page", or asks for another page in the same
-  pattern for the AI Engineering tracks.
----
+# Interview guide pages
 
-# FDP Lesson Page Builder
-
-Turn a source lesson (site page, attached HTML, markdown, or notebook) into one
+The `guide` step of course-content, and its `guide` mode. Turn a source lesson (site page, attached HTML, markdown, or notebook) into one
 self-contained `index.html`-style page that matches the established
 "Deep Research & Reflective Planners" design. The design contract is FIXED —
 do not reinvent palette or layout per lesson. Your creativity goes into the
 content map and the diagrams.
 
-Canonical finished example: `examples/01_deep_research_and_reflective_planners.html`.
-Start every build from `assets/template.html` (same page, kept as the blank-ish
-starting point). Skim `examples/02_*` and `examples/03_*` for variants.
+Canonical finished example: `examples/guides/01_deep_research_and_reflective_planners.html`.
+Start every build from `assets/guide-template.html` (same page, kept as the blank-ish
+starting point). Skim `examples/guides/02_*` and `examples/guides/03_*` for variants.
 
 ## In this repository (Forward-Deployed-Engineer-Interview-Prep)
 
@@ -53,10 +39,10 @@ These rules override the generic ones below.
   words, no "not just X but Y", no recap endings). British spelling. No Databricks or its
   products. No placeholder text (TODO, TBD, XXX).
 - **Facts are quoted**: every number, setting, model name and threshold must appear in the
-  README or a notebook it links. The `examples/` pages are style references only; their facts
+  README or a notebook it links. The `examples/guides/` pages are style references only; their facts
   may be stale (the planner lesson was reworded on 6 December 2026 and dropped its "first
   version" framing).
-- **Automated check**: from `site/`, `node ../.claude/skills/fdp-lesson-page-builder/scripts/check-guide.mjs .. <guide.html>...` must print PASS for every guide before the visual pass.
+- **Automated check**: from `site/`, `node ../.claude/skills/course-content/scripts/check-guide.mjs .. <guide.html>...` must print PASS for every guide before the visual pass.
 - **Width**: the page must not scroll sideways at 390px. Tables sit in `.scroll-x`; below 700px each `figure` scrolls sideways and its `svg.diagram` keeps a 640px minimum width so labels stay readable (template rule; keep it).
 
 
@@ -120,10 +106,10 @@ placeholders.
    thesis line, the two approaches, the cost formula, the failure cases, and
    which numbers the calculator gets. If the lesson has no A/B contrast, adapt
    sections 2–4 to the lesson's own main split — keep the shell.
-3. **Write**: start from `assets/template.html`. Replace content section by
+3. **Write**: start from `assets/guide-template.html`. Replace content section by
    section; keep ALL CSS and the calculator JS wiring intact. Single file, no
    external assets except Google Fonts. Target under ~60 KB.
-4. **Verify** (mandatory, in this order — run `scripts/verify.sh <page.html>`,
+4. **Verify** (mandatory, in this order — run `scripts/verify-guide.sh <page.html>`,
    then do the visual passes):
    a. `rg`-count every href — each notebook/GitHub link appears exactly once;
       no duplicate `id=` anchors.
