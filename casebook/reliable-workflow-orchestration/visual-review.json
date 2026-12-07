@@ -3,9 +3,9 @@
   "passed": true,
   "evidence": "21 November 2026: inspected fresh 1440×1000 and 390×1000 offline reader screenshots and all 14 primary figures, including labels, branches and clipping. Five-section navigation (case brief, design walkthrough, technical deep dives, practice, quick review), in-section rail, reading column and progress rail keep the existing layout at 1440px; at 390px the section tabs wrap to two rows, the topic selector replaces the rail and title, summary and body text wrap inside the viewport with no horizontal overflow or cut-off. Figures render cleanly: The core loop, stress-point decision, control/data-plane topology, happy-path sequence, crash overlay, five failure drills (payment crash, email/CRM split, approval wait, definition change, API timeout), rollout phases, saga flow, answer architecture and 50-minute plan each match their alt text. No blank, broken or clipped figure and no new layout regression found.",
   "artifacts": [
-    ".website_spec/casebook-review-24-33-2026-11-21/reliable-workflow-orchestration/ui-1440.png",
-    ".website_spec/casebook-review-24-33-2026-11-21/reliable-workflow-orchestration/ui-390.png",
-    ".website_spec/casebook-review-24-33-2026-11-21/reliable-workflow-orchestration/figures/index.json"
+    "website_spec-evidence-2026-12-07.zip:casebook-review-24-33-2026-11-21/reliable-workflow-orchestration/ui-1440.png",
+    "website_spec-evidence-2026-12-07.zip:casebook-review-24-33-2026-11-21/reliable-workflow-orchestration/ui-390.png",
+    "website_spec-evidence-2026-12-07.zip:casebook-review-24-33-2026-11-21/reliable-workflow-orchestration/figures/index.json"
   ],
   "figures_reviewed": [
     "figure-core",
@@ -31,7 +31,7 @@
     "Dark variants were not individually inspected; their source bytes are preserved. A screen reader review was not performed. Only the first screen of each UI capture (1000px tall) was inspected, not every section of the reader."
   ],
   "hallmark": {
-    "raw_report": ".website_spec/casebook-review-24-33-2026-11-21/reliable-workflow-orchestration/hallmark.log",
+    "raw_report": "website_spec-evidence-2026-12-07.zip:casebook-review-24-33-2026-11-21/reliable-workflow-orchestration/hallmark.log",
     "result": "Rendered sweep completed (render tier ran with puppeteer-core; five fold and full-page screenshots, no render-tier findings). 1 fail, 1 warn. The 'elevated' buzzword flag is the technical phrase 'elevated and audited permission' for an operator, not marketing copy; the straight-quote warning covers retained source quotations and code. All flags reviewed as compatibility exceptions: retained source quotations, illustrative names, technical acronyms, numeric range punctuation and existing diagram labels. Source preservation and the approved casebook format take precedence over page-marketing copy rules. No design change requested."
   }
 }

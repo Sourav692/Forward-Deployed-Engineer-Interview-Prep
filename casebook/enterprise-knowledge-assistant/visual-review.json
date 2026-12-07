@@ -4,7 +4,7 @@
   "passed": true,
   "evidence": "20 November 2026: inspected regenerated desktop and 390px phone openings and all 10 light source figures at enlarged scale. Five-section reader, topic navigation, body measure, figures and full-size links retained. Browser-check.json separately verifies expanded sections at six widths, notes/export, progress, answer reveals, no-script, print and denied storage. Hallmark rendered sweep: zero FAIL and zero Reflex findings; straight-quote Finish warning retained for source prose, code and exact prompts.",
   "figures_inspected": 10,
-  "capture_index": ".website_spec/casebook-review-2026-11-20/enterprise-knowledge-assistant/figures/index.json",
+  "capture_index": "website_spec-evidence-2026-12-07.zip:casebook-review-2026-11-20/enterprise-knowledge-assistant/figures/index.json",
   "screenshots": ".casebook-build/enterprise-knowledge-assistant/browser-screens",
   "limits": [
     "Protected wide diagrams use the existing full-size links on phones.",
@@ -13,11 +13,11 @@
   ],
   "native_inspection": {
     "status": "reviewed",
-    "report": ".website_spec/casebook-review-2026-11-20/integration/enterprise-knowledge-assistant/live-check.json",
+    "report": "website_spec-evidence-2026-12-07.zip:casebook-review-2026-11-20/integration/enterprise-knowledge-assistant/live-check.json",
     "screenshots": [
-      ".website_spec/casebook-review-2026-11-20/integration/enterprise-knowledge-assistant/fresh-desktop.png",
-      ".website_spec/casebook-review-2026-11-20/integration/enterprise-knowledge-assistant/fresh-brief.png",
-      ".website_spec/casebook-review-2026-11-20/integration/enterprise-knowledge-assistant/fresh-phone-brief.png"
+      "website_spec-evidence-2026-12-07.zip:casebook-review-2026-11-20/integration/enterprise-knowledge-assistant/fresh-desktop.png",
+      "website_spec-evidence-2026-12-07.zip:casebook-review-2026-11-20/integration/enterprise-knowledge-assistant/fresh-brief.png",
+      "website_spec-evidence-2026-12-07.zip:casebook-review-2026-11-20/integration/enterprise-knowledge-assistant/fresh-phone-brief.png"
     ],
     "evidence": "Inspected fresh native-route views and the reading column at desktop and 390px dark phone widths. Fresh captures show the complete brief; the earlier large blank captured after sequential fragment jumps was not reproduced in a fresh context."
   }
