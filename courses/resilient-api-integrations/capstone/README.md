@@ -17,3 +17,5 @@ Submit runnable Python, regression results for baseline and changed cases, an ow
 Tests close their servers. Optional manual simulator processes stop with Ctrl+C. Resume files contain the snapshot and records they describe. Keep personal work under ignored artifacts and choose a new checkpoint path deliberately for a new collection. The core does not promise strict in-flight cancellation, durable server keys, multiple checkpoint writers or fleet-wide quota coordination.
 
 The separate [reference notes](../sessions/06-capstone/lab/solution/README.md) and `--variant solution` evaluator are for review after an attempt.
+
+After all three capstones, the optional [combined project](../../combined-project/README.md) runs this course's work with the other two under one Compose project.

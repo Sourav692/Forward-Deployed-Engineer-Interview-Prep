@@ -1,0 +1,60 @@
+{
+ "pipeline_version": "cc09-combined-1",
+ "files": {
+  "tickets-export.jsonl": "tickets",
+  "tickets-export-redelivered.jsonl": "tickets"
+ },
+ "sources": {
+  "tickets": {
+   "source_system": "tickets",
+   "fields": {
+    "source_record_id": [
+     "ticket_id"
+    ],
+    "title": [
+     "subject"
+    ],
+    "text": [
+     "description"
+    ],
+    "created_at": [
+     "created"
+    ],
+    "updated_at": [
+     "updated"
+    ],
+    "record_type": [
+     "type"
+    ],
+    "tenant": [
+     "tenant"
+    ],
+    "acl": [
+     "acl"
+    ]
+   },
+   "ignore": [
+    "status"
+   ],
+   "required": [
+    "source_record_id",
+    "title",
+    "text",
+    "updated_at",
+    "tenant",
+    "acl",
+    "record_type"
+   ],
+   "acl_format": "list",
+   "timezone": null,
+   "date_formats": [],
+   "defaults": {},
+   "min_text_chars": 20,
+   "unknown_fields": "quarantine",
+   "missing_id": "reject",
+   "record_types": [
+    "ticket"
+   ]
+  }
+ }
+}

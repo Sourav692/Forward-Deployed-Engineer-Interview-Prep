@@ -1,0 +1,11 @@
+{
+  "tenant": "alpha",
+  "visibility_acl": {
+    "internal": [
+      "support"
+    ],
+    "restricted": [
+      "finance"
+    ]
+  }
+}

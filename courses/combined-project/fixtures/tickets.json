@@ -1,0 +1,56 @@
+[
+  {
+    "id": "T-101",
+    "title": "VPN disconnects every ten minutes",
+    "status": "open",
+    "visibility": "internal",
+    "created": "2026-11-30T08:15:00Z",
+    "updated": "2026-12-01T09:00:00Z",
+    "description": "The VPN client disconnects every ten minutes on the office network. Reinstalling the client and renewing the network certificate stopped the drops."
+  },
+  {
+    "id": "T-102",
+    "title": "Laptop battery drains overnight",
+    "status": "closed",
+    "visibility": "internal",
+    "created": "2026-11-28T10:00:00Z",
+    "updated": "2026-11-29T12:30:00Z",
+    "description": "A laptop battery drains overnight while the lid is closed. Disabling wake on network access in the power settings fixed it."
+  },
+  {
+    "id": "T-103",
+    "title": "Shared drive quota warning",
+    "status": "open",
+    "visibility": "internal",
+    "created": "2026-12-02T07:45:00Z",
+    "updated": "2026-12-02T11:10:00Z",
+    "description": "The shared drive shows a quota warning at ninety percent. Archive finished project folders before requesting extra storage."
+  },
+  {
+    "id": "T-104",
+    "title": "Payroll correction approval",
+    "status": "open",
+    "visibility": "restricted",
+    "created": "2026-12-03T09:00:00Z",
+    "updated": "2026-12-03T09:20:00Z",
+    "description": "Payroll corrections above the monthly limit need approval from the finance controller before the next salary run."
+  },
+  {
+    "id": "T-105",
+    "title": "Monitor flickers after docking",
+    "status": "open",
+    "visibility": "internal",
+    "created": "2026-12-03T14:00:00Z",
+    "updated": "next Tuesday",
+    "description": "An external monitor flickers after docking until the display cable is reseated at both ends."
+  },
+  {
+    "id": "T-106",
+    "title": "Board pack distribution list",
+    "status": "open",
+    "visibility": "board-only",
+    "created": "2026-12-04T08:00:00Z",
+    "updated": "2026-12-04T08:05:00Z",
+    "description": "Update the distribution list for the quarterly board pack before the next directors meeting."
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "GET /tickets": [
+    {
+      "status": 429,
+      "headers": {
+        "Retry-After": "1"
+      }
+    }
+  ],
+  "GET /tickets/{id}": [
+    {
+      "status": 503
+    }
+  ]
+}
