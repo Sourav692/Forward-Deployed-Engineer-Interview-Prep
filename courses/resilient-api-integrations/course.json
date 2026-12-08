@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "title": "Resilient API Integrations with Python",
-  "status": "scaffold",
+  "status": "in-progress",
   "shared_setup": "../crash-course-kit/README.md",
   "shared_objectives": [
     "X-01",
@@ -31,11 +31,12 @@
     {
       "id": "R03",
       "path": "sessions/03-retries",
-      "status": "planned",
+      "status": "authored-pilot",
       "objectives": [
         "R03-A",
         "R03-B"
-      ]
+      ],
+      "learner_review": "pending-CC-04"
     },
     {
       "id": "R04",

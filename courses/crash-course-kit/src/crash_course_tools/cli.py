@@ -83,7 +83,7 @@ def execute_notebook(path: Path):
 
 def setup_filter():
     root = find_repo()
-    command = shlex.join(["uv", "run", "--locked", "--project", str(root), "nbstripout"])
+    command = shlex.join(["uv", "run", "--locked", "--no-sync", "--project", str(root), "nbstripout"])
     for key, value in (
         ("filter.crash-notebook.clean", command),
         ("filter.crash-notebook.smudge", "cat"),

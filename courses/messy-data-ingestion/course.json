@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "title": "Messy Data Ingestion for AI Applications",
-  "status": "scaffold",
+  "status": "in-progress",
   "shared_setup": "../crash-course-kit/README.md",
   "shared_objectives": [
     "X-01",
@@ -40,11 +40,12 @@
     {
       "id": "I04",
       "path": "sessions/04-identity-deduplication",
-      "status": "planned",
+      "status": "authored-pilot",
       "objectives": [
         "I04-A",
         "I04-B"
-      ]
+      ],
+      "learner_review": "pending-CC-04"
     },
     {
       "id": "I05",

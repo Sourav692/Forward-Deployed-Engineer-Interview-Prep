@@ -1,0 +1,54 @@
+{
+  "source_path": "crash_courses/Docker_AI_Engineer_Days_1-4.md",
+  "coverage": [
+    {
+      "source_item": "DS-021 to DS-024: caller namespaces, user-defined bridge DNS, internal ports and unpublished HTTP probe",
+      "output_anchor": "follow-the-name-from-the-callers-location",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "Theory explains the caller-relative path and aliases. Lab warm-up retains the Nginx/BusyBox DNS and unpublished HTTP exercise; runtime resolves both dependency names."
+    },
+    {
+      "source_item": "DS-022/DS-027/DS-028: bind mounts, image overlays, live edits and stale image diagnosis",
+      "output_anchor": "use-a-bind-mount-for-the-editable-document",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "Theory distinguishes copied code from host-backed facts. Lab code mounts read-only, runtime checks live edit visibility and restores the fixture."
+    },
+    {
+      "source_item": "DS-024/DS-027/DS-029: PostgreSQL initialization, named-volume persistence and preserved cleanup",
+      "output_anchor": "use-a-named-volume-for-committed-history",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "PostgreSQL 17 checkpoint uses the original data layout; runtime verifies row counts through recreation and stop preserves the dedicated volume."
+    },
+    {
+      "source_item": "DS-025/DS-026: keyword assistant, parameterized history and per-operation connections",
+      "output_anchor": "trace-a-cache-hit-and-a-stale-answer",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "Supplied app retains the keyword retrieval, SQL history, source field, question normalization, and dependency error outcomes. Code adaptations and limits are disclosed."
+    },
+    {
+      "source_item": "DS-025 to DS-027: hashed cache keys, 60-second default, TTL and source-edit staleness",
+      "output_anchor": "trace-a-cache-hit-and-a-stale-answer",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "Theory trace preserves the cache mechanism and default TTL. Runtime uses a labelled two-second test override and demonstrates miss, hit, stale answer, and expiry."
+    },
+    {
+      "source_item": "DS-025/DS-028: health versus readiness, startup waits, failed dependencies and production limits",
+      "output_anchor": "separate-liveness-from-readiness",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "Source failure cases and production qualifications are retained. Added timeouts, non-root permission drill, and bounded file-propagation polling are identified as changes."
+    }
+  ],
+  "required_figures": [
+    "figure-1",
+    "figure-2",
+    "figure-3"
+  ],
+  "required_components": [],
+  "protected_images": []
+}
