@@ -10,6 +10,8 @@ Transfer evidence: The ceilings are 0.25, 0.3 and 0.3 seconds. Always choosing t
 
 Remediation: Recalculate the cap before sampling and use injected endpoint samplers.
 
+Misconception: The midpoint of the jitter range is itself uniformly random full jitter.
+
 ## R-Q11
 
 401 is a permanent request/authentication outcome under this contract and must stop. A timeout on a write can leave an unknown effect, so replay needs a service-backed contract or reconciliation. Count actual calls and assert the typed final outcomes.
@@ -17,6 +19,8 @@ Remediation: Recalculate the cap before sampling and use injected endpoint sampl
 Transfer evidence: Return the successful first response after the elapsed-time check. Replay safety controls another call, not permission to perform the first write.
 
 Remediation: Add a successful-first-write case alongside the unsafe-timeout case.
+
+Misconception: Any available attempt budget permits replay of a permanent response or uncertain write.
 
 ## R-Q17
 
@@ -26,6 +30,8 @@ Transfer evidence: Each wrapper call may satisfy its own budget while total oper
 
 Remediation: Trace the outer and inner clocks as well as call counts.
 
+Misconception: An outer wrapper may reset time and attempts without changing the caller guarantee.
+
 ## R-Q22
 
 The four midpoint waits are 0.05, 0.1, 0.1, and 0.1 seconds when requests consume no simulated time. Bound attempts and scheduling time, clamp sender timeouts, and stop before a wait that leaves no call budget.
@@ -33,3 +39,5 @@ The four midpoint waits are 0.05, 0.1, 0.1, and 0.1 seconds when requests consum
 Transfer evidence: Timeout arguments are 1.0 then 0.475 seconds: subtract 0.4 request duration and 0.125 wait from the shared budget. A second 200 with zero elapsed time succeeds.
 
 Remediation: Use a fresh FakeClock and ScriptedSender. Assert calls, waits and final response.
+
+Misconception: Per-attempt timeouts can stay constant after request and wait time consume the budget.

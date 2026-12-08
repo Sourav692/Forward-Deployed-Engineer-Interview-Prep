@@ -1,0 +1,26 @@
+# Resilient API Integrations: objective-level remediation
+
+Use the actual failure to choose a row. Read the linked mechanism, reproduce the issue in the learner Python/configuration files, and use the notebook only to inspect intermediate state. Then close reference material and attempt the changed case. Cards remain the existing 24 slots. This table adds no question IDs.
+
+| Objective | Revisit | Existing cards | Rubric dimension | Different exercise and observable result |
+| --- | --- | --- | --- | --- |
+| R01-A | [01-contracts theory](../sessions/01-contracts/theory/README.md), [lab](../sessions/01-contracts/lab/README.md) | R-Q01, R-Q15, R-Q21 | mechanism/implementation | Compare an expired-credential reason, invalid token, and 403. Produce different caller actions without transient retry. |
+| R01-B | [01-contracts theory](../sessions/01-contracts/theory/README.md), [lab](../sessions/01-contracts/lab/README.md) | R-Q09, R-Q21 | mechanism/tradeoffs | Use a post-commit timeout with one recorded effect. Explain a receipt lookup before any new unsupported write. |
+| R02-A | [02-client-deadlines theory](../sessions/02-client-deadlines/theory/README.md), [lab](../sessions/02-client-deadlines/lab/README.md) | R-Q02, R-Q10, R-Q16 | implementation/debugging | Run the unused envelope variant. Reject wrong types and conflicting aliases, and retain client-closure evidence from R02. |
+| R02-B | [02-client-deadlines theory](../sessions/02-client-deadlines/theory/README.md), [lab](../sessions/02-client-deadlines/lab/README.md) | R-Q03, R-Q10 | mechanism/debugging | Advance a fake clock during decoding. Distinguish rejecting a late result from cancelling an in-flight request. |
+| R03-A | [03-retries theory](../sessions/03-retries/theory/README.md), [lab](../sessions/03-retries/lab/README.md) | R-Q11, R-Q17 | debugging | Run the unused wrapper failure sequence. Count actual calls and show why the outer retry owner violates the operation contract. |
+| R03-B | [03-retries theory](../sessions/03-retries/theory/README.md), [lab](../sessions/03-retries/lab/README.md) | R-Q04, R-Q22 | mechanism/implementation | Use a new base/cap pair and test zero and ceiling jitter samples. Pass only the remaining budget to the sender. |
+| R04-A | [04-rate-limits-pagination theory](../sessions/04-rate-limits-pagination/theory/README.md), [lab](../sessions/04-rate-limits-pagination/lab/README.md) | R-Q05, R-Q18 | mechanism/tradeoffs | Compare a past HTTP date with a hint exceeding the budget. Explain shared account quota coordination separately. |
+| R04-B | [04-rate-limits-pagination theory](../sessions/04-rate-limits-pagination/theory/README.md), [lab](../sessions/04-rate-limits-pagination/lab/README.md) | R-Q12, R-Q23 | implementation/debugging | Inject failure after a committed page and before the next replace. Verify records and cursor remain from the same authoritative state. |
+| R05-A | [05-writes-diagnostics theory](../sessions/05-writes-diagnostics/theory/README.md), [lab](../sessions/05-writes-diagnostics/lab/README.md) | R-Q06, R-Q13, R-Q19 | mechanism/tradeoffs | Repeat a supported post-commit timeout using the same key/payload and verify one effect. Then change the payload and expect conflict. |
+| R05-B | [05-writes-diagnostics theory](../sessions/05-writes-diagnostics/theory/README.md), [lab](../sessions/05-writes-diagnostics/lab/README.md) | R-Q07, R-Q13 | debugging/implementation | Add a response-body sentinel to a failed request. Verify useful attempt/final fields remain and the sentinel does not. |
+| R06-A | [06-capstone theory](../sessions/06-capstone/theory/README.md), [lab](../sessions/06-capstone/lab/README.md) | R-Q08, R-Q24 | implementation | Rerun the candidate capstone with references closed and reduce the collection budget. Retain safe partial progress. |
+| R06-B | [06-capstone theory](../sessions/06-capstone/theory/README.md), [lab](../sessions/06-capstone/lab/README.md) | R-Q14, R-Q20, R-Q24 | debugging/tradeoffs | Complete the unused envelope and wrapper variants. Explain compatibility, one retry owner, and a remaining production limit. |
+
+For shared objective X-01, explain an intermediate notebook state and reproduce its behaviour through the same Python module in the terminal. For X-02, retain the [code-review](code-review/README.md) baseline and the [changed requirement](changed-requirement/README.md), with regression evidence. For X-03, retain the diagram, decision record, two-minute walkthrough and [production discussion](production-discussion.md). For X-04, use an unused [mock variant](mock-interview.md), [rubric](rubric.md) and [scorecard](scorecard-template.md).
+
+## Record the diagnosis
+
+Save [a diagnostic report](diagnostic-template.md) beside the original scorecard. Name the weak objective and the exact missing evidence. Distinguish a concept error, implementation defect, weak diagnosis, and communication gap. List the lesson, changed exercise, and evidence required to close it.
+
+A focused repair closes only the observed objective. Repeat the whole 60-minute mock using an unused variant for a new cumulative result. Keep the earlier failure and assistance history. If both variants are exposed, continue practice and leave independent readiness unassessed.

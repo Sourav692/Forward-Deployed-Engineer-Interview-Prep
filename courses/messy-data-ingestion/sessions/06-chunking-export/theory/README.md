@@ -92,9 +92,11 @@ The capstone composes reviewed earlier checkpoints explicitly while the selected
 
 ## Defend the handoff and extensions
 
-Retain runnable Python, original/changed regression evidence, a pipeline diagram, a short decision record and a two-minute explanation. Diagnose the unfamiliar chunker defect before reading its key. Passing automated checks is implementation evidence. Personal timing and unaided interview performance remain separate, and cumulative mock/rubric work belongs to the later interview-pack task.
+Retain runnable Python, original/changed regression evidence, a pipeline diagram, a short decision record and a two-minute explanation. Diagnose the unfamiliar chunker defect before reading its key. Passing automated checks is implementation evidence. Personal timing and unaided interview performance remain separate. Use the [cumulative mock](../../../interview/mock-interview.md) and [rubric](../../../interview/rubric.md) for an observed assessment with provisional thresholds.
 
 Optional incremental work compares explicit complete snapshots or deletion events and emits upsert/delete intent. Absence from a partial export cannot establish deletion. The memory experiment measures the reader separately from retained records. The current deduplication holds revisions and performs pairwise near-duplicate review, which can grow quadratically in comparisons. A disk-backed state design is a proposal, not a property of this implementation.
+
+The [production discussion](../../../interview/production-discussion.md) asks which indexed chunks must go when an ACL changes, why an export that ends early cannot justify deletions, and which local assumption breaks when a second writer replaces CURRENT. The [remediation map](../../../interview/remediation.md) points each weak objective to a further lab or card exercise.
 
 ## Check your reasoning
 

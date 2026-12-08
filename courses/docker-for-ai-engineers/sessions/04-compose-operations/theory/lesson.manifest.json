@@ -42,6 +42,13 @@
       "status": "expanded",
       "reviewed": true,
       "review_note": "The course command reference and 24 stable cards preserve in-scope review. Worker implementation is explicitly optional future material; no missing Day 5 is implied."
+    },
+    {
+      "source_item": "CC-08 authored addition: cumulative assessment, production discussion and objective-level remediation",
+      "output_anchor": "diagnose-configuration-failures-from-their-boundaries",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The existing mechanisms, qualifications and figures remain intact. Links connect the final theory to the authored 60-minute A/B mock, separate provisional rubric, concrete project production discussion and objective-level retests. No learner scores or timings are supplied."
     }
   ],
   "required_figures": [

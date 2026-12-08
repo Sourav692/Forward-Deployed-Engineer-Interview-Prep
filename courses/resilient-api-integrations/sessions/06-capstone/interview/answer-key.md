@@ -14,6 +14,8 @@ Critical failure: an answer that authorizes unsupported write replay, invents ca
 
 Remediation: revisit the [theory](../theory/README.md) and [lab checks](../lab/README.md), reproduce the relevant case, then answer with the observed caller result.
 
+Misconception: A completed transport request guarantees valid data within the caller budget.
+
 ## R-Q14
 
 Objectives: R06-B.
@@ -25,6 +27,8 @@ Follow-up evidence: One owner produces three calls and 1.2 seconds, then RetryEx
 Critical failure: an answer that authorizes unsupported write replay, invents cancellation/durability guarantees, hides sensitive evidence or changes test expectations does not pass. Otherwise award partial credit for a correct mechanism missing its demonstrated boundary.
 
 Remediation: revisit the [theory](../theory/README.md) and [lab checks](../lab/README.md), reproduce the relevant case, then answer with the observed caller result.
+
+Misconception: Each inner retry loop being bounded makes the whole nested operation bounded.
 
 ## R-Q20
 
@@ -38,14 +42,20 @@ Critical failure: an answer that authorizes unsupported write replay, invents ca
 
 Remediation: revisit the [theory](../theory/README.md) and [lab checks](../lab/README.md), reproduce the relevant case, then answer with the observed caller result.
 
+Misconception: Conflicting old/new identifiers can be silently resolved by choosing either field.
+
 ## R-Q24
 
 Objectives: R06-A/B.
 
-Run the full R06 behavior suite on --variant starter, retain changed-contract evidence and explain one remaining production limit. Reference tests include actual HTTP and deterministic cases.
+Focused answer: under schema version two, `decode_ticket` requires `ticket_id`; when `id` is also present and differs it raises `LegacyBadResponse("Ambiguous identifier fields")` instead of picking one, and when they agree it decodes to the canonical `id`. The regression sends one conflicting body through `get_ticket` and the same item inside a `list_tickets` page. Both calls fail at the same decoder, which proves single reads and page items share one canonical boundary. An agreeing pair still decodes in both paths.
+
+Full R06 evidence, kept separately: Run the full R06 behavior suite on --variant starter, retain changed-contract evidence and explain one remaining production limit. Reference tests include actual HTTP and deterministic cases.
 
 Follow-up evidence: Pass only remaining time to each page. Preserve the last committed state and stop on exhausted budget. A later run resumes from that checkpoint.
 
 Critical failure: an answer that authorizes unsupported write replay, invents cancellation/durability guarantees, hides sensitive evidence or changes test expectations does not pass. Otherwise award partial credit for a correct mechanism missing its demonstrated boundary.
 
 Remediation: revisit the [theory](../theory/README.md) and [lab checks](../lab/README.md), reproduce the relevant case, then answer with the observed caller result.
+
+Misconception: Passing happy-path reads establishes auth, write effects, resume and redaction correctness.

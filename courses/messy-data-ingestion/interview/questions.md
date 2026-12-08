@@ -1,6 +1,6 @@
 # Ingestion: question bank
 
-The 24 stable cards contain eight mechanism, six debugging, six tradeoff/design and four coding prompts. They are authored exercises. Attempt prompts before their keys. Course-wide mocks, rubrics and readiness thresholds remain later interview-pack work.
+The 24 stable cards contain eight mechanism, six debugging, six tradeoff/design and four coding prompts. They are authored exercises. Attempt prompts before their keys. Use the [cumulative mock](mock-interview.md), [rubric](rubric.md) and [remediation map](remediation.md) after the session cards. Thresholds remain provisional.
 
 | ID | Session | Kind |
 | --- | --- | --- |

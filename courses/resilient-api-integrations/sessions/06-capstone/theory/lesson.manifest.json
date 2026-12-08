@@ -28,6 +28,13 @@
       "status": "expanded",
       "reviewed": true,
       "review_note": "The optional breaker retains open/half-open/closed concepts, observed tuning and budget interaction without claiming implementation. Async/durability/quota extensions remain outside the core."
+    },
+    {
+      "source_item": "CC-08 authored addition: cumulative assessment, production discussion and objective-level remediation",
+      "output_anchor": "defend-the-remaining-production-decisions",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The existing mechanisms, qualifications and figures remain intact. Links connect the final theory to the authored 60-minute A/B mock, separate provisional rubric, concrete project production discussion and objective-level retests. No learner scores or timings are supplied."
     }
   ],
   "required_figures": [

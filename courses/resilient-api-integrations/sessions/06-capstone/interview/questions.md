@@ -48,7 +48,7 @@ Submission: retain your explanation, relevant trace and regression or design evi
 
 Objectives: R06-A/B. Proposed timebox: 8 minutes.
 
-Complete the candidate client and version-two decoder. Demonstrate transient recovery, safe writes, auth failures, resumed pages and redacted final diagnostics.
+Start from your completed R06 client. Add a conflict guard and regression when id and ticket_id disagree in the version-two decoder. Verify the same canonical boundary serves a single read and a page item. Retain the full capstone evidence separately.
 
 Given evidence: Use explicit reviewed earlier checkpoints. Do not import this session solution.
 

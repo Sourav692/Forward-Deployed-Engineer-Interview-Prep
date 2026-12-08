@@ -48,7 +48,7 @@ Submission: retain your explanation, relevant trace and regression or design evi
 
 Objectives: R04-A/B. Proposed timebox: 8 minutes.
 
-Implement seconds/date parsing and resumable two-page publication. Inject failure after page one and retain the saved records/cursor.
+Start from your completed R04 collector. Add a regression that interrupts after page one, resumes with a changed page size, and verifies saved records/cursor stay consistent. Explain the existing seconds/date hint policy.
 
 Given evidence: Use starter/exercise.py and unchanged fixtures/tests. No extra retry loop.
 

@@ -1,0 +1,26 @@
+# Messy Data Ingestion: objective-level remediation
+
+Use the actual failure to choose a row. Read the linked mechanism, reproduce the issue in the learner Python/configuration files, and use the notebook only to inspect intermediate state. Then close reference material and attempt the changed case. Cards remain the existing 24 slots. This table adds no question IDs.
+
+| Objective | Revisit | Existing cards | Rubric dimension | Different exercise and observable result |
+| --- | --- | --- | --- | --- |
+| I01-A | [01-schema theory](../sessions/01-schema/theory/README.md), [lab](../sessions/01-schema/lab/README.md) | I-Q01, I-Q15, I-Q21 | mechanism/implementation | Profile an empty file and a record with an absent field. Preserve inventory and distinguish absent, null, and empty values. |
+| I01-B | [01-schema theory](../sessions/01-schema/theory/README.md), [lab](../sessions/01-schema/lab/README.md) | I-Q01, I-Q09 | mechanism/tradeoffs | Add the same source ID/text in a new tenant and with a different ACL. Explain every retained identity boundary. |
+| I02-A | [02-parsing theory](../sessions/02-parsing/theory/README.md), [lab](../sessions/02-parsing/lab/README.md) | I-Q02, I-Q03, I-Q16 | mechanism/implementation | Parse a quoted multiline CSV field containing a blank line. Retain one logical record and correct start/end line evidence. |
+| I02-B | [02-parsing theory](../sessions/02-parsing/theory/README.md), [lab](../sessions/02-parsing/lab/README.md) | I-Q10, I-Q16 | debugging | Inject malformed JSONL then valid data, and a broken CSV remainder. Retain known outcomes without guessing unknown record counts. |
+| I03-A | [03-normalization theory](../sessions/03-normalization/theory/README.md), [lab](../sessions/03-normalization/lab/README.md) | I-Q04, I-Q11, I-Q22 | implementation | Use decomposed Unicode, indentation, real newlines, and an ambiguous local time. Compare exact meaning and expected rejection. |
+| I03-B | [03-normalization theory](../sessions/03-normalization/theory/README.md), [lab](../sessions/03-normalization/lab/README.md) | I-Q11, I-Q17, I-Q22 | implementation/debugging | Attempt the unused alias migration. Assert the old rejection, approved new mapping, conflict rejection, and unchanged source. |
+| I04-A | [04-identity-deduplication theory](../sessions/04-identity-deduplication/theory/README.md), [lab](../sessions/04-identity-deduplication/lab/README.md) | I-Q05, I-Q18, I-Q23 | mechanism/implementation | Change title only, then ingestion time only. Assert the declared document/revision/hash relationships across another process. |
+| I04-B | [04-identity-deduplication theory](../sessions/04-identity-deduplication/theory/README.md), [lab](../sessions/04-identity-deduplication/lab/README.md) | I-Q12, I-Q18, I-Q23 | debugging/tradeoffs | Run the unused exporter scope variant. Preserve exact duplicates as lineage and possible near-duplicates as review evidence. |
+| I05-A | [05-validation-reruns theory](../sessions/05-validation-reruns/theory/README.md), [lab](../sessions/05-validation-reruns/lab/README.md) | I-Q06, I-Q13 | mechanism/debugging | Introduce one new revision and reconcile new/updated/unchanged/duplicate/quarantined without adding the accepted subtotal again. |
+| I05-B | [05-validation-reruns theory](../sessions/05-validation-reruns/theory/README.md), [lab](../sessions/05-validation-reruns/lab/README.md) | I-Q07, I-Q13, I-Q19 | debugging/tradeoffs | Fail after writing a complete run but before replacing CURRENT. Verify the old pointer and classify the unpointed run. |
+| I06-A | [06-chunking-export theory](../sessions/06-chunking-export/theory/README.md), [lab](../sessions/06-chunking-export/lab/README.md) | I-Q08, I-Q20, I-Q24 | implementation | Change policy size, then source revision. Check complete text coverage, metadata, and distinct derived IDs. |
+| I06-B | [06-chunking-export theory](../sessions/06-chunking-export/theory/README.md), [lab](../sessions/06-chunking-export/lab/README.md) | I-Q14, I-Q20, I-Q24 | implementation/tradeoffs | Run the unused migration through the reviewed chunker and a different CLI acceptance fixture. Explain publication status and downstream limits. |
+
+For shared objective X-01, explain an intermediate notebook state and reproduce its behaviour through the same Python module in the terminal. For X-02, retain the [code-review](code-review/README.md) baseline and the [changed requirement](changed-requirement/README.md), with regression evidence. For X-03, retain the diagram, decision record, two-minute walkthrough and [production discussion](production-discussion.md). For X-04, use an unused [mock variant](mock-interview.md), [rubric](rubric.md) and [scorecard](scorecard-template.md).
+
+## Record the diagnosis
+
+Save [a diagnostic report](diagnostic-template.md) beside the original scorecard. Name the weak objective and the exact missing evidence. Distinguish a concept error, implementation defect, weak diagnosis, and communication gap. List the lesson, changed exercise, and evidence required to close it.
+
+A focused repair closes only the observed objective. Repeat the whole 60-minute mock using an unused variant for a new cumulative result. Keep the earlier failure and assistance history. If both variants are exposed, continue practice and leave independent readiness unassessed.

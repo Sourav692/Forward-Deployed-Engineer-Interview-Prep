@@ -14,6 +14,8 @@ Critical failure: silently losing input, merging access scopes, inventing source
 
 Remediation: revisit [theory](../theory/README.md) and [lab checks](../lab/README.md), reproduce the boundary and explain the observed result.
 
+Misconception: Normalisation may flatten indentation, paragraphs, punctuation and case without a policy.
+
 ## I-Q11
 
 Objectives: I03-A/B.
@@ -25,6 +27,8 @@ Follow-up evidence: An approved alias still needs conflict handling. Quarantine 
 Critical failure: silently losing input, merging access scopes, inventing source meaning or claiming unsupported publication/readiness guarantees. Give partial credit when the mechanism is correct but its evidence or limits are missing.
 
 Remediation: revisit [theory](../theory/README.md) and [lab checks](../lab/README.md), reproduce the boundary and explain the observed result.
+
+Misconception: Any string ACL encoding and differing aliases can be silently coerced or selected.
 
 ## I-Q17
 
@@ -38,6 +42,8 @@ Critical failure: silently losing input, merging access scopes, inventing source
 
 Remediation: revisit [theory](../theory/README.md) and [lab checks](../lab/README.md), reproduce the boundary and explain the observed result.
 
+Misconception: A newly documented alias also resolves an unspecified or ambiguous timezone.
+
 ## I-Q22
 
 Objectives: I03-A/B.
@@ -49,3 +55,5 @@ Follow-up evidence: Reject ambiguous/nonexistent local time under this contract.
 Critical failure: silently losing input, merging access scopes, inventing source meaning or claiming unsupported publication/readiness guarantees. Give partial credit when the mechanism is correct but its evidence or limits are missing.
 
 Remediation: revisit [theory](../theory/README.md) and [lab checks](../lab/README.md), reproduce the boundary and explain the observed result.
+
+Misconception: Literal backslash-n separators preserve real line structure and ambiguous local times.

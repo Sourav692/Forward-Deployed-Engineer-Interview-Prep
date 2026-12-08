@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "course": "integrations",
+  "variant": "a",
+  "attempt_kind": "study",
+  "independence_confirmed": null,
+  "prior_exposure": null,
+  "assistance": [],
+  "elapsed_minutes": null,
+  "dimensions": {
+    "mechanism": {
+      "points": null,
+      "evidence": ""
+    },
+    "implementation": {
+      "points": null,
+      "evidence": ""
+    },
+    "debugging": {
+      "points": null,
+      "evidence": ""
+    },
+    "tradeoffs": {
+      "points": null,
+      "evidence": ""
+    }
+  },
+  "critical_checks": {
+    "write_replay": {
+      "status": "not_assessed",
+      "evidence": ""
+    },
+    "redaction": {
+      "status": "not_assessed",
+      "evidence": ""
+    },
+    "bounded_calls": {
+      "status": "not_assessed",
+      "evidence": ""
+    },
+    "checkpoint_visibility": {
+      "status": "not_assessed",
+      "evidence": ""
+    }
+  },
+  "artefacts": {
+    "baseline": "",
+    "repair": "",
+    "regression": "",
+    "diagram": "",
+    "decision": "",
+    "walkthrough": ""
+  }
+}

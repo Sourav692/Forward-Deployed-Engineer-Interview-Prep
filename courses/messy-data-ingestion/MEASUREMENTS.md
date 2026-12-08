@@ -6,4 +6,4 @@ Copy [the blank CSV](practice/timing-template.csv) into `.crash-course-artifacts
 
 Record supplied code, hints, reference notebooks and answer-key exposure. Assisted work remains useful study, but a later unaided transfer attempt is separate evidence. Retain the first failure, repair, changed-input regression and evidence path.
 
-Do not substitute hypothetical values or machine timings for personal results. Add real measurements to the private task evidence when available and review budgets then. Cumulative mocks and readiness scoring belong to the later interview-pack task.
+Do not substitute hypothetical values or machine timings for personal results. Add real measurements to the private task evidence when available and review budgets then. Use the [cumulative mock](interview/mock-interview.md) and [rubric](interview/rubric.md) for actual independent assessment records. Thresholds remain uncalibrated.

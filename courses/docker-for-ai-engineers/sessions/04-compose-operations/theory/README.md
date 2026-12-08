@@ -132,7 +132,9 @@ An exit code of 137 alone is insufficient to prove an out-of-memory kill because
 
 *Table 2: All eight source failure cases remain separate diagnoses.*
 
-Finish with the host smoke test, state comparison, shutdown trace and resource evidence. The final production discussion should name image delivery/provenance, secret management, backup/restore tests, monitoring, resource planning, authorization and recovery policies as proposed changes. The source's future queue/worker preview is optional future material, not a fifth implemented chapter.
+Finish with the host smoke test, state comparison, shutdown trace and resource evidence. The final [production discussion](../../../interview/production-discussion.md) should name image delivery/provenance, secret management, backup/restore tests, monitoring, resource planning, authorization and recovery policies as proposed changes. The source's future queue/worker preview is optional future material, not a fifth implemented chapter.
+
+Its questions ask how a pinned image digest is rolled back, why a fixed host port blocks a second published replica, and what a restore test proves that a retained volume cannot. The [remediation map](../../../interview/remediation.md) points each weak objective to a further lab or card exercise.
 
 ## Check your reasoning
 

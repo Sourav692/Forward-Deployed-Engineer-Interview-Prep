@@ -12,4 +12,4 @@ Primary documentation checked 8 December 2026:
 
 Runtime family: Python 3.12; Docker Engine 29.9.2/Desktop 4.96.3 on arm64 in the author's environment; PostgreSQL17 and Redis7 images; uv bootstrap 0.12.13; Python dependency versions in the root uv.lock. Mutable base/image tags remain external inputs; no claim of digest-level image reproducibility is made. The committed lock does not certify an external registry or replace upgrade/security review.
 
-Only macOS with Linux containers has execution evidence. Human timings and independent learner performance are unvalidated. Final mocks/readiness calibration, final audit and packaging remain later work packages. Local API health/readiness, successful shutdown and OOM probes are narrow observations, not production availability guarantees.
+Only macOS with Linux containers has execution evidence. Human timings and independent learner performance are unvalidated. The cumulative mock and rubric are authored. Learner readiness calibration, final audit and packaging remain. Local API health/readiness, successful shutdown and OOM probes are narrow observations, not production availability guarantees.

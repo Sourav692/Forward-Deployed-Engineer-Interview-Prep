@@ -53,7 +53,7 @@ Carry these inventory findings into implementation:
 
 Use [the interview card template](templates/interview-card.md) for prompts and [the answer-key template](templates/answer-key.md) for separate reviewer guidance. Keep stable question IDs and objective mappings. The course inventory reserves 24 cards per course: eight mechanisms, six debugging cases, six design/tradeoff prompts, and four short coding tasks.
 
-Each course's `interview/` holds `questions.md`, `answer-key.md`, `mock-interview.md`, `rubric.md`, and `scorecard-template.md`. Add executable coding or debugging files in task-specific subfolders. Review defects must be reproducible or accompanied by sufficient evidence, and their keys must stay outside the candidate prompt.
+Each course's `interview/` holds `questions.md`, `answer-key.md`, `mock-interview.md`, `rubric.md`, and `scorecard-template.md`. Add executable coding or debugging files in task-specific subfolders. The [shared assessment rules](assessment/README.md) define exposure, evidence, the provisional gate and the scorecard consistency checker. Review defects must be reproducible or accompanied by sufficient evidence, and their keys must stay outside the candidate prompt.
 
 Use [the capstone brief](templates/capstone.md) to define independent requirements, allowed assistance, observable checks, failure injection, and production limits. Keep the reference implementation separate. No capstone may require another course's solution unless it is the optional combined project.
 
