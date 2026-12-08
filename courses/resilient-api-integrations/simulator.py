@@ -233,7 +233,7 @@ class TicketService:
         return httpx.MockTransport(handle)
 
 
-def make_server(service=None, port=0):
+def make_server(service=None, port=0, host="127.0.0.1"):
     service = TicketService() if service is None else service
 
     class Handler(BaseHTTPRequestHandler):
@@ -279,7 +279,7 @@ def make_server(service=None, port=0):
         do_GET = serve
         do_POST = serve
 
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    server = ThreadingHTTPServer((host, port), Handler)
     server.daemon_threads = True
     return server, service
 
@@ -288,11 +288,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=18806)
     parser.add_argument("--scenario", type=Path)
+    parser.add_argument("--tickets", type=Path, help="JSON list of fictional tickets")
+    parser.add_argument("--host", default="127.0.0.1", help="Use 0.0.0.0 only inside a container network")
     args = parser.parse_args()
     scripts = json.loads(args.scenario.read_text()) if args.scenario else {}
-    server, state = make_server(TicketService(scripts), args.port)
+    tickets = json.loads(args.tickets.read_text()) if args.tickets else None
+    server, state = make_server(TicketService(scripts, tickets=tickets), args.port, args.host)
     print(
-        f"Fictional ticket simulator on 127.0.0.1:{server.server_port}; Ctrl+C stops it",
+        f"Fictional ticket simulator on {args.host}:{server.server_port}; Ctrl+C stops it",
         flush=True,
     )
     try:

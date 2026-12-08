@@ -23,3 +23,5 @@ Keep logs, first failures, repairs, your Dockerfile/Compose diff and a two-minut
 The evaluator removes only its labelled containers/network and preserves external volume cc05-d04-capstone. Do not prune or delete that volume during ordinary cleanup. Stop other labs through their own helpers. A volume is not a backup; request completion is proven only for the bounded fixture. Production secrets, proxy routing, image provenance, backups, authorization, pooling/migrations and recovery/monitoring remain proposals. No LLM, cloud or queue worker is part of this core capstone.
 
 Compare the [separate reference](solution/README.md) after an attempt. Continue with the [cumulative mock](../interview/mock-interview.md) and [provisional rubric](../interview/rubric.md).
+
+After all three capstones, the optional [combined project](../../combined-project/README.md) runs this course's work with the other two under one Compose project.

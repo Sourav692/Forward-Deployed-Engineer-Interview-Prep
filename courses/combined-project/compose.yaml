@@ -1,0 +1,104 @@
+name: cc09-combined
+
+x-project-image: &project-image
+  build:
+    context: ../..
+    dockerfile: courses/combined-project/Dockerfile
+  image: fde-cc09-combined:local
+  labels: {fde.lab: cc09}
+
+services:
+  tickets:
+    <<: *project-image
+    command: [python, courses/resilient-api-integrations/simulator.py, --host, 0.0.0.0, --port, "8080",
+              --scenario, courses/combined-project/fixtures/scenario.json,
+              --tickets, courses/combined-project/fixtures/tickets.json]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health',timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 10
+
+  export:
+    <<: *project-image
+    command: [python, courses/combined-project/bridge.py, export, --base-url, "http://tickets:8080",
+              --state, /exchange/state/tickets.json, --out, /exchange/inbox/tickets-export.jsonl,
+              --report, /exchange/reports/export.json]
+    environment:
+      BRIDGE_VARIANT: ${CC09_VARIANT:-starter}
+      TICKETS_READ_TOKEN: course-read-token
+    volumes: ["exchange:/exchange"]
+    depends_on:
+      tickets: {condition: service_healthy}
+    restart: "no"
+
+  ingest:
+    <<: *project-image
+    command: [python, courses/combined-project/bridge.py, ingest, --inbox, /exchange/inbox,
+              --output, /exchange/ingest, --corpus, /exchange/corpus/knowledge.txt,
+              --report, /exchange/reports/ingest.json, --tenant, alpha, --scope, support]
+    environment:
+      BRIDGE_VARIANT: ${CC09_VARIANT:-starter}
+    volumes: ["exchange:/exchange"]
+    depends_on:
+      export: {condition: service_completed_successfully}
+    restart: "no"
+
+  api:
+    <<: *project-image
+    command: [python, -m, uvicorn, app.main:app,
+              --app-dir, courses/docker-for-ai-engineers/sessions/04-compose-operations/lab,
+              --host, 0.0.0.0, --port, "8000", --timeout-graceful-shutdown, "6"]
+    ports: ["127.0.0.1:${CC09_PORT:-18809}:8000"]
+    environment:
+      LAB_VARIANT: solution
+      PGHOST: postgres
+      CACHE_HOST: redis
+      CACHE_TTL_SECONDS: "60"
+      DOCUMENT_PATH: /exchange/corpus/knowledge.txt
+      POSTGRES_USER: aiuser
+      POSTGRES_PASSWORD: local-only-demo-password
+      POSTGRES_DB: aidb
+    volumes: ["exchange:/exchange:ro"]
+    depends_on:
+      ingest: {condition: service_completed_successfully}
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready',timeout=3)"]
+      interval: 2s
+      timeout: 4s
+      retries: 15
+      start_period: 5s
+    stop_grace_period: 10s
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17
+    labels: {fde.lab: cc09}
+    environment:
+      POSTGRES_USER: aiuser
+      POSTGRES_PASSWORD: local-only-demo-password
+      POSTGRES_DB: aidb
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    labels: {fde.lab: cc09}
+    command: [redis-server, --save, "", --appendonly, "no"]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 2s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  exchange: {}
+  pgdata: {}

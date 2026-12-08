@@ -17,3 +17,5 @@ The untouched starter fails. The evaluator runs I06's complete suite, including 
 Submit runnable Python, original/changed regression evidence, a pipeline diagram, a short decision record and a two-minute explanation of one rejected record, revision/scope policy, chunk derivation, partial output recovery and production limits. Record actual time and help. Attempt [the unfamiliar-code review](../interview/code-review/README.md) before its separate key.
 
 No external service requires cleanup. Temporary checks remove their scratch directories. Your explicitly chosen snapshots/incomplete stages remain for diagnosis. The core does not certify transactional input isolation, power-loss durability, competing writers, bounded deduplication memory or external index deletion. Continue with the [cumulative mock](../interview/mock-interview.md) and [provisional rubric](../interview/rubric.md).
+
+After all three capstones, the optional [combined project](../../combined-project/README.md) runs this course's work with the other two under one Compose project.
