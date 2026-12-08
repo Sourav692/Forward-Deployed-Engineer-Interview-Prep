@@ -1,0 +1,16 @@
+{
+  "GET /tickets/{id}": [
+    {
+      "status": 503
+    },
+    {
+      "status": 503
+    },
+    {}
+  ],
+  "POST /tickets": [
+    {
+      "error": "post_commit_timeout"
+    }
+  ]
+}

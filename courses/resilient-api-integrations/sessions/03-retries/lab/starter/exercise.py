@@ -44,6 +44,6 @@ def jitter_delay(attempt, *, base=0.25, cap=4.0, uniform=random.uniform):
 def call_with_retry(send, *, method="GET", replay_safe=False, max_attempts=3,
                     budget=5.0, attempt_timeout=1.0, base=0.25, cap=4.0,
                     clock=time.monotonic, sleep=time.sleep,
-                    uniform=random.uniform, events=None):
+                    uniform=random.uniform, events=None, hint_delay=None):
     """Runnable single-attempt checkpoint. Complete the retry policy here."""
     return send(timeout=attempt_timeout)

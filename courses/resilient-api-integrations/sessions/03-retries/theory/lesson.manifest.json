@@ -42,6 +42,13 @@
       "status": "expanded",
       "reviewed": true,
       "review_note": "Shared fake-clock source, fixture, terminal trace, notebook, and local HTTP check demonstrate recovery; changed five-attempt requirement prevents a hardcoded trace."
+    },
+    {
+      "source_item": "R04 integration: backwards-compatible optional hint adapter in the existing retry owner",
+      "output_anchor": "decide-eligibility-before-waiting",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "Default hinted failures retain the original R03 handoff. Optional parsed delay uses the same safety/attempt/budget loop. Invalid callback output and exhausted/unsafe no-callback cases are tested."
     }
   ],
   "required_figures": [

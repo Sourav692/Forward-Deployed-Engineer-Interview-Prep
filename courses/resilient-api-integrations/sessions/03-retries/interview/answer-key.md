@@ -12,7 +12,7 @@ Remediation: Recalculate the cap before sampling and use injected endpoint sampl
 
 ## R-Q11
 
-401 is a permanent request/authentication outcome under this contract and must stop. A write timeout can leave an unknown effect, so replay needs a service-backed contract or reconciliation. Count actual calls and assert the typed final outcomes.
+401 is a permanent request/authentication outcome under this contract and must stop. A timeout on a write can leave an unknown effect, so replay needs a service-backed contract or reconciliation. Count actual calls and assert the typed final outcomes.
 
 Transfer evidence: Return the successful first response after the elapsed-time check. Replay safety controls another call, not permission to perform the first write.
 

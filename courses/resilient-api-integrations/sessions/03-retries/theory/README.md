@@ -9,7 +9,7 @@ lesson: 1
 lessons: ["Retry a request within a clear budget"]
 level: intermediate
 reading_time: "10 min"
-source: "Resilient Integrations source, Day 3; expanded pilot"
+source: "Resilient Integrations source, Day 3; expanded course checkpoint"
 author: Sourav Banerjee
 last_updated: "8 December 2026"
 tags: [HTTP, retries, deadlines, idempotency]
@@ -27,13 +27,13 @@ A **retry policy** decides whether another attempt is eligible, when it may star
 > - Calculate capped exponential backoff with full jitter.
 > - Trace attempt limits, remaining time, and stable caller outcomes.
 
-The pilot supplies the earlier client contract and uses a fictional local ticket service. A deterministic sender makes timing decisions inspectable without real waiting. A separate local HTTP check demonstrates the same recovery through an actual client and server.
+The course supplies the earlier client contract and uses a fictional local ticket service. A deterministic sender makes timing decisions inspectable without real waiting. A separate local HTTP check demonstrates the same recovery through an actual client and server.
 
 ## Decide eligibility before waiting
 
-A **replay-safe operation** can be repeated under a known service contract without introducing an unintended extra effect. HTTP defines idempotent methods, but a wrapper still needs to respect the actual endpoint's behavior. This pilot automatically permits read methods and requires an explicit replay contract for other methods. A client-side idempotency header alone cannot establish that contract.
+A **replay-safe operation** can be repeated under a known service contract without introducing an unintended extra effect. HTTP defines idempotent methods, but a wrapper still needs to respect the actual endpoint's behavior. This checkpoint automatically permits read methods and requires an explicit replay contract for other methods. PUT and DELETE are idempotent by definition, but this checkpoint requires an explicit contract for them too. A client-side idempotency header alone cannot establish that contract.
 
-The source lists selected transient statuses and transport failures, not every exception. This pilot's policy permits 408, 429, 502, 503, and 504, plus configured connect/read timeout exceptions. Ordinary request or permission failures stop. Other transport failures stop unless a later service-specific policy establishes that they are transient.
+The source lists selected transient statuses and transport failures, not every exception. This checkpoint's policy permits 408, 429, 502, 503, and 504, plus configured connect/read timeout exceptions. Ordinary request or permission failures stop. Other transport failures stop unless a later service-specific policy establishes that they are transient.
 
 The reference's permanent-failure category means this configured wrapper will not retry. It does not prove that every excluded status, such as an HTTP 500, is permanently unrecoverable in every service.
 
@@ -53,6 +53,8 @@ flowchart LR
 For a non-replay-safe write, the first attempt is allowed. A subsequent transient signal returns an explicit unsafe-replay failure instead of creating another effect. The caller can reconcile with the service or present an uncertain result. Successful first writes remain successful.
 
 A retry-eligible response with a Retry-After header requires a service-hint policy. For example, a 429 or 503 can carry that hint. This R03 checkpoint returns a typed deferred-retry outcome rather than ignoring it. R04 adds parsing and deadline-aware honoring of the hint. A 429 without a hint follows the bounded jitter policy here.
+
+R04 supplies an optional hint adapter to this same owner. When enabled, it parses the hint and returns a delay subject to the existing safety, attempt and remaining-budget checks. It does not wrap the policy in another loop. Default R03 behavior still stops at the explicit handoff. With an adapter, the last attempt stops before calculating another wait, and invalid adapter output stops explicitly.
 
 ## Spread retries with full jitter
 
@@ -89,7 +91,7 @@ Table 2 shows two time failures that an attempt counter alone cannot detect.
 
 ## Give retries one owner
 
-The transport wrapper owns the loop in this pilot. Business logic receives a response or a stable typed error. It should not start another independent retry loop around the same operation without accounting for the combined budget.
+The transport wrapper owns the loop in this checkpoint. Business logic receives a response or a stable typed error. It should not start another independent retry loop around the same operation without accounting for the combined budget.
 
 Figure 2 illustrates the **retry-multiplication failure**. If a caller starts three operation attempts and each inner wrapper can issue three service calls, the combined construction can issue nine calls. This arithmetic is an illustrative failure design, not a behavior encouraged by the supplied wrapper.
 

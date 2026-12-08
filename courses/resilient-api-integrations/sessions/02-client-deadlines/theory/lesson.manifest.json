@@ -1,0 +1,32 @@
+{
+  "source_path": "crash_courses/resilient_integrations_crash_course.html",
+  "coverage": [
+    {
+      "source_item": "RS-002 and RC-001: client reuse, configuration, Bearer auth and clean closure",
+      "output_anchor": "reuse-a-client-with-an-explicit-lifetime",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "Both lifecycle alternatives have their own figure and limits. The Python boundary completes closure, client configuration and safe request-ID propagation missing in the fragment."
+    },
+    {
+      "source_item": "RS-002: connect/read/write/pool 2/8/5/2 defaults and total deadline addition",
+      "output_anchor": "bound-phases-without-claiming-a-hard-deadline",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The table preserves four source values. Worked one-second clamping distinguishes phase inactivity from elapsed enforcement and discloses synchronous cancellation limits."
+    },
+    {
+      "source_item": "RS-002 and quick reference: parse JSON and expose stable errors",
+      "output_anchor": "decode-and-classify-once",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The result table and tests cover optional fields, missing/wrong required types, malformed JSON, status categories and late validation. No retry loop hides the raw status."
+    }
+  ],
+  "required_figures": [
+    "figure-1",
+    "figure-2"
+  ],
+  "required_components": [],
+  "protected_images": []
+}

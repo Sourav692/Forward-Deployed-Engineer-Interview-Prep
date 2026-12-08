@@ -1,0 +1,27 @@
+{
+  "snapshot": "fixture-1",
+  "pages": [
+    {
+      "snapshot": "fixture-1",
+      "items": [
+        {
+          "id": "1",
+          "title": "Fictional first",
+          "status": "open"
+        }
+      ],
+      "next_cursor": "opaque-next"
+    },
+    {
+      "snapshot": "fixture-1",
+      "items": [
+        {
+          "id": "2",
+          "title": "Fictional second",
+          "status": "closed"
+        }
+      ],
+      "next_cursor": null
+    }
+  ]
+}

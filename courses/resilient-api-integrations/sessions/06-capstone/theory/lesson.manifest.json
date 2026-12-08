@@ -1,0 +1,38 @@
+{
+  "source_path": "crash_courses/resilient_integrations_crash_course.html",
+  "coverage": [
+    {
+      "source_item": "RS-006: ticket read/create client and simulated 429/transient 503 recovery",
+      "output_anchor": "evaluate-observable-behavior-rather-than-internal-shape",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The acceptance table covers calls, waits, effects, schema/auth/hints and final error evidence. The complete candidate composes declared earlier checkpoints without importing its own solution."
+    },
+    {
+      "source_item": "RS-006: five acceptance requirements and structured final outcomes",
+      "output_anchor": "follow-one-operation-through-its-owners",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The diagram and prose assign one retry owner, raw send, validation and final caller outcome. Tests include physical HTTP and deterministic policy evidence."
+    },
+    {
+      "source_item": "R06-B addition: unfamiliar review and response/pagination compatibility",
+      "output_anchor": "adapt-the-changed-response-contract",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "Version two maps ticket_id to canonical id for reads/pages and rejects disagreement. A separate executable nested-loop review reproduces six calls and includes a regression probe."
+    },
+    {
+      "source_item": "RS-006 optional circuit breaker after working retries; extension and production limits",
+      "output_anchor": "defend-the-remaining-production-decisions",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The optional breaker retains open/half-open/closed concepts, observed tuning and budget interaction without claiming implementation. Async/durability/quota extensions remain outside the core."
+    }
+  ],
+  "required_figures": [
+    "figure-1"
+  ],
+  "required_components": [],
+  "protected_images": []
+}

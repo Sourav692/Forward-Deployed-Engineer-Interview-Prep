@@ -1,16 +1,22 @@
 # Resilient API Integrations with Python
 
-This course is being authored. The table distinguishes an authored pilot from the remaining planned sessions. Learner review is pending; these are repository files without site routes.
+Build a synchronous ticket-service client that recovers from selected failures, respects caller time, preserves write safety and explains final outcomes. All six sessions are authored. Personal timing remains deferred. These are repository files without site routes.
 
 Use the [shared setup](../crash-course-kit/README.md) for the root Python environment, notebook execution, and explicit starter/solution selection. Authors follow the [file contract](../crash-course-kit/AUTHORING.md). The curriculum map is `course.json`.
 
 | Session | Topic | Status |
 |---|---|---|
-| R01 | contracts | Planned |
-| R02 | client deadlines | Planned |
-| R03 | [retries](sessions/03-retries/README.md) | Authored pilot; CC-04 pending |
-| R04 | rate limits pagination | Planned |
-| R05 | writes diagnostics | Planned |
-| R06 | capstone | Planned |
+| R01 | [Contracts and failure semantics](sessions/01-contracts/README.md) | Authored |
+| R02 | [Reusable client and deadlines](sessions/02-client-deadlines/README.md) | Authored |
+| R03 | [Safe retries and full jitter](sessions/03-retries/README.md) | Authored |
+| R04 | [Service hints and resumable pages](sessions/04-rate-limits-pagination/README.md) | Authored |
+| R05 | [Supported writes and diagnostics](sessions/05-writes-diagnostics/README.md) | Authored |
+| R06 | [Independent client capstone](sessions/06-capstone/README.md) | Authored |
 
-Each session will include complete Markdown and HTML theory, a guided notebook, Python files, fixtures, tests, hints, and a separate worked solution. Interview practice will include explanation, debugging, implementation, and tradeoff assessments. No whole-course readiness claim is made by this scaffold.
+Each session includes complete Markdown and offline HTML theory, a learner/reference notebook pair, Python starter/reference files, fictional fixtures, behavior tests, hints and four reserved interview cards. Follow R01 through R06 in order. Later labs explicitly supply reviewed prerequisites so each selected task can be attempted without reconstructing earlier work. They never substitute a missing candidate with a solution.
+
+Start with [setup commands](SETUP.md). Allow 90 minutes per session provisionally, including theory, implementation/debugging and spoken practice. Read Python, JSON and the basic HTTP statuses before R01. The [measurement instructions](MEASUREMENTS.md) let you add actual numbers later without blocking authoring.
+
+Use the [independent capstone](capstone/README.md), [24-question bank](interview/questions.md) and separate [answer index](interview/answer-key.md) after the guided work. The [unfamiliar-code review](interview/code-review/README.md) adds a reproducible defect and regression task. Cumulative mocks, readiness rubric and release packaging remain later tasks, so implementation checks do not establish interview readiness.
+
+The local service needs no external account or API key. Read [source and guarantee limits](REFERENCES.md) before claiming strict cancellation, durable idempotency or cross-worker quota control. The original source files remain unchanged.
