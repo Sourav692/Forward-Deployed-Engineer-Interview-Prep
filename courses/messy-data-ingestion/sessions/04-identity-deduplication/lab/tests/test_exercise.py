@@ -19,6 +19,8 @@ def test_import_and_empty_batch(exercise):
 @pytest.mark.exercise
 def test_fixture_outcomes_and_lineage(exercise):
     source = records()
+    source[1]["record_type"] = "ticket"
+    source[1]["export_batch"] = "fictional-batch-b"
     before = deepcopy(source)
     result = exercise.deduplicate(source)
     assert result["summary"] == {"read": 9, "accepted": 7, "duplicate": 2}
@@ -29,6 +31,7 @@ def test_fixture_outcomes_and_lineage(exercise):
         assert duplicate["canonical_source_uri"] == canonical[duplicate["canonical_revision_id"]]["source_uri"]
         assert duplicate["source_uri"] in {row["source_uri"] for row in source}
         assert duplicate["input_metadata"]["updated_at"] == source[duplicate["input_index"]]["updated_at"]
+        assert duplicate["input_metadata"] == {key: value for key, value in source[duplicate["input_index"]].items() if key != "text"}
 
 
 @pytest.mark.exercise

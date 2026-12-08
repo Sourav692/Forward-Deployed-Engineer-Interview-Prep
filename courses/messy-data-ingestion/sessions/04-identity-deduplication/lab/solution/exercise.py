@@ -73,19 +73,18 @@ def deduplicate(records, *, similarity_threshold=0.8):
         document = deepcopy(record)
         document.update(doc_id=doc_id, revision_id=revision_id, content_hash=content_hash,
                         text=normalize_text(record["text"]), acl=list(scope(record)[1]))
-        prepared.append((doc_id, revision_id, uri, index, document))
+        receipt_metadata = {key: deepcopy(value) for key, value in record.items() if key != "text"}
+        prepared.append((doc_id, revision_id, uri, index, document, receipt_metadata))
     canonical = {}
     duplicates = []
-    for doc_id, revision_id, uri, index, document in sorted(prepared, key=lambda item: item[:4]):
+    for doc_id, revision_id, uri, index, document, receipt_metadata in sorted(prepared, key=lambda item: item[:4]):
         if revision_id not in canonical:
             canonical[revision_id] = document
         else:
             duplicates.append({"input_index": index, "source_uri": uri, "canonical_doc_id": doc_id,
                                "canonical_revision_id": revision_id,
                                "canonical_source_uri": canonical[revision_id]["source_uri"],
-                               "input_metadata": {key: deepcopy(document[key]) for key in
-                                                  ("source_system", "source_record_id", "tenant", "acl", "created_at", "updated_at")
-                                                  if key in document}})
+                               "input_metadata": receipt_metadata})
     documents = sorted(canonical.values(), key=lambda doc: (doc["doc_id"], doc["revision_id"]))
     candidates = []
     for i, left in enumerate(documents):
