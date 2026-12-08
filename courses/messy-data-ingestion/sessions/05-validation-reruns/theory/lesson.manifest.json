@@ -1,0 +1,32 @@
+{
+  "source_path": "crash_courses/messy_data_ingestion_crash_course.html",
+  "coverage": [
+    {
+      "source_item": "IS-005/F-07: validate required identity/text/date/type/ACL, reconcile accepted/updated/duplicate/quarantine/failed",
+      "output_anchor": "define-disjoint-outcomes-against-a-prior-snapshot",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The actual 22-record trace uses five disjoint terminal categories and accepted as a subtotal. File remainders and blank lines remain separate rather than hiding unknown record counts."
+    },
+    {
+      "source_item": "IS-005: immutable raw input, rerun-stable identities, source location/pipeline version/time and reasons",
+      "output_anchor": "retain-evidence-without-changing-raw-inputs",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "Accepted, duplicate and quarantine evidence retain located metadata. Same-input reruns preserve identity while ingestion time changes, and changed known bodies become updated."
+    },
+    {
+      "source_item": "I05-B addition: interrupted multi-file output has an explicit publication contract",
+      "output_anchor": "understand-partial-multi-file-publication",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "Separate diagrams teach direct partial exposure and staged CURRENT publication. Actual file/pointer failure tests retain the old snapshot. Single-writer/process-interruption limits remain explicit."
+    }
+  ],
+  "required_figures": [
+    "figure-1",
+    "figure-2"
+  ],
+  "required_components": [],
+  "protected_images": []
+}

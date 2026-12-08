@@ -1,0 +1,155 @@
+{
+  "pipeline_version": "ingest-course-1",
+  "files": {
+    "tickets-a.csv": "helpdesk",
+    "tickets-b.csv": "helpdesk",
+    "damaged.csv": "helpdesk",
+    "legacy.csv": "helpdesk",
+    "kb.jsonl": "kb",
+    "kb-v2.jsonl": "kb",
+    "runbook.md": "runbooks"
+  },
+  "sources": {
+    "helpdesk": {
+      "source_system": "helpdesk",
+      "fields": {
+        "source_record_id": [
+          "ticket_id"
+        ],
+        "title": [
+          "subject"
+        ],
+        "text": [
+          "description"
+        ],
+        "created_at": [
+          "opened"
+        ],
+        "updated_at": [
+          "modified"
+        ],
+        "record_type": [
+          "type"
+        ],
+        "tenant": [
+          "tenant"
+        ],
+        "acl": [
+          "acl"
+        ]
+      },
+      "ignore": [
+        "internal_priority"
+      ],
+      "required": [
+        "source_record_id",
+        "title",
+        "text",
+        "updated_at",
+        "tenant",
+        "acl",
+        "record_type"
+      ],
+      "acl_format": "separated",
+      "acl_separator": ";",
+      "timezone": "Asia/Kolkata",
+      "date_formats": [],
+      "defaults": {},
+      "min_text_chars": 20,
+      "unknown_fields": "quarantine",
+      "missing_id": "reject",
+      "record_types": [
+        "ticket"
+      ]
+    },
+    "kb": {
+      "source_system": "kb",
+      "fields": {
+        "source_record_id": [
+          "id"
+        ],
+        "title": [
+          "title"
+        ],
+        "text": [
+          "body",
+          "description"
+        ],
+        "created_at": [
+          "created"
+        ],
+        "updated_at": [
+          "updated"
+        ],
+        "record_type": [
+          "kind"
+        ],
+        "tenant": [
+          "tenant"
+        ],
+        "acl": [
+          "acl"
+        ]
+      },
+      "ignore": [],
+      "required": [
+        "source_record_id",
+        "title",
+        "text",
+        "updated_at",
+        "tenant",
+        "acl",
+        "record_type"
+      ],
+      "acl_format": "list",
+      "timezone": null,
+      "date_formats": [],
+      "defaults": {
+        "record_type": "article"
+      },
+      "min_text_chars": 20,
+      "unknown_fields": "quarantine",
+      "missing_id": "reject",
+      "record_types": [
+        "article",
+        "policy"
+      ]
+    },
+    "runbooks": {
+      "source_system": "runbooks",
+      "fields": {
+        "title": [
+          "title"
+        ],
+        "text": [
+          "text"
+        ]
+      },
+      "ignore": [],
+      "required": [
+        "title",
+        "text",
+        "tenant",
+        "acl",
+        "record_type"
+      ],
+      "acl_format": "list",
+      "timezone": null,
+      "date_formats": [],
+      "defaults": {
+        "tenant": "alpha",
+        "acl": [
+          "support",
+          "oncall"
+        ],
+        "record_type": "runbook"
+      },
+      "min_text_chars": 20,
+      "unknown_fields": "quarantine",
+      "missing_id": "content_fallback",
+      "record_types": [
+        "runbook"
+      ]
+    }
+  }
+}

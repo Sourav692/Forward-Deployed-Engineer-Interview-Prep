@@ -1,0 +1,33 @@
+{
+  "accepted": 9,
+  "blank_lines": 2,
+  "chunking": {
+    "overlap": 30,
+    "policy": "chars-v1",
+    "size": 180
+  },
+  "chunks": 15,
+  "duplicate": 1,
+  "failed_files": 3,
+  "files": 8,
+  "new": 9,
+  "pipeline_version": "ingest-course-1",
+  "quarantined": 12,
+  "reasons": {
+    "alias_conflict": 1,
+    "ambiguous_date_format": 2,
+    "ambiguous_timezone": 1,
+    "encoding": 1,
+    "field_count": 1,
+    "json_decode": 1,
+    "missing_required": 3,
+    "not_object": 1,
+    "text_too_short": 1,
+    "type_changed": 1,
+    "unknown_field": 1
+  },
+  "records_read": 22,
+  "unchanged": 0,
+  "unverified_input_files": 0,
+  "updated": 0
+}

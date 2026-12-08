@@ -1,0 +1,6 @@
+{
+  "corpus": "../../../corpus/inbox",
+  "size": 180,
+  "overlap": 30,
+  "question": "Which chunk fields must change after a source revision or policy change?"
+}

@@ -1,0 +1,31 @@
+{
+  "source_path": "crash_courses/messy_data_ingestion_crash_course.html",
+  "coverage": [
+    {
+      "source_item": "IS-001: profile encodings, types, aliases, optional fields, sensitive data and duplicate exports",
+      "output_anchor": "profile-observations-separately-from-decisions",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The eight-file evidence includes encoding/shape/type changes without using samples to guess permissions. The supplied parser is named as a profiling checkpoint before I02 implementation."
+    },
+    {
+      "source_item": "IS-001: complete canonical dictionary and two-source mapping",
+      "output_anchor": "define-all-canonical-fields",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The full twelve-field source dictionary is preserved and the earlier planning count is corrected explicitly. Tenant and revision_id are labelled additions rather than source fields."
+    },
+    {
+      "source_item": "I01-B addition: identity, timestamp, access and unknown-field policy before transformation",
+      "output_anchor": "map-fields-and-resolve-ambiguity-explicitly",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The helpdesk/knowledge table and text define durable/missing IDs, ACL shape/defaults, timezones, aliases, conflict and quarantine policy. Unknown ownership is never made public."
+    }
+  ],
+  "required_figures": [
+    "figure-1"
+  ],
+  "required_components": [],
+  "protected_images": []
+}

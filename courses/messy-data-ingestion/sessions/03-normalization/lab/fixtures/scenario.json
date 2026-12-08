@@ -1,0 +1,5 @@
+{
+  "corpus": "../../../corpus/inbox",
+  "text": "# Steps\r\n\r\n    Keep indentation.  \r\n\r\nLast paragraph.\r\n",
+  "question": "Predict the actual newline characters and indentation after normalisation."
+}

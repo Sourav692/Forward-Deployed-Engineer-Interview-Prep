@@ -1,0 +1,6 @@
+ticket_id,subject,description,opened,modified,type,tenant,acl,internal_priority
+T-100,Password reset,"Reset the password from the support portal.
+
+If the portal rejects the code, request a new code after five minutes.",2026-12-01T09:00:00+05:30,2026-12-01T09:30:00+05:30,ticket,alpha,audit;support,p1
+T-101,VPN drops every hour,The VPN client disconnects every hour on the office network. Reinstalling did not help. Update: the disconnect follows the DHCP lease renewal.,2026-12-01 10:15,2026-12-02 09:00,ticket,alpha,support,p2
+T-106,Café menu link,The café menu link on the intranet home page returns a not-found error.,2026-12-02T08:00:00Z,2026-12-02T08:00:00Z,ticket,alpha,employees,p4

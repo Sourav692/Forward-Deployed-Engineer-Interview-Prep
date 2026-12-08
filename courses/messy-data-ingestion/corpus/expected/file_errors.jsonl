@@ -1,0 +1,3 @@
+{"detail": "unexpected end of data", "kind": "file_error", "line": 4, "pipeline_version": "ingest-course-1", "reason": "csv_boundary_lost", "records_before": 2, "source_file": "damaged.csv"}
+{"byte_offset": 89, "kind": "file_error", "line": null, "pipeline_version": "ingest-course-1", "reason": "decode_error", "records_before": 0, "source_file": "legacy.csv"}
+{"kind": "file_error", "line": null, "pipeline_version": "ingest-course-1", "reason": "unsupported_format", "records_before": 0, "source_file": "scan.pdf"}

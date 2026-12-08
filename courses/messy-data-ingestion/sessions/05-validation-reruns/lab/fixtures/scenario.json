@@ -1,0 +1,6 @@
+{
+  "corpus": "../../../corpus/inbox",
+  "ingested_at": "2026-12-08T00:00:00Z",
+  "fail_after": 2,
+  "question": "Which files and pointer remain authoritative after the interruption?"
+}

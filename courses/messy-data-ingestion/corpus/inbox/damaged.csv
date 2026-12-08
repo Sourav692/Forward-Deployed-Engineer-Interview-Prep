@@ -1,0 +1,5 @@
+ticket_id,subject,description,opened,modified,type,tenant,acl,internal_priority
+T-200,Monitor flicker,The second monitor flickers when the laptop is docked.,2026-12-01T12:00:00Z,2026-12-01T12:00:00Z,ticket,alpha,support,p3
+T-201,Shared drive full,The team shared drive reports no free space for new files.,2026-12-01T12:05:00Z,2026-12-01T12:05:00Z,ticket,alpha,support,p2
+T-202,Meeting room screen,"The screen in room four stays blank,2026-12-01T12:10:00Z,2026-12-01T12:10:00Z,ticket,alpha,support,p3
+T-203,Keyboard layout,The keyboard layout resets after each restart.,2026-12-01T12:15:00Z,2026-12-01T12:15:00Z,ticket,alpha,support,p4
