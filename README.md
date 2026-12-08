@@ -23,7 +23,7 @@ Moved in December 2026: the numbered `00_` to `10_` and `99_` folders were reorg
 | `09_Study_Plans/` | Study-plan spreadsheets and coverage maps (local only, gitignored) |
 | `courses/rag-agents-engineering/` | RAG & Agents Engineering course: 14 parts, 46 modules and their notebooks; published on the site as the AI Engineering topic |
 | `courses/staff-ai-system-design/` | Staff AI System Design course: one enterprise AI platform grown from an MVP to a multi-region, staff-level architecture in 13 stages, with guides, browser labs, Python labs and ADRs (site track T18) |
-| `archive/` | Files no site page uses, under their old paths: the AI-assisted coding-round kit, the OpenAI packs, the reference library (third-party PDFs and sketchnotes) and retired lesson sources |
+| `archive/` | Files no site page uses, under their old paths: the AI-assisted coding-round kit, the OpenAI packs and retired lesson sources |
 | `site/` | The deployable interactive course experience |
 
 ## Scope boundary
