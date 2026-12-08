@@ -231,7 +231,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <header class="bar">
   <div class="container bar__in">
     <a class="wordmark" href="#top" aria-label="M18 theory, back to the top">RAG &amp; Agents Engineering</a>
-    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
+    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
   </div>
 </header>
 <main id="top">
@@ -243,7 +243,7 @@ th:last-child, td:last-child { padding-right: 0; }
       <p class="module__lede">A retriever that scores every chunk in the index has to be cheap, so it is coarse. M18 adds a second, slower pass over a short candidate list, then decides how much of each surviving chunk the model reads. The M18 notebooks build on four ideas: why a bi-encoder and a cross-encoder do different jobs, why the first stage is judged on recall and the second on precision, why a model reads the middle of a long prompt less reliably, and how to spend a fixed context budget.</p>
     </div>
     <dl class="module__meta">
-      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/README.md" target="_blank" rel="noopener">M18 on GitHub</a></dd></div>
+      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/README.md" target="_blank" rel="noopener">M18 on GitHub</a></dd></div>
       <div><dt>Part V</dt><dd>Retrieval Quality &amp; RAG Applications</dd></div>
       <div><dt>Retrieve wide, rerank narrow</dt><dd><a class="btn btn--quiet" href="01_two_stage_retrieval_retrieve_wide_rerank_narrow/interactive/rerank-precision-lab.html">Open the lab</a></dd></div>
     </dl>
@@ -347,7 +347,7 @@ th:last-child, td:last-child { padding-right: 0; }
 </figure>
 <p>Each stage has its own metric and its own failure. Stage 1 fails when the evidence is not among the candidates, stage 2 fails when the evidence is a candidate but does not reach the top 5, and the last step fails when the evidence reaches the prompt cut short or buried. Debug them in that order.</p>
 <h2 id="recall50--precision5">Recall@50 → precision@5</h2>
-<p class="lesson-of">Lesson 18.1: Two-stage retrieval: retrieve wide, rerank narrow. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/mandatory/notebook/01a_two_stage_reranking.ipynb" target="_blank" rel="noopener"><code>01a_two_stage_reranking.ipynb</code></a></p>
+<p class="lesson-of">Lesson 18.1: Two-stage retrieval: retrieve wide, rerank narrow. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/mandatory/notebook/01a_two_stage_reranking.ipynb" target="_blank" rel="noopener"><code>01a_two_stage_reranking.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -601,7 +601,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>Buried evidence: models use passages near the start or end of the context most reliably and the middle least, so position 11 of 20 is where evidence gets lost. Rerank, then send fewer chunks in rank order with the best first. If many must go, put the strongest at the edges.</p>
 </details>
 <h2 id="bi-encoder-vs-cross-encoder">Bi-encoder vs cross-encoder</h2>
-<p class="lesson-of">Lesson 18.2: Cross-encoder reranking in a RAG chain. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/mandatory/notebook/02a_cross_encoder_reranking.ipynb" target="_blank" rel="noopener"><code>02a_cross_encoder_reranking.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/optional/notebook/02b_reranking_cross_encoder_walkthrough.ipynb" target="_blank" rel="noopener"><code>02b_reranking_cross_encoder_walkthrough.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 18.2: Cross-encoder reranking in a RAG chain. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/mandatory/notebook/02a_cross_encoder_reranking.ipynb" target="_blank" rel="noopener"><code>02a_cross_encoder_reranking.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/optional/notebook/02b_reranking_cross_encoder_walkthrough.ipynb" target="_blank" rel="noopener"><code>02b_reranking_cross_encoder_walkthrough.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -825,7 +825,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>The two lab rerankers score on different scales: the larger one outputs values like 0.993 and 0.001, the smaller one logits like 7.769 and minus 0.964. A 0.5 cut means something for one and nothing for the other. Cut by count, or set any threshold from the score distribution of the exact model on the golden set.</p>
 </details>
 <h2 id="llm-reranker-or-cross-encoder">LLM reranker or cross-encoder</h2>
-<p class="lesson-of">Lesson 18.3: LLM reranking vs cross-encoder reranking. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/mandatory/notebook/03a_reranking_methods.ipynb" target="_blank" rel="noopener"><code>03a_reranking_methods.ipynb</code></a></p>
+<p class="lesson-of">Lesson 18.3: LLM reranking vs cross-encoder reranking. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/mandatory/notebook/03a_reranking_methods.ipynb" target="_blank" rel="noopener"><code>03a_reranking_methods.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1002,7 +1002,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>A <code>version</code> metadata filter before ranking. It removes the archived copy outright, so no reranker has to be instructed. Only if a real instruction remains, on low-volume, high-stakes traffic, does an LLM reranker over the cross-encoder&rsquo;s top 10 earn its per-call cost.</p>
 </details>
 <h2 id="context-budget">Context budget</h2>
-<p class="lesson-of">Lesson 18.4: Contextual compression. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/mandatory/notebook/04a_contextual_compression.ipynb" target="_blank" rel="noopener"><code>04a_contextual_compression.ipynb</code></a></p>
+<p class="lesson-of">Lesson 18.4: Contextual compression. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/mandatory/notebook/04a_contextual_compression.ipynb" target="_blank" rel="noopener"><code>04a_contextual_compression.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1205,7 +1205,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>String-match judging: a reply of &ldquo;True.&rdquo; or &ldquo;true&rdquo; fails the exact comparison and the chunk is dropped. Ask the model for structured output, a boolean or a score in a schema, so the judgement does not depend on how the model punctuates.</p>
 </details>
 <h2 id="enrichment-windows">Enrichment windows</h2>
-<p class="lesson-of">Lesson 18.5: Context enrichment windows. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/mandatory/notebook/05a_context_enrichment_window.ipynb" target="_blank" rel="noopener"><code>05a_context_enrichment_window.ipynb</code></a></p>
+<p class="lesson-of">Lesson 18.5: Context enrichment windows. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/mandatory/notebook/05a_context_enrichment_window.ipynb" target="_blank" rel="noopener"><code>05a_context_enrichment_window.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1374,7 +1374,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>Chunk indexes restart per document, and the window looks neighbours up by index alone, so index 0 of the next file sits beside the last index of this one. Key every chunk by document id and index together, in a key-value store, and look neighbours up within the same document.</p>
 </details>
 <h2 id="relevant-segment-extraction">Relevant segment extraction</h2>
-<p class="lesson-of">Lesson 18.6: Relevant segment extraction. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/optional/notebook/06a_relevant_segment_extraction.ipynb" target="_blank" rel="noopener"><code>06a_relevant_segment_extraction.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 18.6: Relevant segment extraction. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/optional/notebook/06a_relevant_segment_extraction.ipynb" target="_blank" rel="noopener"><code>06a_relevant_segment_extraction.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>

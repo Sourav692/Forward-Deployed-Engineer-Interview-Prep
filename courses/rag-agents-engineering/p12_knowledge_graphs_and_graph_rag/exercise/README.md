@@ -141,7 +141,7 @@ When questions ask for themes that span many documents and no chunk holds the an
 
 ## Worked solution
 
-The worked solution is [solution/p12_exercise_solution.ipynb](solution/p12_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p12_knowledge_graphs_and_graph_rag/exercise/solution/p12_exercise_solution.ipynb)). Locally, open it from `exercise/solution/` so `../data/` resolves, with Ollama running and `qwen2.5:3b` pulled, and run it top to bottom. In Colab, clone the repository first and install Ollama in the runtime, because the notebook reads the corpus and `src/lab_kit.py` from the repository and calls a local model.
+The worked solution is [solution/p12_exercise_solution.ipynb](solution/p12_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p12_knowledge_graphs_and_graph_rag/exercise/solution/p12_exercise_solution.ipynb)). Locally, open it from `exercise/solution/` so `../data/` resolves, with Ollama running and `qwen2.5:3b` pulled, and run it top to bottom. In Colab, clone the repository first and install Ollama in the runtime, because the notebook reads the corpus and `src/lab_kit.py` from the repository and calls a local model.
 
 Our run, 28 November 2026, qwen2.5:3b through Ollama 0.40.6, langchain-ollama 1.1.0, scikit-learn 1.9.1 and langchain-text-splitters 1.1.3, offline.
 

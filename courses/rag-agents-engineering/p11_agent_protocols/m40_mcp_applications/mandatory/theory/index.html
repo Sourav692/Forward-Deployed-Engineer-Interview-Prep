@@ -231,7 +231,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <header class="bar">
   <div class="container bar__in">
     <a class="wordmark" href="#top" aria-label="M40 theory, back to the top">RAG &amp; Agents Engineering</a>
-    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
+    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
   </div>
 </header>
 <main id="top">
@@ -243,7 +243,7 @@ th:last-child, td:last-child { padding-right: 0; }
       <p class="module__lede">Larkspur now needs MCP applications that return validated results and keep their data and process lifetimes clear. You will inspect local and desktop hosts, recompute a data-analysis report, expose RAG through MCP and test the session and deployment boundaries of a research assistant.</p>
     </div>
     <dl class="module__meta">
-      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m40_mcp_applications/README.md" target="_blank" rel="noopener">M40 on GitHub</a></dd></div>
+      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m40_mcp_applications/README.md" target="_blank" rel="noopener">M40 on GitHub</a></dd></div>
       <div><dt>Part XI</dt><dd>Agent Protocols: MCP &amp; A2A</dd></div>
       <div><dt>One server, three clients</dt><dd><a class="btn btn--quiet" href="06_research_assistant_with_mcp_and_langgraph/interactive/session-lifetime-lab.html">Open the lab</a></dd></div>
     </dl>
@@ -277,7 +277,7 @@ th:last-child, td:last-child { padding-right: 0; }
 </pre></figure>
 <p>The server holds the retriever and the index; everything to its left belongs to the host. Each host picks the model, writes the queries, decides when to start and stop the server process, and reads the tool result in its own way. Two hosts can send the same question to the same server and get different answers, and the difference is almost always on the host side: a different query, a different <code>n</code>, or a different reading of the result.</p>
 <h2 id="start-with-a-laptop-agent-that-never-answers">Start with a laptop agent that never answers</h2>
-<p class="lesson-of">Lesson 40.1: Your first MCP server and a local agent. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m40_mcp_applications/projects/01_build_your_first_mcp_server" target="_blank" rel="noopener"><code>01_build_your_first_mcp_server</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m40_mcp_applications/projects/02_mcp_servers_and_local_agent" target="_blank" rel="noopener"><code>02_mcp_servers_and_local_agent</code></a></p>
+<p class="lesson-of">Lesson 40.1: Your first MCP server and a local agent. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m40_mcp_applications/projects/01_build_your_first_mcp_server" target="_blank" rel="noopener"><code>01_build_your_first_mcp_server</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m40_mcp_applications/projects/02_mcp_servers_and_local_agent" target="_blank" rel="noopener"><code>02_mcp_servers_and_local_agent</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -436,7 +436,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p><code>divide</code> is annotated <code>-&gt; float</code> but returns the string <code>"Error: Division by zero"</code>, and the mcp 1.30.0 client checks structured results against the output schema. Raise <code>ToolError("Division by zero")</code>, which comes back with <code>isError: true</code>. Annotating <code>-&gt; float | str</code> also works but moves the job of telling numbers from errors to every client.</p>
 </details>
 <h2 id="start-with-a-server-that-works-in-the-terminal-and-fails-in-the-host">Start with a server that works in the terminal and fails in the host</h2>
-<p class="lesson-of">Lesson 40.2: MCP servers with Claude Desktop. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m40_mcp_applications/projects/03_mcp_servers_with_claude_desktop" target="_blank" rel="noopener"><code>03_mcp_servers_with_claude_desktop</code></a> (optional)</p>
+<p class="lesson-of">Lesson 40.2: MCP servers with Claude Desktop. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m40_mcp_applications/projects/03_mcp_servers_with_claude_desktop" target="_blank" rel="noopener"><code>03_mcp_servers_with_claude_desktop</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -594,7 +594,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>No. Python block-buffers stdout when it is a pipe, so the prints sat in the buffer and never reached the client. Unbuffered, every stray line reached the client, which logged a parse failure for each. Send logs to stderr and keep stdout for the protocol, because another host may be less forgiving.</p>
 </details>
 <h2 id="start-with-a-deck-that-looks-finished">Start with a deck that looks finished</h2>
-<p class="lesson-of">Lesson 40.3: MCP servers for data analysis. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m40_mcp_applications/projects/04_mcp_servers_for_data_analysis" target="_blank" rel="noopener"><code>04_mcp_servers_for_data_analysis</code></a> (optional)</p>
+<p class="lesson-of">Lesson 40.3: MCP servers for data analysis. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m40_mcp_applications/projects/04_mcp_servers_for_data_analysis" target="_blank" rel="noopener"><code>04_mcp_servers_for_data_analysis</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -722,7 +722,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p><code>EXCEL_MCP_PAGING_CELLS_LIMIT</code> is 4000 cells per read, so the sheet arrives in pages, and a model that stops after the first page analyses part of the data. Check the paging limit against the data size; this project&rsquo;s 612-cell sheet fit in one read.</p>
 </details>
 <h2 id="start-with-one-server-that-three-people-drive">Start with one server that three people drive</h2>
-<p class="lesson-of">Lesson 40.4: Tools, resources and prompts together. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m40_mcp_applications/projects/05_mcp_tools_resources_and_prompts" target="_blank" rel="noopener"><code>05_mcp_tools_resources_and_prompts</code></a></p>
+<p class="lesson-of">Lesson 40.4: Tools, resources and prompts together. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m40_mcp_applications/projects/05_mcp_tools_resources_and_prompts" target="_blank" rel="noopener"><code>05_mcp_tools_resources_and_prompts</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -867,7 +867,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p><code>save_job</code> reads the single file <code>fetched_jobs_temp.json</code>, and each <code>search_jobs</code> call overwrites it. When the second user searches before the first one saves, the first user&rsquo;s job ids are gone. Keep that state per user or per request instead of in one shared file.</p>
 </details>
 <h2 id="start-with-a-cutoff-that-drops-good-evidence">Start with a cutoff that drops good evidence</h2>
-<p class="lesson-of">Lesson 40.5: RAG over MCP with LangChain. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m40_mcp_applications/projects/06_mcp_rag_with_langchain" target="_blank" rel="noopener"><code>06_mcp_rag_with_langchain</code></a></p>
+<p class="lesson-of">Lesson 40.5: RAG over MCP with LangChain. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m40_mcp_applications/projects/06_mcp_rag_with_langchain" target="_blank" rel="noopener"><code>06_mcp_rag_with_langchain</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1104,7 +1104,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>Chunk ids are positions, <code>&lt;file stem&gt;_chunk_&lt;i&gt;</code>, and langchain-chroma 1.1.0&rsquo;s <code>add_documents</code> upserts. The two new chunks replace ids 0 and 1, and the old third chunk stays. For the same reason, two PDFs with the same name in different folders overwrite each other.</p>
 </details>
 <h2 id="start-with-a-server-that-starts-ten-times">Start with a server that starts ten times</h2>
-<p class="lesson-of">Lesson 40.6: Research assistant with MCP and LangGraph. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m40_mcp_applications/projects/07_research_assistant_with_mcp_and_langgraph" target="_blank" rel="noopener"><code>07_research_assistant_with_mcp_and_langgraph</code></a></p>
+<p class="lesson-of">Lesson 40.6: Research assistant with MCP and LangGraph. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m40_mcp_applications/projects/07_research_assistant_with_mcp_and_langgraph" target="_blank" rel="noopener"><code>07_research_assistant_with_mcp_and_langgraph</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1336,7 +1336,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>Hold one session per conversation: <code>async with client.session("research_server") as session:</code> then <code>load_mcp_tools(session)</code>, for one process and one handshake. The <code>get_tools()</code> default opens a session per tool call, the costliest pattern: every start rebuilds the Ollama embeddings client, and <code>npx -y firecrawl-mcp</code> starts Node for every crawl. Log one stderr line at server start-up to count the starts.</p>
 </details>
 <h2 id="start-with-a-server-the-whole-team-can-reach">Start with a server the whole team can reach</h2>
-<p class="lesson-of">Lesson 40.7: Deploying an MCP server on EC2. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m40_mcp_applications/projects/08_deploy_mcp_server_on_ec2" target="_blank" rel="noopener"><code>08_deploy_mcp_server_on_ec2</code></a> (optional)</p>
+<p class="lesson-of">Lesson 40.7: Deploying an MCP server on EC2. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m40_mcp_applications/projects/08_deploy_mcp_server_on_ec2" target="_blank" rel="noopener"><code>08_deploy_mcp_server_on_ec2</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>

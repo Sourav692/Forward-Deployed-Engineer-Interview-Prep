@@ -231,7 +231,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <header class="bar">
   <div class="container bar__in">
     <a class="wordmark" href="#top" aria-label="M19 theory, back to the top">RAG &amp; Agents Engineering</a>
-    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
+    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
   </div>
 </header>
 <main id="top">
@@ -243,7 +243,7 @@ th:last-child, td:last-child { padding-right: 0; }
       <p class="module__lede">A RAG pipeline returns an answer. A RAG system returns an answer a user can check: the chunks it came from, the sentences that support it, and a refusal when the evidence is missing or the question needs something other than retrieval. The M19 notebooks build on four ideas: grounding the answer in retrieved context, a schema for citations, how a table row becomes a retrievable record, and running the pipeline on your own hardware.</p>
     </div>
     <dl class="module__meta">
-      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/README.md" target="_blank" rel="noopener">M19 on GitHub</a></dd></div>
+      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/README.md" target="_blank" rel="noopener">M19 on GitHub</a></dd></div>
       <div><dt>Part V</dt><dd>Retrieval Quality &amp; RAG Applications</dd></div>
       <div><dt>Sample or population</dt><dd><a class="btn btn--quiet" href="04_rag_over_structured_data_csv_and_json/interactive/sample-or-population-lab.html">Open the lab</a></dd></div>
     </dl>
@@ -348,7 +348,7 @@ th:last-child, td:last-child { padding-right: 0; }
 </figure>
 <p>Each box adds something a reader can verify. The router keeps questions that need the whole table away from top-k retrieval; the metadata carried from retrieval to the answer is what makes a citation point somewhere; the quote check is the one step that runs as code, not as a model call.</p>
 <h2 id="grounded-generation">Grounded generation</h2>
-<p class="lesson-of">Lesson 19.1: Environment setup and a complete RAG system. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/mandatory/notebook/01a_setup.ipynb" target="_blank" rel="noopener"><code>01a_setup.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/mandatory/notebook/01b_build_a_simple_rag_system.ipynb" target="_blank" rel="noopener"><code>01b_build_a_simple_rag_system.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/optional/notebook/01c_simple_rag_pdf.ipynb" target="_blank" rel="noopener"><code>01c_simple_rag_pdf.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 19.1: Environment setup and a complete RAG system. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/mandatory/notebook/01a_setup.ipynb" target="_blank" rel="noopener"><code>01a_setup.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/mandatory/notebook/01b_build_a_simple_rag_system.ipynb" target="_blank" rel="noopener"><code>01b_build_a_simple_rag_system.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/optional/notebook/01c_simple_rag_pdf.ipynb" target="_blank" rel="noopener"><code>01c_simple_rag_pdf.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -539,7 +539,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>The batch method expects a list of strings, and a Python string is iterable, so each of its 13 characters was embedded separately. In an indexing loop the same mistake stores character vectors without an error. Use the single-query method or a one-item list, and check that vectors equal chunks after indexing.</p>
 </details>
 <h2 id="returning-the-sources">Returning the sources</h2>
-<p class="lesson-of">Lesson 19.2: Answers with sources and per-claim citations. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/mandatory/notebook/02a_rag_system_with_sources.ipynb" target="_blank" rel="noopener"><code>02a_rag_system_with_sources.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/mandatory/notebook/02b_rag_system_with_citations.ipynb" target="_blank" rel="noopener"><code>02b_rag_system_with_citations.ipynb</code></a></p>
+<p class="lesson-of">Lesson 19.2: Answers with sources and per-claim citations. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/mandatory/notebook/02a_rag_system_with_sources.ipynb" target="_blank" rel="noopener"><code>02a_rag_system_with_sources.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/mandatory/notebook/02b_rag_system_with_citations.ipynb" target="_blank" rel="noopener"><code>02b_rag_system_with_citations.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -771,7 +771,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>Which sentence of the answer each citation supports, and whether the model actually used the cited chunk, since citations are found after the answer is written. Add a claim field holding the answer sentence, or have the answer call emit numbered markers that the citations reference.</p>
 </details>
 <h2 id="explaining-a-retrieved-chunk">Explaining a retrieved chunk</h2>
-<p class="lesson-of">Lesson 19.3: Explainable retrieval. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/mandatory/notebook/03a_explainable_retrieval.ipynb" target="_blank" rel="noopener"><code>03a_explainable_retrieval.ipynb</code></a></p>
+<p class="lesson-of">Lesson 19.3: Explainable retrieval. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/mandatory/notebook/03a_explainable_retrieval.ipynb" target="_blank" rel="noopener"><code>03a_explainable_retrieval.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -972,7 +972,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>Ask a yes-or-no question instead: is this context relevant, then quote the sentence that decides it. Return a structured result with the verdict, the verbatim evidence and the retriever&rsquo;s score. That relevance grader can answer &ldquo;no&rdquo; for <code>reboot</code>, which the &ldquo;why is this relevant&rdquo; prompt never could.</p>
 </details>
 <h2 id="record-representation">Record representation</h2>
-<p class="lesson-of">Lesson 19.4: RAG over structured data: CSV and JSON. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/mandatory/notebook/04a_structured_data_rag.ipynb" target="_blank" rel="noopener"><code>04a_structured_data_rag.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/optional/notebook/04b_simple_csv_rag.ipynb" target="_blank" rel="noopener"><code>04b_simple_csv_rag.ipynb</code></a> (optional), <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/optional/notebook/04c_json_rag.ipynb" target="_blank" rel="noopener"><code>04c_json_rag.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 19.4: RAG over structured data: CSV and JSON. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/mandatory/notebook/04a_structured_data_rag.ipynb" target="_blank" rel="noopener"><code>04a_structured_data_rag.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/optional/notebook/04b_simple_csv_rag.ipynb" target="_blank" rel="noopener"><code>04b_simple_csv_rag.ipynb</code></a> (optional), <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/optional/notebook/04c_json_rag.ipynb" target="_blank" rel="noopener"><code>04c_json_rag.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1184,7 +1184,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>A get by id. Embedding every column does make <code>ls-cpu-8</code> win, but only by 0.050, which is a ranking, not a lookup; with descriptions only, the sibling <code>ls-cpu-4</code> wins. A question that names one record by its id should fetch that record directly.</p>
 </details>
 <h2 id="local-inference">Local inference</h2>
-<p class="lesson-of">Lesson 19.5: Fully local RAG with Hugging Face and FAISS. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/mandatory/notebook/05a_local_rag_huggingface_faiss.ipynb" target="_blank" rel="noopener"><code>05a_local_rag_huggingface_faiss.ipynb</code></a></p>
+<p class="lesson-of">Lesson 19.5: Fully local RAG with Hugging Face and FAISS. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/mandatory/notebook/05a_local_rag_huggingface_faiss.ipynb" target="_blank" rel="noopener"><code>05a_local_rag_huggingface_faiss.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>

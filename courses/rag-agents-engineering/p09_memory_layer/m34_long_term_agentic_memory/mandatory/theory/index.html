@@ -231,7 +231,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <header class="bar">
   <div class="container bar__in">
     <a class="wordmark" href="#top" aria-label="M34 theory, back to the top">RAG &amp; Agents Engineering</a>
-    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
+    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
   </div>
 </header>
 <main id="top">
@@ -243,7 +243,7 @@ th:last-child, td:last-child { padding-right: 0; }
       <p class="module__lede">Dana returns to Larkspur in a new conversation and expects the assistant to remember her plan and earlier work. You will choose the scope and writer of each memory layer, retrieve old facts and distinguish stored information from executable skills. The tutorials cover namespaces, semantic and episodic memory, procedures, tiered context and skill libraries.</p>
     </div>
     <dl class="module__meta">
-      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p09_memory_layer/m34_long_term_agentic_memory/README.md" target="_blank" rel="noopener">M34 on GitHub</a></dd></div>
+      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m34_long_term_agentic_memory/README.md" target="_blank" rel="noopener">M34 on GitHub</a></dd></div>
       <div><dt>Part IX</dt><dd>The Memory Layer</dd></div>
       <div><dt>The window and the archive</dt><dd><a class="btn btn--quiet" href="05_memgpt_tiers_voyager_skill_library_agent_workflow_memory/interactive/tiered-memory-lab.html">Open the lab</a></dd></div>
     </dl>
@@ -337,7 +337,7 @@ th:last-child, td:last-child { padding-right: 0; }
 </figure>
 <p>Every turn reads memory before the model runs and writes it after. The ids decide which namespaces a turn can touch, so they come from the login and the visit, never from the conversation. Each layer has one writer: the model for facts, a graph node for episodes, the app for session items and a human for procedures.</p>
 <h2 id="start-with-a-customer-the-assistant-forgot">Start with a customer the assistant forgot</h2>
-<p class="lesson-of">Lesson 34.1: Cross-thread memory with a Store. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p09_memory_layer/m34_long_term_agentic_memory/mandatory/notebook/01a_cross_thread_memory_store.ipynb" target="_blank" rel="noopener"><code>01a_cross_thread_memory_store.ipynb</code></a></p>
+<p class="lesson-of">Lesson 34.1: Cross-thread memory with a Store. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m34_long_term_agentic_memory/mandatory/notebook/01a_cross_thread_memory_store.ipynb" target="_blank" rel="noopener"><code>01a_cross_thread_memory_store.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -570,7 +570,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>Every new chat has a new <code>thread_id</code>. Each chat therefore writes to and reads from a fresh, empty namespace: per-chat amnesia. Key episodes by <code>("episodic", user_id)</code> and keep <code>thread_id</code> for the checkpointer only.</p>
 </details>
 <h2 id="start-with-three-things-to-remember-about-dana">Start with three things to remember about Dana</h2>
-<p class="lesson-of">Lesson 34.2: Session, semantic, episodic and procedural memory on SQLite. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p09_memory_layer/m34_long_term_agentic_memory/mandatory/notebook/02b_long_term_semantic_memory_sqlite.ipynb" target="_blank" rel="noopener"><code>02b_long_term_semantic_memory_sqlite.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p09_memory_layer/m34_long_term_agentic_memory/mandatory/notebook/02c_long_term_episodic_memory_sqlite.ipynb" target="_blank" rel="noopener"><code>02c_long_term_episodic_memory_sqlite.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p09_memory_layer/m34_long_term_agentic_memory/optional/notebook/02a_session_memory_sqlite.ipynb" target="_blank" rel="noopener"><code>02a_session_memory_sqlite.ipynb</code></a> (optional), <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p09_memory_layer/m34_long_term_agentic_memory/optional/notebook/02d_long_term_procedural_memory_sqlite.ipynb" target="_blank" rel="noopener"><code>02d_long_term_procedural_memory_sqlite.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 34.2: Session, semantic, episodic and procedural memory on SQLite. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m34_long_term_agentic_memory/mandatory/notebook/02b_long_term_semantic_memory_sqlite.ipynb" target="_blank" rel="noopener"><code>02b_long_term_semantic_memory_sqlite.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m34_long_term_agentic_memory/mandatory/notebook/02c_long_term_episodic_memory_sqlite.ipynb" target="_blank" rel="noopener"><code>02c_long_term_episodic_memory_sqlite.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m34_long_term_agentic_memory/optional/notebook/02a_session_memory_sqlite.ipynb" target="_blank" rel="noopener"><code>02a_session_memory_sqlite.ipynb</code></a> (optional), <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m34_long_term_agentic_memory/optional/notebook/02d_long_term_procedural_memory_sqlite.ipynb" target="_blank" rel="noopener"><code>02d_long_term_procedural_memory_sqlite.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -815,7 +815,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>Two gates. The proposal tool calls <code>interrupt()</code> before writing, and the decision arrives only through <code>Command(resume=...)</code> on the same thread, never as a tool argument the model could fill in. And the tool is bound only on the staff channel, so customer chats get the model with no tools at all.</p>
 </details>
 <h2 id="start-with-an-assistant-that-may-write-everything">Start with an assistant that may write everything</h2>
-<p class="lesson-of">Lesson 34.3: A combined-memory agent. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p09_memory_layer/m34_long_term_agentic_memory/mandatory/notebook/03a_combined_memory_agent_sqlite.ipynb" target="_blank" rel="noopener"><code>03a_combined_memory_agent_sqlite.ipynb</code></a></p>
+<p class="lesson-of">Lesson 34.3: A combined-memory agent. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m34_long_term_agentic_memory/mandatory/notebook/03a_combined_memory_agent_sqlite.ipynb" target="_blank" rel="noopener"><code>03a_combined_memory_agent_sqlite.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1045,7 +1045,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>The silent cap: the preload calls <code>store.search()</code> without <code>limit=</code>, and it returns 10 items by default, so the 11th fact onwards is dropped. The capstone passes <code>limit=100</code> everywhere. When a layer grows past what the prompt should carry on every call, retrieve from it instead of preloading it all (lesson 34.4).</p>
 </details>
 <h2 id="start-with-a-migration-the-preload-forgot">Start with a migration the preload forgot</h2>
-<p class="lesson-of">Lesson 34.4: Episodic + semantic stack and multi-hop graph memory. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p09_memory_layer/m34_long_term_agentic_memory/mandatory/notebook/04a_episodic_with_semantic_memory.ipynb" target="_blank" rel="noopener"><code>04a_episodic_with_semantic_memory.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p09_memory_layer/m34_long_term_agentic_memory/optional/notebook/04b_graph_memory_multi_hop.ipynb" target="_blank" rel="noopener"><code>04b_graph_memory_multi_hop.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 34.4: Episodic + semantic stack and multi-hop graph memory. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m34_long_term_agentic_memory/mandatory/notebook/04a_episodic_with_semantic_memory.ipynb" target="_blank" rel="noopener"><code>04a_episodic_with_semantic_memory.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m34_long_term_agentic_memory/optional/notebook/04b_graph_memory_multi_hop.ipynb" target="_blank" rel="noopener"><code>04b_graph_memory_multi_hop.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1275,7 +1275,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>Check <code>max_hops</code>: at 1 the traversal stops at the Atlas team, and the chain needs three hops (the team, Priya Chandran, Marcus Webb). Similarity search returns items that look like the question, and no single sentence mentions both Project Helios and Marcus Webb: the missing middle.</p>
 </details>
 <h2 id="start-with-a-refund-rule-that-needs-two-old-numbers">Start with a refund rule that needs two old numbers</h2>
-<p class="lesson-of">Lesson 34.5: MemGPT tiers, Voyager skill library, Agent Workflow Memory. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p09_memory_layer/m34_long_term_agentic_memory/mandatory/notebook/05a_memgpt_tiered_memory.ipynb" target="_blank" rel="noopener"><code>05a_memgpt_tiered_memory.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p09_memory_layer/m34_long_term_agentic_memory/optional/notebook/05b_voyager_skill_library.ipynb" target="_blank" rel="noopener"><code>05b_voyager_skill_library.ipynb</code></a> (optional), <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p09_memory_layer/m34_long_term_agentic_memory/optional/notebook/05c_agent_workflow_memory.ipynb" target="_blank" rel="noopener"><code>05c_agent_workflow_memory.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 34.5: MemGPT tiers, Voyager skill library, Agent Workflow Memory. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m34_long_term_agentic_memory/mandatory/notebook/05a_memgpt_tiered_memory.ipynb" target="_blank" rel="noopener"><code>05a_memgpt_tiered_memory.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m34_long_term_agentic_memory/optional/notebook/05b_voyager_skill_library.ipynb" target="_blank" rel="noopener"><code>05b_voyager_skill_library.ipynb</code></a> (optional), <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m34_long_term_agentic_memory/optional/notebook/05c_agent_workflow_memory.ipynb" target="_blank" rel="noopener"><code>05c_agent_workflow_memory.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>

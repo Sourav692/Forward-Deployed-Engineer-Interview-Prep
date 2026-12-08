@@ -231,7 +231,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <header class="bar">
   <div class="container bar__in">
     <a class="wordmark" href="#top" aria-label="M17 theory, back to the top">RAG &amp; Agents Engineering</a>
-    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
+    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
   </div>
 </header>
 <main id="top">
@@ -243,7 +243,7 @@ th:last-child, td:last-child { padding-right: 0; }
       <p class="module__lede">Users ask short, vague or compound questions, and the retriever searches with exactly what they typed. M17 changes the query before retrieval: rewrite it, ask it several ways, ask a broader question, search with an invented answer, split it, or send it to the right place first. The M17 notebooks build on four ideas: why a question and its answer sit far apart, how to fuse rankings from several phrasings, how a hypothetical answer becomes a search key, and the two ways to route a question.</p>
     </div>
     <dl class="module__meta">
-      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m17_query_transformation/README.md" target="_blank" rel="noopener">M17 on GitHub</a></dd></div>
+      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/README.md" target="_blank" rel="noopener">M17 on GitHub</a></dd></div>
       <div><dt>Part V</dt><dd>Retrieval Quality &amp; RAG Applications</dd></div>
       <div><dt>Query variants and rank fusion</dt><dd><a class="btn btn--quiet" href="03_rag_fusion_with_reciprocal_rank_fusion/interactive/query-variant-fusion-lab.html">Open the lab</a></dd></div>
     </dl>
@@ -349,7 +349,7 @@ th:last-child, td:last-child { padding-right: 0; }
 </figure>
 <p>Everything in M17 happens before the first vector search or after the last one. The index from M11 to M16 stays as it is. A transformation multiplies the queries, so the stage after retrieval has to merge their results, and the merge decides which chunks survive the cut to the model.</p>
 <h2 id="querydocument-asymmetry">Query–document asymmetry</h2>
-<p class="lesson-of">Lesson 17.1: Query rewriting and expansion. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m17_query_transformation/mandatory/notebook/01a_query_expansion.ipynb" target="_blank" rel="noopener"><code>01a_query_expansion.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m17_query_transformation/optional/notebook/01b_query_transformations_rag_techniques.ipynb" target="_blank" rel="noopener"><code>01b_query_transformations_rag_techniques.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 17.1: Query rewriting and expansion. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/mandatory/notebook/01a_query_expansion.ipynb" target="_blank" rel="noopener"><code>01a_query_expansion.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/optional/notebook/01b_query_transformations_rag_techniques.ipynb" target="_blank" rel="noopener"><code>01b_query_transformations_rag_techniques.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -553,7 +553,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>No. The M10 lab already retrieves both its evidence chunks at <code>k = 2</code>, so every transformation adds cost with nothing to gain. Plain retrieval is a valid exit, and a router (lesson 17.7) can make that choice per question.</p>
 </details>
 <h2 id="one-question-one-point-in-space">One question, one point in space</h2>
-<p class="lesson-of">Lesson 17.2: Multi-query retrieval. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m17_query_transformation/mandatory/notebook/02a_multi_query_retrieval.ipynb" target="_blank" rel="noopener"><code>02a_multi_query_retrieval.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m17_query_transformation/optional/notebook/02b_multiquery_retrieval_walkthrough.ipynb" target="_blank" rel="noopener"><code>02b_multiquery_retrieval_walkthrough.ipynb</code></a> (optional), <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m17_query_transformation/optional/notebook/02c_better_queries.ipynb" target="_blank" rel="noopener"><code>02c_better_queries.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 17.2: Multi-query retrieval. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/mandatory/notebook/02a_multi_query_retrieval.ipynb" target="_blank" rel="noopener"><code>02a_multi_query_retrieval.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/optional/notebook/02b_multiquery_retrieval_walkthrough.ipynb" target="_blank" rel="noopener"><code>02b_multiquery_retrieval_walkthrough.ipynb</code></a> (optional), <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/optional/notebook/02c_better_queries.ipynb" target="_blank" rel="noopener"><code>02c_better_queries.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -756,7 +756,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>At what the retriever handed to the answer prompt. If the merge returned document ids instead of documents, the context holds bare identifiers and the model answers from memory. Key the merge by chunk text, return the documents, and assert that the context contains passage text.</p>
 </details>
 <h2 id="rrf">RRF</h2>
-<p class="lesson-of">Lesson 17.3: RAG-Fusion with Reciprocal Rank Fusion. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m17_query_transformation/mandatory/notebook/03a_rag_fusion.ipynb" target="_blank" rel="noopener"><code>03a_rag_fusion.ipynb</code></a></p>
+<p class="lesson-of">Lesson 17.3: RAG-Fusion with Reciprocal Rank Fusion. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/mandatory/notebook/03a_rag_fusion.ipynb" target="_blank" rel="noopener"><code>03a_rag_fusion.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1029,7 +1029,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>Agreement on a distractor: four of five variants matched <code>reboot</code> on &ldquo;server&rdquo; or &ldquo;does&rdquo;, and one variant drifted toward restarting a server. RRF counts those votes like any others. Check the variants for drift, cut at a depth that keeps both evidence chunks, and add a reranker over the fused pool.</p>
 </details>
 <h2 id="the-specificity-trap">The specificity trap</h2>
-<p class="lesson-of">Lesson 17.4: Step-back prompting. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m17_query_transformation/mandatory/notebook/04a_step_back_prompting.ipynb" target="_blank" rel="noopener"><code>04a_step_back_prompting.ipynb</code></a></p>
+<p class="lesson-of">Lesson 17.4: Step-back prompting. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/mandatory/notebook/04a_step_back_prompting.ipynb" target="_blank" rel="noopener"><code>04a_step_back_prompting.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1217,7 +1217,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>It doubles the calls (2 LLM calls and 2 retrievals) and only helps specific or premise-laden questions on a corpus with background to find. Direct lookups lose a call and risk a diluted query. Route policy questions with a possible false premise to step-back and send direct lookups straight to retrieval.</p>
 </details>
 <h2 id="hyde">HyDE</h2>
-<p class="lesson-of">Lesson 17.5: HyDE: embed a hypothetical answer. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m17_query_transformation/mandatory/notebook/05a_hyde.ipynb" target="_blank" rel="noopener"><code>05a_hyde.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m17_query_transformation/optional/notebook/05b_hyde_walkthrough.ipynb" target="_blank" rel="noopener"><code>05b_hyde_walkthrough.ipynb</code></a> (optional), <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m17_query_transformation/optional/notebook/05c_hyde_rag_techniques.ipynb" target="_blank" rel="noopener"><code>05c_hyde_rag_techniques.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 17.5: HyDE: embed a hypothetical answer. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/mandatory/notebook/05a_hyde.ipynb" target="_blank" rel="noopener"><code>05a_hyde.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/optional/notebook/05b_hyde_walkthrough.ipynb" target="_blank" rel="noopener"><code>05b_hyde_walkthrough.ipynb</code></a> (optional), <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/optional/notebook/05c_hyde_rag_techniques.ipynb" target="_blank" rel="noopener"><code>05c_hyde_rag_techniques.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1392,7 +1392,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>No. Embedding documents passes straight through to the base embedder, so indexing stays plain; only query embedding runs the LLM. The base embedder must be the model that built the index, or the query and chunk vectors are not comparable.</p>
 </details>
 <h2 id="decomposing-compound-questions">Decomposing compound questions</h2>
-<p class="lesson-of">Lesson 17.6: Query decomposition for multi-hop questions. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m17_query_transformation/mandatory/notebook/06a_query_decomposition.ipynb" target="_blank" rel="noopener"><code>06a_query_decomposition.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m17_query_transformation/optional/notebook/06b_query_decomposition_walkthrough.ipynb" target="_blank" rel="noopener"><code>06b_query_decomposition_walkthrough.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 17.6: Query decomposition for multi-hop questions. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/mandatory/notebook/06a_query_decomposition.ipynb" target="_blank" rel="noopener"><code>06a_query_decomposition.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/optional/notebook/06b_query_decomposition_walkthrough.ipynb" target="_blank" rel="noopener"><code>06b_query_decomposition_walkthrough.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1581,7 +1581,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>The list explosion: the prompt asked for prose and the code split it on newlines, and the model returned sub-questions and search queries under markdown headers, so every header, blank line and bullet became a sub-question. Ask for one thing and bind a schema with structured output, which returns exactly the sub-questions.</p>
 </details>
 <h2 id="logical-vs-semantic-routing">Logical vs semantic routing</h2>
-<p class="lesson-of">Lesson 17.7: Routing: LLM classifier and semantic routing. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m17_query_transformation/mandatory/notebook/07a_routing_with_llm_classifier.ipynb" target="_blank" rel="noopener"><code>07a_routing_with_llm_classifier.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m17_query_transformation/mandatory/notebook/07b_semantic_routing.ipynb" target="_blank" rel="noopener"><code>07b_semantic_routing.ipynb</code></a></p>
+<p class="lesson-of">Lesson 17.7: Routing: LLM classifier and semantic routing. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/mandatory/notebook/07a_routing_with_llm_classifier.ipynb" target="_blank" rel="noopener"><code>07a_routing_with_llm_classifier.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/mandatory/notebook/07b_semantic_routing.ipynb" target="_blank" rel="noopener"><code>07b_semantic_routing.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1812,7 +1812,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>Its top score, 0.325 for data, falls under the 0.35 floor borrowed from a different embedding model, even though its margin of 0.134 is large. The floor is too high for <code>all-MiniLM-L6-v2</code> on these routes. Set the floor and the margin from logged questions scored by your own model.</p>
 </details>
 <h2 id="meaning-cannot-compare-numbers">Meaning cannot compare numbers</h2>
-<p class="lesson-of">Lesson 17.8: Self-querying: natural language to metadata filter. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m17_query_transformation/mandatory/notebook/08a_self_querying_retrieval.ipynb" target="_blank" rel="noopener"><code>08a_self_querying_retrieval.ipynb</code></a></p>
+<p class="lesson-of">Lesson 17.8: Self-querying: natural language to metadata filter. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/mandatory/notebook/08a_self_querying_retrieval.ipynb" target="_blank" rel="noopener"><code>08a_self_querying_retrieval.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>

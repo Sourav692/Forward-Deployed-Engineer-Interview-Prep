@@ -22,7 +22,7 @@ import markdown
 
 from curriculum_lib import ROOT, THEORY_INDEX, load, module_dir, theory_dir
 
-GH = "https://github.com/Sourav692/rag-agents-engineering/blob/main/"
+GH = "https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/"
 TEMPLATE = Path(__file__).parent / "site" / "theory.template.html"
 ANIM_CSS = Path(__file__).parent / "site" / "theory-anim.css"
 ANIM_JS = Path(__file__).parent / "site" / "theory-anim.js"

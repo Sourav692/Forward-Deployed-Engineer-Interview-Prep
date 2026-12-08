@@ -231,7 +231,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <header class="bar">
   <div class="container bar__in">
     <a class="wordmark" href="#top" aria-label="M22 theory, back to the top">RAG &amp; Agents Engineering</a>
-    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
+    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
   </div>
 </header>
 <main id="top">
@@ -243,7 +243,7 @@ th:last-child, td:last-child { padding-right: 0; }
       <p class="module__lede">A language model on its own can only write text. It cannot check whether a server is running or look up a policy. Tool calling closes that gap: you describe a few functions to the model, the model replies with a request to call one of them, your code runs the function, and the result goes back to the model as part of the conversation. An agent is a loop around that exchange, repeated until the model has what it needs to answer. This module covers how the loop works, how a tool is described to the model, what happens when a tool fails, how to score whether the model used its tools well, and when to let the provider run a tool for you.</p>
     </div>
     <dl class="module__meta">
-      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p06_agent_foundations/m22_agent_loop_and_tools/README.md" target="_blank" rel="noopener">M22 on GitHub</a></dd></div>
+      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m22_agent_loop_and_tools/README.md" target="_blank" rel="noopener">M22 on GitHub</a></dd></div>
       <div><dt>Part VI</dt><dd>Agent Foundations</dd></div>
       <div><dt>Where a tool error goes</dt><dd><a class="btn btn--quiet" href="05_tool_errors_and_evaluating_tool_calls/interactive/tool-error-routing-lab.html">Open the lab</a></dd></div>
     </dl>
@@ -325,7 +325,7 @@ th:last-child, td:last-child { padding-right: 0; }
 </figure>
 <p>The model never runs anything itself. It writes a structured request, and your code decides whether to run it, runs it, and writes the result into the conversation as a tool result message (a <code>ToolMessage</code> in LangChain). That division is where control sits. Your code can validate the arguments, refuse a call, redact the result or log it, and the model only learns what you send back. Every later agent in this course, from <code>create_agent</code> to a multi-agent graph, is this loop with more machinery around it.</p>
 <h2 id="why-the-model-cannot-run-the-tool">Why the model cannot run the tool</h2>
-<p class="lesson-of">Lesson 22.1: Agentic patterns from scratch: reflection, tool use, ReAct planning. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p06_agent_foundations/m22_agent_loop_and_tools/mandatory/notebook/01b_tool_use_pattern.ipynb" target="_blank" rel="noopener"><code>01b_tool_use_pattern.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p06_agent_foundations/m22_agent_loop_and_tools/mandatory/notebook/01c_planning_pattern_react.ipynb" target="_blank" rel="noopener"><code>01c_planning_pattern_react.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p06_agent_foundations/m22_agent_loop_and_tools/optional/notebook/01a_reflection_pattern.ipynb" target="_blank" rel="noopener"><code>01a_reflection_pattern.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 22.1: Agentic patterns from scratch: reflection, tool use, ReAct planning. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m22_agent_loop_and_tools/mandatory/notebook/01b_tool_use_pattern.ipynb" target="_blank" rel="noopener"><code>01b_tool_use_pattern.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m22_agent_loop_and_tools/mandatory/notebook/01c_planning_pattern_react.ipynb" target="_blank" rel="noopener"><code>01c_planning_pattern_react.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m22_agent_loop_and_tools/optional/notebook/01a_reflection_pattern.ipynb" target="_blank" rel="noopener"><code>01a_reflection_pattern.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -675,7 +675,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>The round cap, the exit you own (10 rounds by default). The final-response exit only fires when the model decides it is done, and a model that keeps asking for tools never decides that. With the cap the run stops and says why, and the user should get a fallback reply rather than silence.</p>
 </details>
 <h2 id="the-project-a-hacker-news-chatbot">The project: a Hacker News chatbot</h2>
-<p class="lesson-of">Lesson 22.2: A real-world agent on raw API calls (Hacker News chatbot). Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p06_agent_foundations/m22_agent_loop_and_tools/optional/notebook/02a_real_world_agent_hacker_news_chatbot.ipynb" target="_blank" rel="noopener"><code>02a_real_world_agent_hacker_news_chatbot.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 22.2: A real-world agent on raw API calls (Hacker News chatbot). Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m22_agent_loop_and_tools/optional/notebook/02a_real_world_agent_hacker_news_chatbot.ipynb" target="_blank" rel="noopener"><code>02a_real_world_agent_hacker_news_chatbot.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll build</strong></p>
 <ul>
@@ -825,7 +825,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>The behaviour rather than the text: for the two-step question, that the agent called the stories tool first, then the comments tool with the id from the first observation, and then gave a final response. Replacing the tools with stubs that return fixed stories makes the answer text checkable too.</p>
 </details>
 <h2 id="tool-schema">Tool schema</h2>
-<p class="lesson-of">Lesson 22.3: Defining tools and binding them to a model. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p06_agent_foundations/m22_agent_loop_and_tools/mandatory/notebook/03a_defining_tools.ipynb" target="_blank" rel="noopener"><code>03a_defining_tools.ipynb</code></a></p>
+<p class="lesson-of">Lesson 22.3: Defining tools and binding them to a model. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m22_agent_loop_and_tools/mandatory/notebook/03a_defining_tools.ipynb" target="_blank" rel="noopener"><code>03a_defining_tools.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -990,7 +990,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>The argument name. Wrapping changes the built-in&rsquo;s <code>query</code> argument to the generic <code>tool_input</code>. Inspect the tool&rsquo;s final name, description and arguments before you trust it in a loop, because that is exactly what the model reads.</p>
 </details>
 <h2 id="native-tool-calls-and-the-message-trace">Native tool calls and the message trace</h2>
-<p class="lesson-of">Lesson 22.4: The manual tool loop and the augmented LLM in LangGraph. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p06_agent_foundations/m22_agent_loop_and_tools/mandatory/notebook/04a_tool_calling_manual_loop.ipynb" target="_blank" rel="noopener"><code>04a_tool_calling_manual_loop.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p06_agent_foundations/m22_agent_loop_and_tools/mandatory/notebook/05a_tool_loop_errors_and_evaluation.ipynb" target="_blank" rel="noopener"><code>05a_tool_loop_errors_and_evaluation.ipynb</code></a> (Part 3.1)</p>
+<p class="lesson-of">Lesson 22.4: The manual tool loop and the augmented LLM in LangGraph. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m22_agent_loop_and_tools/mandatory/notebook/04a_tool_calling_manual_loop.ipynb" target="_blank" rel="noopener"><code>04a_tool_calling_manual_loop.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m22_agent_loop_and_tools/mandatory/notebook/05a_tool_loop_errors_and_evaluation.ipynb" target="_blank" rel="noopener"><code>05a_tool_loop_errors_and_evaluation.ipynb</code></a> (Part 3.1)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1165,7 +1165,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>The tool node goes straight to the end, so nobody reads the result and no dependent call is possible. That graph is an augmented LLM. Adding an edge from the tool node back to the model makes it an agent loop, and the model then turns the result into an answer.</p>
 </details>
 <h2 id="where-tool-errors-go">Where tool errors go</h2>
-<p class="lesson-of">Lesson 22.5: Tool errors and evaluating tool calls. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p06_agent_foundations/m22_agent_loop_and_tools/mandatory/notebook/05a_tool_loop_errors_and_evaluation.ipynb" target="_blank" rel="noopener"><code>05a_tool_loop_errors_and_evaluation.ipynb</code></a></p>
+<p class="lesson-of">Lesson 22.5: Tool errors and evaluating tool calls. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m22_agent_loop_and_tools/mandatory/notebook/05a_tool_loop_errors_and_evaluation.ipynb" target="_blank" rel="noopener"><code>05a_tool_loop_errors_and_evaluation.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1483,7 +1483,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>The tools probably return their failures as strings, such as &ldquo;Error: Division by zero&rdquo;. A returned string completes the tool normally, so its message has status success. Count those failures another way, or let the tool raise and have the tool node catch it, which produces status error.</p>
 </details>
 <h2 id="hosted-vs-client-side-tools">Hosted vs client-side tools</h2>
-<p class="lesson-of">Lesson 22.6: Hosted vs client-side tools: code execution and image generation. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p06_agent_foundations/m22_agent_loop_and_tools/mandatory/notebook/06a_hosted_vs_client_side_tools.ipynb" target="_blank" rel="noopener"><code>06a_hosted_vs_client_side_tools.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p06_agent_foundations/m22_agent_loop_and_tools/optional/notebook/06b_hosted_code_execution.ipynb" target="_blank" rel="noopener"><code>06b_hosted_code_execution.ipynb</code></a> (optional), <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p06_agent_foundations/m22_agent_loop_and_tools/optional/notebook/06c_agentic_image_generation.ipynb" target="_blank" rel="noopener"><code>06c_agentic_image_generation.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 22.6: Hosted vs client-side tools: code execution and image generation. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m22_agent_loop_and_tools/mandatory/notebook/06a_hosted_vs_client_side_tools.ipynb" target="_blank" rel="noopener"><code>06a_hosted_vs_client_side_tools.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m22_agent_loop_and_tools/optional/notebook/06b_hosted_code_execution.ipynb" target="_blank" rel="noopener"><code>06b_hosted_code_execution.ipynb</code></a> (optional), <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m22_agent_loop_and_tools/optional/notebook/06c_agentic_image_generation.ipynb" target="_blank" rel="noopener"><code>06c_agentic_image_generation.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>

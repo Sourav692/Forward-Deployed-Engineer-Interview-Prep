@@ -231,7 +231,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <header class="bar">
   <div class="container bar__in">
     <a class="wordmark" href="#top" aria-label="M31 theory, back to the top">RAG &amp; Agents Engineering</a>
-    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
+    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
   </div>
 </header>
 <main id="top">
@@ -243,7 +243,7 @@ th:last-child, td:last-child { padding-right: 0; }
       <p class="module__lede">Larkspur needs handbook evidence for a policy answer, but small talk should not trigger a search. This module lets the agent choose when to call a retriever tool, measures the description that drives that choice, and then moves the retriever behind a managed service and the agent behind a chat window.</p>
     </div>
     <dl class="module__meta">
-      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/m31_rag_as_agent_tool/README.md" target="_blank" rel="noopener">M31 on GitHub</a></dd></div>
+      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m31_rag_as_agent_tool/README.md" target="_blank" rel="noopener">M31 on GitHub</a></dd></div>
       <div><dt>Part VIII</dt><dd>Agentic RAG</dd></div>
       <div><dt>Tool descriptions and routing</dt><dd><a class="btn btn--quiet" href="01_rag_as_a_tool_inside_a_langgraph_agent/interactive/tool-routing-lab.html">Open the lab</a></dd></div>
     </dl>
@@ -325,7 +325,7 @@ th:last-child, td:last-child { padding-right: 0; }
 </figure>
 <p>Retrieval sits inside the loop, so the model decides whether it runs, how often, and with which query. A question that never triggers a tool call is answered from the model&rsquo;s weights, with no handbook text in front of it. The quality of the retriever matters only for questions the model sends to it.</p>
 <h2 id="start-with-a-refund-answer-that-cites-nothing">Start with a refund answer that cites nothing</h2>
-<p class="lesson-of">Lesson 31.1: RAG as a tool inside a LangGraph agent. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/m31_rag_as_agent_tool/mandatory/notebook/01a_rag_as_tool_in_agents.ipynb" target="_blank" rel="noopener"><code>01a_rag_as_tool_in_agents.ipynb</code></a></p>
+<p class="lesson-of">Lesson 31.1: RAG as a tool inside a LangGraph agent. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m31_rag_as_agent_tool/mandatory/notebook/01a_rag_as_tool_in_agents.ipynb" target="_blank" rel="noopener"><code>01a_rag_as_tool_in_agents.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -595,7 +595,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>The held-out questions, where they reach 4 of 5 and still give the Node.js question no tool, which marks an overfitted description. Check the cost too: 133 tokens on every model call against 84. Score each description change against the golden set and the held-out set, and add misses from production traces.</p>
 </details>
 <h2 id="start-with-a-policy-that-changed-last-week">Start with a policy that changed last week</h2>
-<p class="lesson-of">Lesson 31.2: Managed RAG platforms: Contextual AI. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/m31_rag_as_agent_tool/optional/notebook/02a_agentic_rag_contextual_ai.ipynb" target="_blank" rel="noopener"><code>02a_agentic_rag_contextual_ai.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 31.2: Managed RAG platforms: Contextual AI. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m31_rag_as_agent_tool/optional/notebook/02a_agentic_rag_contextual_ai.ipynb" target="_blank" rel="noopener"><code>02a_agentic_rag_contextual_ai.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -847,7 +847,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>The outer agent&rsquo;s routing, not the platform. The platform refuses when its datastore lacks an answer, but it only runs when the outer agent calls the tool. The model skipped the call, a silent skip from lesson 31.1, so the fix is in the tool description and the routing golden set.</p>
 </details>
 <h2 id="start-with-two-support-leads-in-one-chat-app">Start with two support leads in one chat app</h2>
-<p class="lesson-of">Lesson 31.3: Exercise: LlamaIndex Wikipedia agent with Chainlit. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/m31_rag_as_agent_tool/optional/notebook/03a_llamaindex_wikipedia_agent/README.md" target="_blank" rel="noopener"><code>03a_llamaindex_wikipedia_agent</code></a> (optional)</p>
+<p class="lesson-of">Lesson 31.3: Exercise: LlamaIndex Wikipedia agent with Chainlit. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m31_rag_as_agent_tool/optional/notebook/03a_llamaindex_wikipedia_agent/README.md" target="_blank" rel="noopener"><code>03a_llamaindex_wikipedia_agent</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll build</strong></p>
 <ul>

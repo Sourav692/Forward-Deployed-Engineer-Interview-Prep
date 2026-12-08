@@ -231,7 +231,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <header class="bar">
   <div class="container bar__in">
     <a class="wordmark" href="#top" aria-label="M29 theory, back to the top">RAG &amp; Agents Engineering</a>
-    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
+    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
   </div>
 </header>
 <main id="top">
@@ -243,7 +243,7 @@ th:last-child, td:last-child { padding-right: 0; }
       <p class="module__lede">A RAG pipeline that never checks its own work answers from whatever retrieval returns, relevant or not. This module adds the checks. Corrective RAG (CRAG) grades the retrieved chunks before generation and looks elsewhere when too few pass; Self-RAG also decides whether to retrieve at all and checks the answer after generation for support and usefulness. Every check is another model call, so the module ends by counting what each pipeline spends and where the spending buys nothing. The M29 notebooks build on four ideas: grading retrieval before generation, refining the context, the four reflection decisions, and checking that an answer is grounded.</p>
     </div>
     <dl class="module__meta">
-      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/m29_crag_and_self_rag/README.md" target="_blank" rel="noopener">M29 on GitHub</a></dd></div>
+      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m29_crag_and_self_rag/README.md" target="_blank" rel="noopener">M29 on GitHub</a></dd></div>
       <div><dt>Part VIII</dt><dd>Agentic RAG</dd></div>
       <div><dt>What correction costs</dt><dd><a class="btn btn--quiet" href="03_trade_offs_when_correction_is_worth_the_extra_calls/interactive/correction-cost-lab.html">Open the lab</a></dd></div>
     </dl>
@@ -336,7 +336,7 @@ th:last-child, td:last-child { padding-right: 0; }
 </figure>
 <p>There are two places to catch a bad answer. CRAG checks the context before generation; Self-RAG also checks the answer after it. Each check is an LLM call, and each failed check sends the question round again, so the price of correction is set by how often the checks fail.</p>
 <h2 id="start-with-an-answer-nobody-checked">Start with an answer nobody checked</h2>
-<p class="lesson-of">Lesson 29.1: Corrective RAG in LangGraph with web-search fallback. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/m29_crag_and_self_rag/mandatory/notebook/01a_agentic_corrective_rag_langgraph.ipynb" target="_blank" rel="noopener"><code>01a_agentic_corrective_rag_langgraph.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/m29_crag_and_self_rag/optional/notebook/01b_crag_rag_techniques.ipynb" target="_blank" rel="noopener"><code>01b_crag_rag_techniques.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 29.1: Corrective RAG in LangGraph with web-search fallback. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m29_crag_and_self_rag/mandatory/notebook/01a_agentic_corrective_rag_langgraph.ipynb" target="_blank" rel="noopener"><code>01a_agentic_corrective_rag_langgraph.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m29_crag_and_self_rag/optional/notebook/01b_crag_rag_techniques.ipynb" target="_blank" rel="noopener"><code>01b_crag_rag_techniques.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -670,7 +670,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>It costs one more LLM call per document it rewrites, and an LLM that rewrites evidence can also change it. Keep the original chunk id beside each bullet so the answer can still cite its source and a reviewer can check the bullet against the chunk.</p>
 </details>
 <h2 id="start-with-an-answer-that-is-grounded-and-still-wrong">Start with an answer that is grounded and still wrong</h2>
-<p class="lesson-of">Lesson 29.2: Self-RAG: retrieve-or-not, relevance, groundedness, utility. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/m29_crag_and_self_rag/mandatory/notebook/02a_self_rag_langgraph.ipynb" target="_blank" rel="noopener"><code>02a_self_rag_langgraph.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/m29_crag_and_self_rag/optional/notebook/02b_self_rag_rag_techniques.ipynb" target="_blank" rel="noopener"><code>02b_self_rag_rag_techniques.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 29.2: Self-RAG: retrieve-or-not, relevance, groundedness, utility. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m29_crag_and_self_rag/mandatory/notebook/02a_self_rag_langgraph.ipynb" target="_blank" rel="noopener"><code>02a_self_rag_langgraph.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m29_crag_and_self_rag/optional/notebook/02b_self_rag_rag_techniques.ipynb" target="_blank" rel="noopener"><code>02b_self_rag_rag_techniques.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>

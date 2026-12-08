@@ -172,7 +172,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <header class="bar">
   <div class="container bar__in">
     <a class="wordmark" href="#top" aria-label="M26 theory, back to the top">RAG &amp; Agents Engineering</a>
-    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
+    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
   </div>
 </header>
 <main id="top">
@@ -184,7 +184,7 @@ th:last-child, td:last-child { padding-right: 0; }
       <p class="module__lede">Agents that write code, drive a browser or run for hours need a harness: sub-agents, a file system, skills and a tester that checks the work. This module moves the ReAct loop from web search into files, browsers and screens, pairs a developer agent with a tester agent, and then configures a deep agent instead of wiring a graph node by node. The M26 notebooks build on two ideas: the same agent loop running in new environments, and a deep-agent harness around one orchestrator.</p>
     </div>
     <dl class="module__meta">
-      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/README.md" target="_blank" rel="noopener">M26 on GitHub</a></dd></div>
+      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/README.md" target="_blank" rel="noopener">M26 on GitHub</a></dd></div>
       <div><dt>Part VII</dt><dd>Advanced Agents</dd></div>
     </dl>
   </header>
@@ -211,7 +211,7 @@ th:last-child, td:last-child { padding-right: 0; }
 </pre></figure>
 <p>Every lesson keeps this loop and changes one part of it. Lesson 26.1 swaps the environment: search results, a test run, a mock browser, a screenshot. Lesson 26.2 adds a tester whose critique becomes the next observation, and a counter in state ends the loop. Lesson 26.3 wraps the model in a harness whose backend decides whether an action can run at all. In each case the success check and the stop belong to code or to the environment, never to the agent&rsquo;s final message.</p>
 <h2 id="planned-pipeline-vs-react-loop">Planned pipeline vs ReAct loop</h2>
-<p class="lesson-of">Lesson 26.1: Applied ReAct: web research, SWE and computer-use agents. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/mandatory/notebook/01a_web_research_agent.ipynb" target="_blank" rel="noopener"><code>01a_web_research_agent.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/optional/notebook/01b_swe_agent_applied.ipynb" target="_blank" rel="noopener"><code>01b_swe_agent_applied.ipynb</code></a> (optional), <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/optional/notebook/01c_browser_agent_computer_use.ipynb" target="_blank" rel="noopener"><code>01c_browser_agent_computer_use.ipynb</code></a> (optional), <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/optional/notebook/01d_vision_driven_computer_use.ipynb" target="_blank" rel="noopener"><code>01d_vision_driven_computer_use.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 26.1: Applied ReAct: web research, SWE and computer-use agents. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/mandatory/notebook/01a_web_research_agent.ipynb" target="_blank" rel="noopener"><code>01a_web_research_agent.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/optional/notebook/01b_swe_agent_applied.ipynb" target="_blank" rel="noopener"><code>01b_swe_agent_applied.ipynb</code></a> (optional), <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/optional/notebook/01c_browser_agent_computer_use.ipynb" target="_blank" rel="noopener"><code>01c_browser_agent_computer_use.ipynb</code></a> (optional), <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/optional/notebook/01d_vision_driven_computer_use.ipynb" target="_blank" rel="noopener"><code>01d_vision_driven_computer_use.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -560,7 +560,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>It cannot locate the controls from pixels: in the notebook&rsquo;s runs <code>gpt-4o-mini</code> missed 53 of 53 clicks even with every miss fed back. A miss changes nothing and raises no error. This is a no-op loop, and the step cap in code is the only bound. Prefer selectors to coordinates.</p>
 </details>
 <h2 id="the-project-a-developer-and-tester-pair">The project: a developer and tester pair</h2>
-<p class="lesson-of">Lesson 26.2: Developer vs tester agents. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/optional/notebook/02a_developer_vs_tester_agents.ipynb" target="_blank" rel="noopener"><code>02a_developer_vs_tester_agents.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 26.2: Developer vs tester agents. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/optional/notebook/02a_developer_vs_tester_agents.ipynb" target="_blank" rel="noopener"><code>02a_developer_vs_tester_agents.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll build</strong></p>
 <ul>
@@ -759,7 +759,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>The developer&rsquo;s Python tool closes standard input and kills a snippet after a timeout. A game that waits for a player would raise an error at once or be stopped. The task asks for a version the tool can run and check without a keyboard.</p>
 </details>
 <h2 id="deep-agent-harness">Deep-agent harness</h2>
-<p class="lesson-of">Lesson 26.3: Deep agents: orchestrator, sub-agents, skills and long-term memory. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/mandatory/notebook/03a_simple_coding_agent.py" target="_blank" rel="noopener"><code>03a_simple_coding_agent.py</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/optional/notebook/03b_long_term_memory_agent.py" target="_blank" rel="noopener"><code>03b_long_term_memory_agent.py</code></a> (optional), <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/optional/notebook/03c_skills" target="_blank" rel="noopener"><code>03c_skills</code></a> (optional)</p>
+<p class="lesson-of">Lesson 26.3: Deep agents: orchestrator, sub-agents, skills and long-term memory. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/mandatory/notebook/03a_simple_coding_agent.py" target="_blank" rel="noopener"><code>03a_simple_coding_agent.py</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/optional/notebook/03b_long_term_memory_agent.py" target="_blank" rel="noopener"><code>03b_long_term_memory_agent.py</code></a> (optional), <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/optional/notebook/03c_skills" target="_blank" rel="noopener"><code>03c_skills</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1009,7 +1009,7 @@ th:last-child, td:last-child { padding-right: 0; }
 </table></div>
 <p><em>Table 5: The 03b memory tools on a scratch file, from our run.</em></p>
 <p>The second row is a <strong>shared namespace</strong>, and in a multi-user deployment it leaks one engineer&rsquo;s notes into another&rsquo;s session. The user key has to come from authentication. The fourth row is the cost of substring search, and the script&rsquo;s comment names <code>PostgresStore</code> as the production replacement.</p>
-<p>The module&rsquo;s deployed design, described in <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p10_multi_agent_systems/m37_multi_agent_applied_builds/assets/deep_agent_overview.md" target="_blank" rel="noopener">the deep agent overview</a>, runs the same harness behind a FastAPI backend with Server-Sent Events, eight sub-agents and a recursion limit of 100.</p>
+<p>The module&rsquo;s deployed design, described in <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m37_multi_agent_applied_builds/assets/deep_agent_overview.md" target="_blank" rel="noopener">the deep agent overview</a>, runs the same harness behind a FastAPI backend with Server-Sent Events, eight sub-agents and a recursion limit of 100.</p>
 <h2 id="in-practice-larkspurrsquos-support-deep-agent">In practice: Larkspur&rsquo;s support deep agent</h2>
 <ol>
 <li><strong>Delegate research.</strong> A <code>research-agent</code> sub-agent searches outage reports, and the orchestrator reads one report per task.</li>

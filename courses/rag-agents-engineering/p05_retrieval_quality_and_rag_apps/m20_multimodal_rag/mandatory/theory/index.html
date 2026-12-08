@@ -231,7 +231,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <header class="bar">
   <div class="container bar__in">
     <a class="wordmark" href="#top" aria-label="M20 theory, back to the top">RAG &amp; Agents Engineering</a>
-    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
+    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
   </div>
 </header>
 <main id="top">
@@ -243,7 +243,7 @@ th:last-child, td:last-child { padding-right: 0; }
       <p class="module__lede">A PDF loader that reads text keeps the paragraphs and drops the charts, so any fact that lives only in a figure never reaches the index. The three M20 notebooks get figures into retrieval three ways: embed the image beside the text with CLIP, have a vision model write a caption and index the caption, or embed the whole page as an image with ColPali. The M20 notebooks build on four ideas: one vector space for text and images, captions as a text stand-in for a figure, late interaction between query tokens and page patches, and retrieving whole pages instead of chunks.</p>
     </div>
     <dl class="module__meta">
-      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m20_multimodal_rag/README.md" target="_blank" rel="noopener">M20 on GitHub</a></dd></div>
+      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m20_multimodal_rag/README.md" target="_blank" rel="noopener">M20 on GitHub</a></dd></div>
       <div><dt>Part V</dt><dd>Retrieval Quality &amp; RAG Applications</dd></div>
       <div><dt>Four ways to index a chart</dt><dd><a class="btn btn--quiet" href="01_shared_text_image_embedding_space_with_clip/interactive/chart-retrieval-lab.html">Open the lab</a></dd></div>
     </dl>
@@ -369,7 +369,7 @@ th:last-child, td:last-child { padding-right: 0; }
 </figure>
 <p>The ranks are for <em>Which month missed the 99.95% availability target?</em> in the lab. Every route ends in the same place: the top-<code>k</code> items go to a model that can read what they hold, text, a caption or an image. What differs is whether the figure survives indexing, and whether it can outscore the text around it.</p>
 <h2 id="joint-embedding-space">Joint embedding space</h2>
-<p class="lesson-of">Lesson 20.1: Shared text–image embedding space with CLIP. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m20_multimodal_rag/mandatory/notebook/01a_multimodal_rag_with_clip.ipynb" target="_blank" rel="noopener"><code>01a_multimodal_rag_with_clip.ipynb</code></a></p>
+<p class="lesson-of">Lesson 20.1: Shared text–image embedding space with CLIP. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m20_multimodal_rag/mandatory/notebook/01a_multimodal_rag_with_clip.ipynb" target="_blank" rel="noopener"><code>01a_multimodal_rag_with_clip.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -607,7 +607,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>Search text and images separately and send a quota, such as the top text chunks plus the top image: on the lab pages the top-1 image is the answer figure for all three questions. Alternatively convert everything to one modality, by captioning figures (20.2) or retrieving page images (20.3).</p>
 </details>
 <h2 id="captioning">Captioning</h2>
-<p class="lesson-of">Lesson 20.2: Caption-then-index with a vision LLM. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m20_multimodal_rag/mandatory/notebook/02a_multimodal_rag_with_captioning.ipynb" target="_blank" rel="noopener"><code>02a_multimodal_rag_with_captioning.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m20_multimodal_rag/optional/notebook/02b_document_parsing_with_mistral_ocr.ipynb" target="_blank" rel="noopener"><code>02b_document_parsing_with_mistral_ocr.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 20.2: Caption-then-index with a vision LLM. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m20_multimodal_rag/mandatory/notebook/02a_multimodal_rag_with_captioning.ipynb" target="_blank" rel="noopener"><code>02a_multimodal_rag_with_captioning.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m20_multimodal_rag/optional/notebook/02b_document_parsing_with_mistral_ocr.ipynb" target="_blank" rel="noopener"><code>02b_document_parsing_with_mistral_ocr.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -801,7 +801,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>It retrieves and repeats the wrong number on every query, with full confidence, because the caption is trusted text. Keep the image file in the caption&rsquo;s metadata and send the original image to a vision model at answer time, so the caption only has to find the figure. Spot-check captions against their images.</p>
 </details>
 <h2 id="late-interaction">Late interaction</h2>
-<p class="lesson-of">Lesson 20.3: Page-image retrieval with ColPali. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m20_multimodal_rag/optional/notebook/03a_multimodal_rag_with_colpali.ipynb" target="_blank" rel="noopener"><code>03a_multimodal_rag_with_colpali.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 20.3: Page-image retrieval with ColPali. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m20_multimodal_rag/optional/notebook/03a_multimodal_rag_with_colpali.ipynb" target="_blank" rel="noopener"><code>03a_multimodal_rag_with_colpali.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>

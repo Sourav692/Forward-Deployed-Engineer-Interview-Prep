@@ -231,7 +231,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <header class="bar">
   <div class="container bar__in">
     <a class="wordmark" href="#top" aria-label="M16 theory, back to the top">RAG &amp; Agents Engineering</a>
-    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
+    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
   </div>
 </header>
 <main id="top">
@@ -243,7 +243,7 @@ th:last-child, td:last-child { padding-right: 0; }
       <p class="module__lede">An embedding retriever finds chunks that mean what the question means, and misses chunks that only share a rare exact token: an order ID, a plan name, an error code. A keyword retriever has the opposite failure. M16 runs both and merges their rankings. The M16 notebooks build on four ideas: dense and sparse retrieval, the BM25 ranking function, Reciprocal Rank Fusion, and the λ that trades relevance against diversity in Maximal Marginal Relevance.</p>
     </div>
     <dl class="module__meta">
-      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/README.md" target="_blank" rel="noopener">M16 on GitHub</a></dd></div>
+      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/README.md" target="_blank" rel="noopener">M16 on GitHub</a></dd></div>
       <div><dt>Part V</dt><dd>Retrieval Quality &amp; RAG Applications</dd></div>
       <div><dt>Fusing BM25 and dense rankings</dt><dd><a class="btn btn--quiet" href="03_fusion_retrieval_score_normalisation_vs_rank_fusion/interactive/hybrid-fusion-lab.html">Open the lab</a></dd></div>
     </dl>
@@ -337,7 +337,7 @@ th:last-child, td:last-child { padding-right: 0; }
 </figure>
 <p>Two retrievers rank the same chunks by different evidence, and fusion turns two ranked lists into one. Fusion only reorders what the two retrievers returned: a chunk that neither puts in its top <code>k</code> is gone before the merge, so give each retriever a wider <code>k</code> than the final one.</p>
 <h2 id="search-modes">Search modes</h2>
-<p class="lesson-of">Lesson 16.1: The retriever interface and its search modes. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/mandatory/notebook/01a_retrievers.ipynb" target="_blank" rel="noopener"><code>01a_retrievers.ipynb</code></a></p>
+<p class="lesson-of">Lesson 16.1: The retriever interface and its search modes. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/mandatory/notebook/01a_retrievers.ipynb" target="_blank" rel="noopener"><code>01a_retrievers.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -542,7 +542,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>Add a score threshold set between the two ranges, such as 0.3 for this model and corpus, so the out-of-scope question retrieves nothing. An empty result is a valid outcome: route it to a fixed &ldquo;not covered&rdquo; reply instead of asking the model to answer from unrelated chunks.</p>
 </details>
 <h2 id="dense-vs-sparse">Dense vs sparse</h2>
-<p class="lesson-of">Lesson 16.2: Dense + sparse hybrid retrieval with BM25 and EnsembleRetriever. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/mandatory/notebook/02a_dense_sparse_hybrid_retrieval.ipynb" target="_blank" rel="noopener"><code>02a_dense_sparse_hybrid_retrieval.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/optional/notebook/02b_hybrid_search_rag.ipynb" target="_blank" rel="noopener"><code>02b_hybrid_search_rag.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 16.2: Dense + sparse hybrid retrieval with BM25 and EnsembleRetriever. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/mandatory/notebook/02a_dense_sparse_hybrid_retrieval.ipynb" target="_blank" rel="noopener"><code>02a_dense_sparse_hybrid_retrieval.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/optional/notebook/02b_hybrid_search_rag.ipynb" target="_blank" rel="noopener"><code>02b_hybrid_search_rag.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -830,7 +830,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>Token mismatch: the default tokeniser splits on whitespace, so <code>application</code> misses <code>application.</code> and <code>LLMs?</code> misses <code>LLM</code>. Fix the tokeniser first (lower-case, strip punctuation, keep hyphenated IDs together), which lifts the second sentence to 1.947. Tune <code>k1</code> and <code>b</code> only after that.</p>
 </details>
 <h2 id="two-lists-one-answer">Two lists, one answer</h2>
-<p class="lesson-of">Lesson 16.3: Fusion retrieval: score normalisation vs rank fusion. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/mandatory/notebook/03a_fusion_retrieval.ipynb" target="_blank" rel="noopener"><code>03a_fusion_retrieval.ipynb</code></a></p>
+<p class="lesson-of">Lesson 16.3: Fusion retrieval: score normalisation vs rank fusion. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/mandatory/notebook/03a_fusion_retrieval.ipynb" target="_blank" rel="noopener"><code>03a_fusion_retrieval.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1091,7 +1091,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>Raise the hand-over depth. With 10 chunks per retriever RRF reaches a mean recall@3 of 0.93 at any <code>c</code> from 2 to 100. Fusion only reorders what the retrievers returned, so a shallow hand-over loses chunks no constant can bring back.</p>
 </details>
 <h2 id="mmr-λ">MMR λ</h2>
-<p class="lesson-of">Lesson 16.4: Maximal Marginal Relevance for diversity. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/mandatory/notebook/04a_maximal_marginal_relevance.ipynb" target="_blank" rel="noopener"><code>04a_maximal_marginal_relevance.ipynb</code></a></p>
+<p class="lesson-of">Lesson 16.4: Maximal Marginal Relevance for diversity. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/mandatory/notebook/04a_maximal_marginal_relevance.ipynb" target="_blank" rel="noopener"><code>04a_maximal_marginal_relevance.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1324,7 +1324,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>MMR measures similarity, not freshness. The two versions score 0.655 and 0.654 against the question, so either can be the first pick, and MMR then drops the other as redundant (the stale first pick). Filter on <code>version</code> or <code>date</code> metadata before MMR, or remove superseded chunks at index time.</p>
 </details>
 <h2 id="four-filters-in-sequence">Four filters in sequence</h2>
-<p class="lesson-of">Lesson 16.5: Multi-faceted filtering. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/mandatory/notebook/05a_multi_faceted_filtering.ipynb" target="_blank" rel="noopener"><code>05a_multi_faceted_filtering.ipynb</code></a></p>
+<p class="lesson-of">Lesson 16.5: Multi-faceted filtering. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/mandatory/notebook/05a_multi_faceted_filtering.ipynb" target="_blank" rel="noopener"><code>05a_multi_faceted_filtering.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1478,7 +1478,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>None of them reliably. MMR and reranking see similarity, and the two versions are near-copies; a filter needs a field to test, and the old chunk has none. Re-ingest with a <code>version</code> or <code>date</code> field, or delete the superseded chunks, then pre-filter on the current version.</p>
 </details>
 <h2 id="choosing-a-retriever-pattern">Choosing a retriever pattern</h2>
-<p class="lesson-of">Lesson 16.6: Retriever patterns compared; hybrid + rerank on Databricks Vector Search. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/mandatory/notebook/06a_advanced_retriever_patterns.ipynb" target="_blank" rel="noopener"><code>06a_advanced_retriever_patterns.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/optional/notebook/06b_hybrid_search_and_reranking_databricks.ipynb" target="_blank" rel="noopener"><code>06b_hybrid_search_and_reranking_databricks.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 16.6: Retriever patterns compared; hybrid + rerank on Databricks Vector Search. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/mandatory/notebook/06a_advanced_retriever_patterns.ipynb" target="_blank" rel="noopener"><code>06a_advanced_retriever_patterns.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/optional/notebook/06b_hybrid_search_and_reranking_databricks.ipynb" target="_blank" rel="noopener"><code>06b_hybrid_search_and_reranking_databricks.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>

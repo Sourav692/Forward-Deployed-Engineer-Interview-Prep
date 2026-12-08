@@ -231,7 +231,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <header class="bar">
   <div class="container bar__in">
     <a class="wordmark" href="#top" aria-label="M32 theory, back to the top">RAG &amp; Agents Engineering</a>
-    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
+    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
   </div>
 </header>
 <main id="top">
@@ -243,7 +243,7 @@ th:last-child, td:last-child { padding-right: 0; }
       <p class="module__lede">A RAG answer can read well and still be wrong in three separate ways. It can rest on a chunk that has nothing to do with the question, it can state something no chunk says, and it can keep failing after users have said so. This module adds a check for each: graders before and after generation, quoted sources the user can verify, a feedback loop that re-weights retrieval, and a selector that stops duplicate chunks from crowding out the evidence. The M32 notebooks build on four ideas: catching unsupported answers, proving each quote, learning from user signals, and choosing diverse chunks.</p>
     </div>
     <dl class="module__meta">
-      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/m32_reliability_feedback/README.md" target="_blank" rel="noopener">M32 on GitHub</a></dd></div>
+      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m32_reliability_feedback/README.md" target="_blank" rel="noopener">M32 on GitHub</a></dd></div>
       <div><dt>Part VIII</dt><dd>Agentic RAG</dd></div>
       <div><dt>The feedback flywheel</dt><dd><a class="btn btn--quiet" href="02_retrieval_with_a_user_feedback_loop/interactive/feedback-flywheel-lab.html">Open the lab</a></dd></div>
     </dl>
@@ -348,7 +348,7 @@ th:last-child, td:last-child { padding-right: 0; }
 </figure>
 <p>The checks in the top row act on one answer and can only remove: a grader drops a chunk or rejects an answer, and neither can add the chunk that was missing. The loop in the bottom row acts across many answers and can only reorder the chunks retrieval already returns. A missing chunk is a retrieval problem in both rows, and the fixes for it sit in M13 to M18.</p>
 <h2 id="start-with-a-refund-answer-nobody-checked">Start with a refund answer nobody checked</h2>
-<p class="lesson-of">Lesson 32.1: Reliable RAG: relevance checks, hallucination checks, source highlighting. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/m32_reliability_feedback/mandatory/notebook/01a_reliable_rag.ipynb" target="_blank" rel="noopener"><code>01a_reliable_rag.ipynb</code></a></p>
+<p class="lesson-of">Lesson 32.1: Reliable RAG: relevance checks, hallucination checks, source highlighting. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m32_reliability_feedback/mandatory/notebook/01a_reliable_rag.ipynb" target="_blank" rel="noopener"><code>01a_reliable_rag.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -642,7 +642,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>The parser checks only the shape, so the model may have paraphrased or merged sentences. Fall back to citing the whole chunk and log the miss, because a rising miss rate means the highlighting prompt or model has drifted. Also compare the list lengths before pairing them, since pairing stops at the shorter list and silently drops a row.</p>
 </details>
 <h2 id="start-with-a-thumbs-down-that-changes-nothing">Start with a thumbs-down that changes nothing</h2>
-<p class="lesson-of">Lesson 32.2: Retrieval with a user-feedback loop. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/m32_reliability_feedback/mandatory/notebook/02a_retrieval_with_feedback_loop.ipynb" target="_blank" rel="noopener"><code>02a_retrieval_with_feedback_loop.ipynb</code></a></p>
+<p class="lesson-of">Lesson 32.2: Retrieval with a user-feedback loop. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m32_reliability_feedback/mandatory/notebook/02a_retrieval_with_feedback_loop.ipynb" target="_blank" rel="noopener"><code>02a_retrieval_with_feedback_loop.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1000,7 +1000,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>The stored answers still quote the old policy and compete with the corrected handbook as retrievable facts, often winning because they were written as answers to those questions. Tag each added chunk with its date and the handbook chunks it was answered from, and drop it when those change.</p>
 </details>
 <h2 id="start-with-three-copies-of-one-answer">Start with three copies of one answer</h2>
-<p class="lesson-of">Lesson 32.3: Dartboard RAG: relevance and diversity together. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/m32_reliability_feedback/optional/notebook/03a_dartboard_rag.ipynb" target="_blank" rel="noopener"><code>03a_dartboard_rag.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 32.3: Dartboard RAG: relevance and diversity together. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m32_reliability_feedback/optional/notebook/03a_dartboard_rag.ipynb" target="_blank" rel="noopener"><code>03a_dartboard_rag.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>

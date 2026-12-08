@@ -231,7 +231,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <header class="bar">
   <div class="container bar__in">
     <a class="wordmark" href="#top" aria-label="M30 theory, back to the top">RAG &amp; Agents Engineering</a>
-    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
+    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
   </div>
 </header>
 <main id="top">
@@ -243,7 +243,7 @@ th:last-child, td:last-child { padding-right: 0; }
       <p class="module__lede">A fixed RAG pipeline does the same work for every question. A support desk cannot afford that: one Larkspur ticket needs billing policy, another a technical guide, a third a person, and a fourth something the handbook does not hold. A router reads the question first and decides where it goes, and every step after it can only work with what that route returns. This module covers how a router classifies a question into a closed set of labels, how a label becomes a knowledge-base filter, when a ticket should go to a person instead, how to choose between the vector store and the web and then check the evidence and the answer, and how to pick a retrieval method per kind of question.</p>
     </div>
     <dl class="module__meta">
-      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/m30_adaptive_rag_routing/README.md" target="_blank" rel="noopener">M30 on GitHub</a></dd></div>
+      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m30_adaptive_rag_routing/README.md" target="_blank" rel="noopener">M30 on GitHub</a></dd></div>
       <div><dt>Part VIII</dt><dd>Agentic RAG</dd></div>
       <div><dt>Routing confidence and the fallback</dt><dd><a class="btn btn--quiet" href="01_router_agentic_rag_over_multiple_knowledge_bases/interactive/kb-router-lab.html">Open the lab</a></dd></div>
     </dl>
@@ -330,7 +330,7 @@ th:last-child, td:last-child { padding-right: 0; }
 </figure>
 <p>The router decides what retrieval is allowed to see. Sentiment is checked first, so an unhappy customer reaches a person whatever the topic; the rest go by category to one knowledge base, which retrieves, and the model answers from what came back. Grading and generation work only with what the chosen path returns, so a misroute surfaces as a confident wrong answer or an apology, never as an error. Lesson 30.1 calls that a silent misroute, and every lesson in the module has a version of it.</p>
 <h2 id="start-with-a-ticket-sent-to-the-wrong-knowledge-base">Start with a ticket sent to the wrong knowledge base</h2>
-<p class="lesson-of">Lesson 30.1: Router agentic RAG over multiple knowledge bases. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/m30_adaptive_rag_routing/mandatory/notebook/01a_router_agentic_rag.ipynb" target="_blank" rel="noopener"><code>01a_router_agentic_rag.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/m30_adaptive_rag_routing/optional/notebook/01b_router_agentic_rag_modular.ipynb" target="_blank" rel="noopener"><code>01b_router_agentic_rag_modular.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 30.1: Router agentic RAG over multiple knowledge bases. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m30_adaptive_rag_routing/mandatory/notebook/01a_router_agentic_rag.ipynb" target="_blank" rel="noopener"><code>01a_router_agentic_rag.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m30_adaptive_rag_routing/optional/notebook/01b_router_agentic_rag_modular.ipynb" target="_blank" rel="noopener"><code>01b_router_agentic_rag_modular.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -621,7 +621,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>The notebook writes the category filter onto the shared retriever object, so concurrent requests overwrite each other&rsquo;s filter: the shared-filter race. Pass the filter with each search call instead, which the retriever merges over its defaults, and leave the shared object unchanged.</p>
 </details>
 <h2 id="start-with-tickets-that-need-a-person">Start with tickets that need a person</h2>
-<p class="lesson-of">Lesson 30.2: Customer-facing routing with sentiment and human escalation. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/m30_adaptive_rag_routing/optional/notebook/02a_healthcare_router_agentic_rag.ipynb" target="_blank" rel="noopener"><code>02a_healthcare_router_agentic_rag.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 30.2: Customer-facing routing with sentiment and human escalation. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m30_adaptive_rag_routing/optional/notebook/02a_healthcare_router_agentic_rag.ipynb" target="_blank" rel="noopener"><code>02a_healthcare_router_agentic_rag.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -873,7 +873,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>The node holds the graph open, so it ties up a worker per waiting customer, and a restart loses every form in progress. Use <code>interrupt()</code>: the node pauses with the form it needs, the state is saved under the <code>thread_id</code>, and a later call on the same thread resumes with the form values. With a persistent checkpointer the paused ticket survives a restart.</p>
 </details>
 <h2 id="start-with-a-question-the-handbook-only-half-covers">Start with a question the handbook only half covers</h2>
-<p class="lesson-of">Lesson 30.3: Adaptive RAG: vector store vs web, with hallucination grading. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/m30_adaptive_rag_routing/mandatory/notebook/03a_adaptive_rag_langgraph.ipynb" target="_blank" rel="noopener"><code>03a_adaptive_rag_langgraph.ipynb</code></a></p>
+<p class="lesson-of">Lesson 30.3: Adaptive RAG: vector store vs web, with hallucination grading. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m30_adaptive_rag_routing/mandatory/notebook/03a_adaptive_rag_langgraph.ipynb" target="_blank" rel="noopener"><code>03a_adaptive_rag_langgraph.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1164,7 +1164,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>In this grader <code>yes</code> means the answer may contain unsupported content, so the graph returns to generation every time. Nothing counts the retries, so it loops until the recursion limit (10,007 steps by default), at two LLM calls a round. Add a counter to the graph state, stop after one or two retries, and return the best answer with a warning or escalate it.</p>
 </details>
 <h2 id="start-with-one-index-and-four-kinds-of-question">Start with one index and four kinds of question</h2>
-<p class="lesson-of">Lesson 30.4: Strategy per query type. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/m30_adaptive_rag_routing/mandatory/notebook/04a_adaptive_retrieval_rag_techniques.ipynb" target="_blank" rel="noopener"><code>04a_adaptive_retrieval_rag_techniques.ipynb</code></a></p>
+<p class="lesson-of">Lesson 30.4: Strategy per query type. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m30_adaptive_rag_routing/mandatory/notebook/04a_adaptive_retrieval_rag_techniques.ipynb" target="_blank" rel="noopener"><code>04a_adaptive_retrieval_rag_techniques.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>

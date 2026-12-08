@@ -231,7 +231,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <header class="bar">
   <div class="container bar__in">
     <a class="wordmark" href="#top" aria-label="M27 theory, back to the top">RAG &amp; Agents Engineering</a>
-    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
+    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
   </div>
 </header>
 <main id="top">
@@ -243,7 +243,7 @@ th:last-child, td:last-child { padding-right: 0; }
       <p class="module__lede">Real agents take actions, and this module puts a preview and a person between an agent&rsquo;s decision and its effect. It then builds applied single agents: two research agents and a financial analyst over live data, a text-to-SQL workflow and agent, and fixed workflow apps over business text. The M27 notebooks build on four ideas: dry runs, approval gates, text-to-SQL and workflow apps.</p>
     </div>
     <dl class="module__meta">
-      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m27_human_approval_applied_agents/README.md" target="_blank" rel="noopener">M27 on GitHub</a></dd></div>
+      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m27_human_approval_applied_agents/README.md" target="_blank" rel="noopener">M27 on GitHub</a></dd></div>
       <div><dt>Part VII</dt><dd>Advanced Agents</dd></div>
       <div><dt>The approval gate</dt><dd><a class="btn btn--quiet" href="01_dry_run_harness_and_human_approval/interactive/approval-gate-lab.html">Open the lab</a></dd></div>
     </dl>
@@ -343,7 +343,7 @@ th:last-child, td:last-child { padding-right: 0; }
 </figure>
 <p>The graph stops at Review and waits, for seconds or for hours, while the checkpointer holds its state. Two checks guard the live call. The first is the reviewer&rsquo;s answer, and anything unclear counts as no. The second is a hash comparison at publish time, which catches any change between what the reviewer saw and what is about to run.</p>
 <h2 id="the-post-nobody-previewed">The post nobody previewed</h2>
-<p class="lesson-of">Lesson 27.1: Dry-run harness and human approval. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m27_human_approval_applied_agents/mandatory/notebook/01a_dry_run_harness.ipynb" target="_blank" rel="noopener"><code>01a_dry_run_harness.ipynb</code></a></p>
+<p class="lesson-of">Lesson 27.1: Dry-run harness and human approval. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m27_human_approval_applied_agents/mandatory/notebook/01a_dry_run_harness.ipynb" target="_blank" rel="noopener"><code>01a_dry_run_harness.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -588,7 +588,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>No. The gate fails closed: the answer is stripped and lowercased, and only the exact word <code>approve</code> approves. <code>yes</code> and <code>approved</code> are rejections, logged as unclear answers. An ambiguous answer should never publish.</p>
 </details>
 <h2 id="the-project-research-and-market-brief-agents">The project: research and market-brief agents</h2>
-<p class="lesson-of">Lesson 27.2: Research and competitive-intelligence agents. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m27_human_approval_applied_agents/mandatory/notebook/02a_research_assistant_agent.ipynb" target="_blank" rel="noopener"><code>02a_research_assistant_agent.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m27_human_approval_applied_agents/optional/notebook/02b_competitive_intelligence_agent.ipynb" target="_blank" rel="noopener"><code>02b_competitive_intelligence_agent.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 27.2: Research and competitive-intelligence agents. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m27_human_approval_applied_agents/mandatory/notebook/02a_research_assistant_agent.ipynb" target="_blank" rel="noopener"><code>02a_research_assistant_agent.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m27_human_approval_applied_agents/optional/notebook/02b_competitive_intelligence_agent.ipynb" target="_blank" rel="noopener"><code>02b_competitive_intelligence_agent.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll build</strong></p>
 <ul>
@@ -820,7 +820,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>With no earlier turns, the agent asks which cities, or picks two of its own and answers confidently. A checkpointer with a thread id carries the Bangalore and Dubai weather results into the follow-up, and the check reads those stored results to confirm the answer.</p>
 </details>
 <h2 id="start-with-a-pe-the-provider-never-returned">Start with a P/E the provider never returned</h2>
-<p class="lesson-of">Lesson 27.3: Financial analyst agent. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m27_human_approval_applied_agents/optional/notebook/03a_financial_analyst_agent.ipynb" target="_blank" rel="noopener"><code>03a_financial_analyst_agent.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 27.3: Financial analyst agent. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m27_human_approval_applied_agents/optional/notebook/03a_financial_analyst_agent.ipynb" target="_blank" rel="noopener"><code>03a_financial_analyst_agent.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll build</strong></p>
 <ul>
@@ -1043,7 +1043,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>It sends one request per path and passes each on the tools called: market movers for the overview, fundamentals for MSFT after the misspelled lookup, and no tools for the pasta recipe. The last shows the refusal path declines without touching any tool on that request; one sample does not prove every off-topic request is blocked.</p>
 </details>
 <h2 id="a-fluent-answer-that-counts-wrong">A fluent answer that counts wrong</h2>
-<p class="lesson-of">Lesson 27.4: Text-to-SQL: workflow vs ReAct agent. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m27_human_approval_applied_agents/mandatory/notebook/04a_text2sql_workflow.ipynb" target="_blank" rel="noopener"><code>04a_text2sql_workflow.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m27_human_approval_applied_agents/mandatory/notebook/04b_text2sql_react_agent.ipynb" target="_blank" rel="noopener"><code>04b_text2sql_react_agent.ipynb</code></a></p>
+<p class="lesson-of">Lesson 27.4: Text-to-SQL: workflow vs ReAct agent. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m27_human_approval_applied_agents/mandatory/notebook/04a_text2sql_workflow.ipynb" target="_blank" rel="noopener"><code>04a_text2sql_workflow.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m27_human_approval_applied_agents/mandatory/notebook/04b_text2sql_react_agent.ipynb" target="_blank" rel="noopener"><code>04b_text2sql_react_agent.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1393,7 +1393,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>The answer (9) depends on all 50 comics and all 40 sale lines, and a retriever returns only the <code>k</code> chunks most similar to the question, so no top-k slice contains it. SQL computes over every row, then the model only phrases the result. Vector RAG fits prose answers such as policies.</p>
 </details>
 <h2 id="a-reply-that-invents-a-number">A reply that invents a number</h2>
-<p class="lesson-of">Lesson 27.5: LLM workflow apps: review analyst, IT support desk, tailored writer, quiz generator. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m27_human_approval_applied_agents/optional/notebook/05a_review_analyst.ipynb" target="_blank" rel="noopener"><code>05a_review_analyst.ipynb</code></a> (optional), <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m27_human_approval_applied_agents/optional/notebook/05b_multilingual_it_support_desk.ipynb" target="_blank" rel="noopener"><code>05b_multilingual_it_support_desk.ipynb</code></a> (optional), <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m27_human_approval_applied_agents/optional/notebook/05c_audience_tailored_writer.ipynb" target="_blank" rel="noopener"><code>05c_audience_tailored_writer.ipynb</code></a> (optional), <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m27_human_approval_applied_agents/optional/notebook/05d_quiz_generator.ipynb" target="_blank" rel="noopener"><code>05d_quiz_generator.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 27.5: LLM workflow apps: review analyst, IT support desk, tailored writer, quiz generator. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m27_human_approval_applied_agents/optional/notebook/05a_review_analyst.ipynb" target="_blank" rel="noopener"><code>05a_review_analyst.ipynb</code></a> (optional), <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m27_human_approval_applied_agents/optional/notebook/05b_multilingual_it_support_desk.ipynb" target="_blank" rel="noopener"><code>05b_multilingual_it_support_desk.ipynb</code></a> (optional), <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m27_human_approval_applied_agents/optional/notebook/05c_audience_tailored_writer.ipynb" target="_blank" rel="noopener"><code>05c_audience_tailored_writer.ipynb</code></a> (optional), <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m27_human_approval_applied_agents/optional/notebook/05d_quiz_generator.ipynb" target="_blank" rel="noopener"><code>05d_quiz_generator.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>

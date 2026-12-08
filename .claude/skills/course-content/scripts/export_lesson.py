@@ -25,9 +25,9 @@ ROOT = Path(__file__).resolve().parents[4] / "courses" / "rag-agents-engineering
 sys.path.insert(0, str(ROOT / "scripts"))
 from curriculum_lib import load, lesson_pages  # noqa: E402
 
-GH = "https://github.com/Sourav692/rag-agents-engineering/blob/main/"
-RAW = "https://raw.githubusercontent.com/Sourav692/rag-agents-engineering/main/"
-COLAB = "https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/"
+GH = "https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/"
+RAW = "https://raw.githubusercontent.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/main/courses/rag-agents-engineering/"
+COLAB = "https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/"
 BUILD = Path(__file__).resolve().parents[1] / "standalone" / "scripts" / "build_site.py"
 LEVEL = {"foundation": "beginner", "core": "intermediate", "advanced": "advanced", "expert": "advanced"}
 

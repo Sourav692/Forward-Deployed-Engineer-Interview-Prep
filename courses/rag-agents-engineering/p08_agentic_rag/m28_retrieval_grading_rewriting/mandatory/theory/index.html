@@ -231,7 +231,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <header class="bar">
   <div class="container bar__in">
     <a class="wordmark" href="#top" aria-label="M28 theory, back to the top">RAG &amp; Agents Engineering</a>
-    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
+    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
   </div>
 </header>
 <main id="top">
@@ -243,7 +243,7 @@ th:last-child, td:last-child { padding-right: 0; }
       <p class="module__lede">Larkspur retrieves a refund-related passage that does not answer when payment arrives. You will grade that evidence, rewrite the query and prove the retry loop stops when the handbook has no answer. The tutorials connect conditional edges, document grading, topic checks and explicit retry budgets.</p>
     </div>
     <dl class="module__meta">
-      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/m28_retrieval_grading_rewriting/README.md" target="_blank" rel="noopener">M28 on GitHub</a></dd></div>
+      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m28_retrieval_grading_rewriting/README.md" target="_blank" rel="noopener">M28 on GitHub</a></dd></div>
       <div><dt>Part VIII</dt><dd>Agentic RAG</dd></div>
       <div><dt>Grade, rewrite, retry</dt><dd><a class="btn btn--quiet" href="03_guardrails_query_optimisation_and_a_retry_loop/interactive/grade-rewrite-retry-lab.html">Open the lab</a></dd></div>
     </dl>
@@ -367,7 +367,7 @@ th:last-child, td:last-child { padding-right: 0; }
 </figure>
 <p>Every self-correcting design in Part IX is this loop with more branches. The grader decides whether the loop runs again, and the counter decides when it must stop. Without the grader the model answers from whatever came back; without the counter an unanswerable question never ends.</p>
 <h2 id="start-with-the-refund-near-miss">Start with the refund near miss</h2>
-<p class="lesson-of">Lesson 28.1: Retriever as a tool; grade then rewrite in LangGraph. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/m28_retrieval_grading_rewriting/mandatory/notebook/01a_simple_agentic_rag.ipynb" target="_blank" rel="noopener"><code>01a_simple_agentic_rag.ipynb</code></a></p>
+<p class="lesson-of">Lesson 28.1: Retriever as a tool; grade then rewrite in LangGraph. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m28_retrieval_grading_rewriting/mandatory/notebook/01a_simple_agentic_rag.ipynb" target="_blank" rel="noopener"><code>01a_simple_agentic_rag.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -738,7 +738,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>The score is a plain string compared exactly with <code>"yes"</code>, so <code>"Yes"</code> takes the rewrite branch: the capital-Y rewrite. Trim and lower-case the label before comparing, or type the field as a fixed set of values so any other label fails validation instead of silently choosing a branch.</p>
 </details>
 <h2 id="the-project-the-same-agent-on-databricks-vector-search">The project: the same agent on Databricks Vector Search</h2>
-<p class="lesson-of">Lesson 28.2: The same agent on Databricks Vector Search. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/m28_retrieval_grading_rewriting/optional/notebook/02a_simple_agentic_rag_databricks.ipynb" target="_blank" rel="noopener"><code>02a_simple_agentic_rag_databricks.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 28.2: The same agent on Databricks Vector Search. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m28_retrieval_grading_rewriting/optional/notebook/02a_simple_agentic_rag_databricks.ipynb" target="_blank" rel="noopener"><code>02a_simple_agentic_rag_databricks.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll build</strong></p>
 <ul>
@@ -958,7 +958,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>The model reads both strings to decide when to call the tool. A contradiction can make it skip the search for paper questions or call it for policy questions it cannot answer. Name the tool for what it actually searches, and make the description agree.</p>
 </details>
 <h2 id="start-with-two-questions-the-loop-cannot-finish">Start with two questions the loop cannot finish</h2>
-<p class="lesson-of">Lesson 28.3: Guardrails, query optimisation and a retry loop. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/m28_retrieval_grading_rewriting/mandatory/notebook/03a_advanced_rag_agent.ipynb" target="_blank" rel="noopener"><code>03a_advanced_rag_agent.ipynb</code></a></p>
+<p class="lesson-of">Lesson 28.3: Guardrails, query optimisation and a retry loop. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m28_retrieval_grading_rewriting/mandatory/notebook/03a_advanced_rag_agent.ipynb" target="_blank" rel="noopener"><code>03a_advanced_rag_agent.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>

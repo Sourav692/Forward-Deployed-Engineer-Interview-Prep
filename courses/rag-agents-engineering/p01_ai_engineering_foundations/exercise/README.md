@@ -145,7 +145,7 @@ Put both behind one interface so that only the model name changes. Send the same
 
 ## Worked solution
 
-The worked solution is [solution/p01_exercise_solution.ipynb](solution/p01_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p01_ai_engineering_foundations/exercise/solution/p01_exercise_solution.ipynb)). Locally, open it from `exercise/solution/` so `../data/` resolves, and run it top to bottom with the default environment and Ollama running. Colab has no Ollama server, so there you replace `ChatOllama` with a hosted chat model and keep the other cells.
+The worked solution is [solution/p01_exercise_solution.ipynb](solution/p01_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p01_ai_engineering_foundations/exercise/solution/p01_exercise_solution.ipynb)). Locally, open it from `exercise/solution/` so `../data/` resolves, and run it top to bottom with the default environment and Ollama running. Colab has no Ollama server, so there you replace `ChatOllama` with a hosted chat model and keep the other cells.
 
 Our run, 28 November 2026, qwen2.5:3b and llama3.2:3b through Ollama 0.40.6, langchain-ollama 1.1.0 and pandas 2.3.3, offline.
 

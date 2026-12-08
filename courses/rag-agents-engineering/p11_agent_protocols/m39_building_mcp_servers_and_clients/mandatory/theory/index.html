@@ -231,7 +231,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <header class="bar">
   <div class="container bar__in">
     <a class="wordmark" href="#top" aria-label="M39 theory, back to the top">RAG &amp; Agents Engineering</a>
-    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
+    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
   </div>
 </header>
 <main id="top">
@@ -243,7 +243,7 @@ th:last-child, td:last-child { padding-right: 0; }
       <p class="module__lede">Larkspur connects more than one MCP server and makes repeated tool calls. You will inspect name ownership, partial failures and session lifetime, then trace where responses travel over SSE and Streamable HTTP. The tutorials cover multi-server clients, held sessions and the two HTTP transports.</p>
     </div>
     <dl class="module__meta">
-      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m39_building_mcp_servers_and_clients/README.md" target="_blank" rel="noopener">M39 on GitHub</a></dd></div>
+      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m39_building_mcp_servers_and_clients/README.md" target="_blank" rel="noopener">M39 on GitHub</a></dd></div>
       <div><dt>Part XI</dt><dd>Agent Protocols: MCP &amp; A2A</dd></div>
       <div><dt>Sessions on the wire</dt><dd><a class="btn btn--quiet" href="04_your_own_client_and_a_multi_server_client/interactive/session-wire-lab.html">Open the lab</a></dd></div>
     </dl>
@@ -319,7 +319,7 @@ th:last-child, td:last-child { padding-right: 0; }
 </figure>
 <p>The client is the only piece that knows there are two servers. The model sees one list of tools, and each call goes back down the session of the server that listed the tool. Everything in M39 is about the middle column: how many sessions there are, how long each one lives, and what carries its messages.</p>
 <h2 id="start-with-a-missing-key-that-looks-like-weather">Start with a missing key that looks like weather</h2>
-<p class="lesson-of">Lesson 39.1: Single-server MCP, with resources. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/01_single_server_mcp" target="_blank" rel="noopener"><code>01_single_server_mcp</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/02_single_server_mcp_with_resources" target="_blank" rel="noopener"><code>02_single_server_mcp_with_resources</code></a></p>
+<p class="lesson-of">Lesson 39.1: Single-server MCP, with resources. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/01_single_server_mcp" target="_blank" rel="noopener"><code>01_single_server_mcp</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/02_single_server_mcp_with_resources" target="_blank" rel="noopener"><code>02_single_server_mcp_with_resources</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -514,7 +514,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p><code>get_weather</code> is typed <code>-&gt; dict</code>, and FastMCP lists it with no <code>outputSchema</code>, so its results carry no <code>structuredContent</code>. Tools typed <code>-&gt; str</code> or <code>-&gt; List[str]</code> do get a schema. A typed return, such as a Pydantic model, gives the client a schema to check every result against.</p>
 </details>
 <h2 id="start-with-a-status-server-that-will-not-start">Start with a status server that will not start</h2>
-<p class="lesson-of">Lesson 39.2: Multi-server MCP. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/03_multi_server_mcp" target="_blank" rel="noopener"><code>03_multi_server_mcp</code></a></p>
+<p class="lesson-of">Lesson 39.2: Multi-server MCP. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/03_multi_server_mcp" target="_blank" rel="noopener"><code>03_multi_server_mcp</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -655,7 +655,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>Load each server on its own with <code>get_tools(server_name=...)</code> and record which ones failed. <code>get_tools()</code> uses <code>asyncio.gather</code>, and one failure loses every server. The assistant can still answer refund questions, so it should start degraded and name the missing tools in the system prompt and the logs; an agent that needs both servers for every task should refuse to start.</p>
 </details>
 <h2 id="start-with-eight-calls-to-two-servers">Start with eight calls to two servers</h2>
-<p class="lesson-of">Lesson 39.4: Your own client and a multi-server client. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/01_build_your_own_server_client" target="_blank" rel="noopener"><code>01_build_your_own_server_client</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/02_multi_server_client" target="_blank" rel="noopener"><code>02_multi_server_client</code></a></p>
+<p class="lesson-of">Lesson 39.4: Your own client and a multi-server client. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/01_build_your_own_server_client" target="_blank" rel="noopener"><code>01_build_your_own_server_client</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/02_multi_server_client" target="_blank" rel="noopener"><code>02_multi_server_client</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -876,7 +876,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>The client never runs the second tool. It reads the text of the reply&rsquo;s first part, which is <code>None</code> for a function call, and joining the parts raises <code>TypeError</code>. <code>langchain_mcp_client.py</code> converts the tools with <code>load_mcp_tools(session)</code> and runs <code>create_react_agent(llm, tools)</code>, which loops until the model stops asking for tools; in langgraph 1.2.18 that is deprecated in favour of <code>create_agent</code>.</p>
 </details>
 <h2 id="start-with-an-accepted-post-and-no-answer">Start with an accepted POST and no answer</h2>
-<p class="lesson-of">Lesson 39.5: Transports: SSE and streamable HTTP. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/03_sse_transport_server_client" target="_blank" rel="noopener"><code>03_sse_transport_server_client</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/04_streamable_http_client" target="_blank" rel="noopener"><code>04_streamable_http_client</code></a></p>
+<p class="lesson-of">Lesson 39.5: Transports: SSE and streamable HTTP. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/03_sse_transport_server_client" target="_blank" rel="noopener"><code>03_sse_transport_server_client</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/04_streamable_http_client" target="_blank" rel="noopener"><code>04_streamable_http_client</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>

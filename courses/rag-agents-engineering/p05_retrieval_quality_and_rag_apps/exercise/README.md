@@ -163,7 +163,7 @@ Look at where the missing evidence ranks before you choose. Evidence that sits j
 
 ## Worked solution
 
-The worked solution is [solution/p05_exercise_solution.ipynb](solution/p05_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/exercise/solution/p05_exercise_solution.ipynb)). Locally, open it from `exercise/solution/` so `../data/` resolves, and run it top to bottom with Ollama running. In Colab, clone the repository first, because the notebook reads the corpus and `src/lab_kit.py` from it, and install Ollama there, or point `ChatOllama` at a machine that runs it.
+The worked solution is [solution/p05_exercise_solution.ipynb](solution/p05_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/exercise/solution/p05_exercise_solution.ipynb)). Locally, open it from `exercise/solution/` so `../data/` resolves, and run it top to bottom with Ollama running. In Colab, clone the repository first, because the notebook reads the corpus and `src/lab_kit.py` from it, and install Ollama there, or point `ChatOllama` at a machine that runs it.
 
 Our run, 28 November 2026, qwen2.5:3b through Ollama 0.40.6, cross-encoder/ms-marco-MiniLM-L-6-v2 with sentence-transformers 6.2.0, langchain-ollama 1.1.0 and scikit-learn 1.9.1, offline.
 

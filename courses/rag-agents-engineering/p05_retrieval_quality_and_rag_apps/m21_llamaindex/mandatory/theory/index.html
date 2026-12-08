@@ -231,7 +231,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <header class="bar">
   <div class="container bar__in">
     <a class="wordmark" href="#top" aria-label="M21 theory, back to the top">RAG &amp; Agents Engineering</a>
-    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
+    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
   </div>
 </header>
 <main id="top">
@@ -243,7 +243,7 @@ th:last-child, td:last-child { padding-right: 0; }
       <p class="module__lede">M21 rebuilds pipelines you already know from the LangChain modules in LlamaIndex: a plain vector RAG, hybrid fusion, reranking and an enrichment window. The ideas are the same; the class names and several defaults change. The M21 notebooks build on four ideas: the Node as the unit LlamaIndex indexes, the QueryEngine that wraps retrieval and answering, the postprocessors that edit the retrieved list in between, and the sentence window that retrieves one sentence and sends its neighbours.</p>
     </div>
     <dl class="module__meta">
-      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m21_llamaindex/README.md" target="_blank" rel="noopener">M21 on GitHub</a></dd></div>
+      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m21_llamaindex/README.md" target="_blank" rel="noopener">M21 on GitHub</a></dd></div>
       <div><dt>Part V</dt><dd>Retrieval Quality &amp; RAG Applications</dd></div>
       <div><dt>Sentence window lab</dt><dd><a class="btn btn--quiet" href="04_sentence_window_retrieval/interactive/sentence-window-lab.html">Open the lab</a></dd></div>
     </dl>
@@ -362,7 +362,7 @@ th:last-child, td:last-child { padding-right: 0; }
 </figure>
 <p>The diagram is M10&rsquo;s lifecycle with LlamaIndex names on the boxes, plus a stage M10 does not have. Node postprocessors sit between retrieval and the LLM, and reranking, filtering and window replacement all plug in there. Each one takes a scored list of nodes and returns another.</p>
 <h2 id="nodes">Nodes</h2>
-<p class="lesson-of">Lesson 21.1: Simple PDF and CSV RAG in LlamaIndex. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m21_llamaindex/mandatory/notebook/01a_simple_rag_with_llamaindex.ipynb" target="_blank" rel="noopener"><code>01a_simple_rag_with_llamaindex.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m21_llamaindex/optional/notebook/01b_simple_csv_rag_with_llamaindex.ipynb" target="_blank" rel="noopener"><code>01b_simple_csv_rag_with_llamaindex.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 21.1: Simple PDF and CSV RAG in LlamaIndex. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m21_llamaindex/mandatory/notebook/01a_simple_rag_with_llamaindex.ipynb" target="_blank" rel="noopener"><code>01a_simple_rag_with_llamaindex.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m21_llamaindex/optional/notebook/01b_simple_csv_rag_with_llamaindex.ipynb" target="_blank" rel="noopener"><code>01b_simple_csv_rag_with_llamaindex.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -575,7 +575,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>The first is a lookup: one row names her and holds the answer, and two retrieved rows include it. The second needs every row, and retrieval returns two, so no prompt can count the other 98. Counts, sums and filters belong to a query over the table, as in lesson 19.4.</p>
 </details>
 <h2 id="queryfusionretriever">QueryFusionRetriever</h2>
-<p class="lesson-of">Lesson 21.2: Fusion retrieval with QueryFusionRetriever. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m21_llamaindex/mandatory/notebook/02a_fusion_retrieval_with_llamaindex.ipynb" target="_blank" rel="noopener"><code>02a_fusion_retrieval_with_llamaindex.ipynb</code></a></p>
+<p class="lesson-of">Lesson 21.2: Fusion retrieval with QueryFusionRetriever. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m21_llamaindex/mandatory/notebook/02a_fusion_retrieval_with_llamaindex.ipynb" target="_blank" rel="noopener"><code>02a_fusion_retrieval_with_llamaindex.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -804,7 +804,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>The L2 index returns squared distances, where lower is better, but every fusion mode assumes higher is better. Min-max then scales the nearest sentence to 0 and the farthest to 1. Use an inner-product index on normalised vectors, which returns cosine similarity.</p>
 </details>
 <h2 id="postprocessors">Postprocessors</h2>
-<p class="lesson-of">Lesson 21.3: Reranking with node postprocessors. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m21_llamaindex/mandatory/notebook/03a_reranking_with_llamaindex.ipynb" target="_blank" rel="noopener"><code>03a_reranking_with_llamaindex.ipynb</code></a></p>
+<p class="lesson-of">Lesson 21.3: Reranking with node postprocessors. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m21_llamaindex/mandatory/notebook/03a_reranking_with_llamaindex.ipynb" target="_blank" rel="noopener"><code>03a_reranking_with_llamaindex.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1023,7 +1023,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>Which text the reranker should judge. Reranker first scores the single embedded sentence, with short, fast inputs; window first scores the whole window, with more context and longer inputs. Each postprocessor sees what the previous one produced, so the list order is the decision.</p>
 </details>
 <h2 id="sentence-window">Sentence window</h2>
-<p class="lesson-of">Lesson 21.4: Sentence-window retrieval. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m21_llamaindex/mandatory/notebook/04a_context_enrichment_window_with_llamaindex.ipynb" target="_blank" rel="noopener"><code>04a_context_enrichment_window_with_llamaindex.ipynb</code></a></p>
+<p class="lesson-of">Lesson 21.4: Sentence-window retrieval. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m21_llamaindex/mandatory/notebook/04a_context_enrichment_window_with_llamaindex.ipynb" target="_blank" rel="noopener"><code>04a_context_enrichment_window_with_llamaindex.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
