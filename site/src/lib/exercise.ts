@@ -4,7 +4,7 @@ import { parseReading, type ReadingChunk } from './reading.ts'
 /**
  * A track exercise page (`content/learn/<track>/exercise.md`), split into the parts the
  * exercise layout renders. The course README uses ten fixed `##` headings, in order (course
- * CLAUDE.md, "Exercise README format"); the RAG import and the course test enforce them, and
+ * AGENTS.md, "Exercise README format"); the RAG import and the course test enforce them, and
  * this parser throws on drift too, so a bad page fails the build instead of rendering wrong.
  */
 

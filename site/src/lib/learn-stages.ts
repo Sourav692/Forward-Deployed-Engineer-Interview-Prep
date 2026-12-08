@@ -1,6 +1,6 @@
 /**
  * The nine topic groups on /learn (site structure decided 30 October 2026; see "Site
- * structure (groups)" in CLAUDE.md). Navigation only: track URLs, requirements and
+ * structure (groups)" in site/AGENTS.md). Navigation only: track URLs, requirements and
  * progress never depend on them. A group with no tracks yet shows as a Coming soon card
  * with its `planned` topics and has no page of its own.
  */
