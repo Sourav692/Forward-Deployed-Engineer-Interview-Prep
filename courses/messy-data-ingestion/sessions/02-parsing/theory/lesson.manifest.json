@@ -1,0 +1,31 @@
+{
+  "source_path": "crash_courses/messy_data_ingestion_crash_course.html",
+  "coverage": [
+    {
+      "source_item": "IS-002/IC-001: JSONL/CSV/text readers, filename and row/line, quarantine malformed input",
+      "output_anchor": "preserve-format-boundaries-and-source-locations",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The logical/physical-line table follows the multiline fixture. The Python candidate adapts the source fragment while the reference reports errors outside valid record data."
+    },
+    {
+      "source_item": "IS-002: recover record errors when boundaries are trustworthy and avoid guessing",
+      "output_anchor": "stop-when-the-remainder-cannot-be-counted-safely",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The recovery table distinguishes isolated JSONL errors, short CSV rows and damaged quote/encoding remainders. Known earlier records remain and unknown suffix totals are not invented."
+    },
+    {
+      "source_item": "F-07/I02 addition: visible blank/file inventory, iterator and memory limits",
+      "output_anchor": "state-the-memory-and-input-assumptions",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "Empty files, blank physical lines, byte offsets and I/O failures have explicit item kinds/tests. Per-record/text buffering, preflight pass and downstream growing state are disclosed."
+    }
+  ],
+  "required_figures": [
+    "figure-1"
+  ],
+  "required_components": [],
+  "protected_images": []
+}

@@ -1,0 +1,7 @@
+{"doc_id": "15372a5002769b22d81d82778a41f28ad6327703bd43aacc24f01bc4fd2823fa", "outcome": "new", "revision_id": "410d984ea595aa3df69e7b2d9449b998efd2da67257d806ba0c6d45b91410d4e", "source_uri": "kb.jsonl#record=1"}
+{"outcome": "quarantined", "source_uri": "kb.jsonl#record=2"}
+{"outcome": "quarantined", "source_uri": "kb.jsonl#record=3"}
+{"doc_id": "7a4e0744cb9773f764605d317dc292fe86ad2a5bbc96f164c9e7ffff5d0f56d1", "outcome": "new", "revision_id": "b32c79ce188f241b68500fa9b25bd39b7b079211cecf77b36c4fbc002877e15b", "source_uri": "runbook.md#record=1"}
+{"doc_id": "2c4254fec63b2cd4d9bcca358fa70817a3018131e853dd8dbbcbdcefee23d8c3", "outcome": "new", "revision_id": "ac8057d67d85279234c0a5afbd1493a181d4b93e1f2a3fcc86e713f1651691c1", "source_uri": "tickets-a.csv#record=1"}
+{"canonical_revision_id": "ac8057d67d85279234c0a5afbd1493a181d4b93e1f2a3fcc86e713f1651691c1", "outcome": "duplicate", "source_uri": "tickets-a.csv#record=2"}
+{"doc_id": "00d631320a24139d6b24b14f0a7b5c52d9f0f467fde7466e732645175b68c5ff", "outcome": "new", "revision_id": "f582a06d7e2d01987af206762f0cb37c071f42c37edb2ea7b76864c5db613777", "source_uri": "tickets-a.csv#record=3"}

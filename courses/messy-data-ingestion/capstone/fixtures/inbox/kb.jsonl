@@ -1,0 +1,4 @@
+{"id": "UNSEEN-1", "title": "A different support procedure", "body": "A fictional customer checks the secondary console before requesting a new token.", "updated": "2026-12-04T14:30:00+02:00", "tenant": "gamma", "acl": ["operators"]}
+
+{"title": "Missing source identity", "body": "This fictional row has enough content but its identifier is missing.", "updated": "2026-12-04T00:00:00Z", "tenant": "gamma", "acl": ["operators"]}
+{"id": "UNSEEN-3", "title": "Renamed field", "body_text": "A new field must be explicitly mapped before this record is accepted.", "updated": "2026-12-04T00:00:00Z", "tenant": "gamma", "acl": ["operators"]}

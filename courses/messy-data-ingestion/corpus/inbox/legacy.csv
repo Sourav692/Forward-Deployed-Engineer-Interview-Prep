@@ -1,0 +1,2 @@
+ticket_id,subject,description,opened,modified,type,tenant,acl,internal_priority
+T-300,Café order form,The café order form rejects orders placed after noon.,2026-11-30T10:00:00Z,2026-11-30T10:00:00Z,ticket,alpha,employees,p4

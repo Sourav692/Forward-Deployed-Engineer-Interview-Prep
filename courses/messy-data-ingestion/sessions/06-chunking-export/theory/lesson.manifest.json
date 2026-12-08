@@ -1,0 +1,46 @@
+{
+  "source_path": "crash_courses/messy_data_ingestion_crash_course.html",
+  "coverage": [
+    {
+      "source_item": "IS-006/IC-004/F-06: structure-aware size/overlap and reproducible document-derived chunks",
+      "output_anchor": "derive-bounded-chunks-from-canonical-text",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The character policy is labelled illustrative and tested for headings, paragraphs, unbroken content, bounds, overlap, coverage and progress without claiming model token or retrieval quality."
+    },
+    {
+      "source_item": "IS-006/IC-004/F-06: copy identity/title/source/timestamps/ACL and repair missing scope/revision policy",
+      "output_anchor": "define-identity-and-inherited-metadata-together",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The inherited/derived table preserves all required metadata. The reference rejects unknown scope and inconsistent fingerprints, includes revision/policy in identity and separates parent/slice hashes."
+    },
+    {
+      "source_item": "IC-005: original pipeline diagram and validation/quarantine/chunk branches",
+      "output_anchor": "preserve-the-complete-pipeline-and-its-branches",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The original text payload is retained exactly in an accessible scrolling figure. Its compressed validation branch is explicitly clarified rather than silently redrawn."
+    },
+    {
+      "source_item": "IS-006: independent CLI and five source acceptance requirements, review checklist",
+      "output_anchor": "evaluate-the-independent-cli-against-observable-outputs",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The CLI exports a complete located snapshot, disjoint summaries, stable IDs and access metadata. Both fictional fixture counts, changed mappings and fault results have independent property checks."
+    },
+    {
+      "source_item": "Source optional incremental/index manifest; accepted memory extension",
+      "output_anchor": "defend-the-handoff-and-extensions",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "Optional scoped revision intent rejects deletion inference from partial exports. A real traced-allocation experiment distinguishes lazy readers from retained state without a fabricated benchmark."
+    }
+  ],
+  "required_figures": [
+    "figure-1",
+    "figure-2"
+  ],
+  "required_components": [],
+  "protected_images": []
+}

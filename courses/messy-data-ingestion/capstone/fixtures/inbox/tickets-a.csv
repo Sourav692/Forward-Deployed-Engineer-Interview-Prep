@@ -1,0 +1,4 @@
+ticket_id,subject,description,opened,modified,type,tenant,acl
+U-1,New service failure,A fictional service recovers only after its approved maintenance window.,,2026-12-04T00:00:00Z,ticket,gamma,operators
+U-1,New service failure,A fictional service recovers only after its approved maintenance window.,,2026-12-04T00:00:00Z,ticket,gamma,operators
+U-1,New service failure,A fictional service recovers only after its approved maintenance window.,,2026-12-04T00:00:00Z,ticket,delta,operators

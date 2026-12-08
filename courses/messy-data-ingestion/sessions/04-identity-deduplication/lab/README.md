@@ -1,6 +1,6 @@
 # I04: scoped identity and deduplication lab
 
-Read [theory](../theory/README.md) or [offline HTML](../theory/lesson.html). This pilot covers I04-A and I04-B using a supplied normalized-record checkpoint. Allow 90 minutes provisionally, with theory, implementation/debugging, and spoken practice. CC-04 will measure learner timing.
+Read [theory](../theory/README.md) or [offline HTML](../theory/lesson.html). This session covers I04-A and I04-B using a supplied normalized-record checkpoint. Allow 90 minutes provisionally, with theory, implementation/debugging, and spoken practice. Personal timing remains deferred. Add actual numbers later using the [measurement instructions](../../../MEASUREMENTS.md).
 
 Run commands from the repository root with the shared environment. This session uses Python's standard library in addition to the root notebook/test tools.
 

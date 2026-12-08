@@ -1,10 +1,10 @@
 # I04: Deduplicate records without crossing access boundaries
 
-This is an authored pilot awaiting the CC-04 learner review. It is a repository course session and has no site route.
+This is an authored session with personal learner measurements deferred. It is a repository course session and has no site route.
 
 - [Theory in Markdown](theory/README.md) and [offline HTML](theory/lesson.html).
 - [Hands-on lab](lab/README.md), [learner notebook](lab/walkthrough.ipynb), and [hints](lab/hints.md).
 - [Separate reference implementation](lab/solution/README.md) and [reference notebook](lab/solution/walkthrough.ipynb).
 - [Interview prompts](interview/questions.md) and [answer key](interview/answer-key.md).
 
-Start from the [shared setup](../../../crash-course-kit/README.md). Each lab supplies the prerequisite checkpoint needed to run independently. An authored pilot is not a completed learner assessment.
+Start from the [shared setup](../../../crash-course-kit/README.md). Each lab supplies the prerequisite checkpoint needed to run independently. An authored session is not a completed learner assessment.

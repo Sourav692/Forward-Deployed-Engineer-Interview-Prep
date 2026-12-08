@@ -1,0 +1,9 @@
+{"id": "KB-1", "title": "Reset a password", "body": "Open the support portal and choose Reset password.\n\nEnter the code sent to your registered phone. Codes expire after five minutes.", "created": "2026-11-20T08:00:00Z", "updated": "2026-11-28T08:00:00Z", "kind": "article", "tenant": "alpha", "acl": ["support", "employees"]}
+
+{"id": "KB-2", "title": "Printer drivers", "body": "Install the driver from the software centre."
+[1, 2]
+{"id": "KB-3", "title": "Café hours", "body": "The café opens at eight on weekdays and closes at four.", "updated": "2026-11-02T08:00:00Z", "tenant": "alpha", "acl": ["employees"]}
+{"id": "KB-4", "title": "Office Wi-Fi", "body": "Connect to the staff network with your directory account.", "description": "Connect to the guest network and ask reception for a code.", "updated": "2026-11-15T08:00:00Z", "kind": "article", "tenant": "alpha", "acl": ["employees"]}
+{"id": "KB-5", "title": "Expense policy", "body": "Submit receipts within thirty days of the purchase date.", "updated": "2026-11-01 09:00", "kind": "policy", "tenant": "alpha", "acl": ["employees"]}
+{"title": "Parking permits", "body": "Request a parking permit from facilities before the first visit.", "updated": "2026-11-03T08:00:00Z", "kind": "article", "tenant": "alpha", "acl": ["employees"]}
+{"id": "KB-7", "title": "Salary bands", "body": "Salary bands are reviewed every April by the compensation team.", "updated": "2026-11-04T08:00:00Z", "kind": "policy", "tenant": "alpha"}

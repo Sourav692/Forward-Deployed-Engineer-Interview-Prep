@@ -1,0 +1,2 @@
+{"id": "KB-8", "title": "Laptop encryption", "body_text": "Every laptop must use full-disk encryption before it joins the network.", "updated": "2026-12-03T08:00:00Z", "kind": "policy", "tenant": "alpha", "acl": ["employees"]}
+{"id": "KB-9", "title": "MFA enrolment", "body": "Enrol a second factor in the identity portal within your first week.", "updated": "2026-12-03T08:00:00Z", "kind": "article", "tenant": "alpha", "acl": "employees"}

@@ -13,57 +13,72 @@
     {
       "id": "I01",
       "path": "sessions/01-schema",
-      "status": "planned",
+      "status": "authored",
       "objectives": [
         "I01-A",
         "I01-B"
-      ]
+      ],
+      "learner_review": "pending-owner-measurements"
     },
     {
       "id": "I02",
       "path": "sessions/02-parsing",
-      "status": "planned",
+      "status": "authored",
       "objectives": [
         "I02-A",
         "I02-B"
-      ]
+      ],
+      "learner_review": "pending-owner-measurements"
     },
     {
       "id": "I03",
       "path": "sessions/03-normalization",
-      "status": "planned",
+      "status": "authored",
       "objectives": [
         "I03-A",
         "I03-B"
-      ]
+      ],
+      "learner_review": "pending-owner-measurements"
     },
     {
       "id": "I04",
       "path": "sessions/04-identity-deduplication",
-      "status": "authored-pilot",
+      "status": "authored",
       "objectives": [
         "I04-A",
         "I04-B"
       ],
-      "learner_review": "pending-CC-04"
+      "learner_review": "pending-owner-measurements"
     },
     {
       "id": "I05",
       "path": "sessions/05-validation-reruns",
-      "status": "planned",
+      "status": "authored",
       "objectives": [
         "I05-A",
         "I05-B"
-      ]
+      ],
+      "learner_review": "pending-owner-measurements"
     },
     {
       "id": "I06",
       "path": "sessions/06-chunking-export",
-      "status": "planned",
+      "status": "authored",
       "objectives": [
         "I06-A",
         "I06-B"
-      ]
+      ],
+      "learner_review": "pending-owner-measurements"
     }
-  ]
+  ],
+  "capstone": {
+    "path": "capstone",
+    "status": "authored",
+    "learner_review": "pending-owner-measurements"
+  },
+  "extensions": {
+    "path": "experiments",
+    "status": "authored-optional",
+    "scope": "scoped revision-index intent and reader allocation experiment"
+  }
 }

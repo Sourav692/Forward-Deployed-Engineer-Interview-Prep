@@ -1,0 +1,31 @@
+{
+  "source_path": "crash_courses/messy_data_ingestion_crash_course.html",
+  "coverage": [
+    {
+      "source_item": "IS-003/IC-002/F-05: NFC, line endings, whitespace, paragraphs, indentation and no blanket lowercase",
+      "output_anchor": "define-the-text-transformation-precisely",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The table and actual-character tests repair literal backslash-n and retain indentation/case/punctuation. Trailing-space Markdown semantics are disclosed as a policy limit."
+    },
+    {
+      "source_item": "IS-003: UTC time conversion with original values retained",
+      "output_anchor": "convert-timestamps-with-source-evidence",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "Offset and declared-zone examples preserve original timestamps. Missing optional values, ambiguous date formats, repeated/skipped local times and precision policy have explicit outcomes."
+    },
+    {
+      "source_item": "IS-003 and drift addition: aliases, minimum content, renamed column and changed type",
+      "output_anchor": "resolve-aliases-and-field-types-deliberately",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "Source-specific alias/type rules separate legitimate compatibility from guessing. The minimum content threshold is labelled authored. Explicit v2 mapping is tested against v1 rejection."
+    }
+  ],
+  "required_figures": [
+    "figure-1"
+  ],
+  "required_components": [],
+  "protected_images": []
+}

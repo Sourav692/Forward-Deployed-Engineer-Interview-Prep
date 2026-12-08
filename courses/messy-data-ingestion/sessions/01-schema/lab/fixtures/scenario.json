@@ -1,0 +1,5 @@
+{
+  "corpus": "../../../corpus/inbox",
+  "contract": "../../../corpus/contract.json",
+  "question": "Which observations require an owner decision rather than an inferred default?"
+}

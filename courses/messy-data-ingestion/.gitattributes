@@ -1,0 +1,3 @@
+# Preserve deliberately malformed bytes and real CRLF in source fixtures.
+corpus/inbox/** -text
+capstone/fixtures/inbox/** -text
