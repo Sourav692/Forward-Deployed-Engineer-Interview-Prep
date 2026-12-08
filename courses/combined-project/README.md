@@ -85,6 +85,7 @@ Record any help or reference exposure.
 
 ## Limits
 
+- Exercised only on macOS arm64 with Docker Desktop (Linux arm64 containers). Linux and Windows/WSL hosts are unverified.
 - The simulator, its idempotency store and its checkpoint semantics are local and process-scoped. A restarted ticket service keeps the same snapshot only because its fixture does not change.
 - Each `ingest` run publishes a new snapshot with a single writer. Concurrent jobs, durable storage and deleting obsolete chunks from a search index are not handled.
 - Retrieval is keyword overlap. No model is called and answer quality is not evaluated.
