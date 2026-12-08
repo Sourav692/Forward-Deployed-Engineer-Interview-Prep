@@ -1,0 +1,53 @@
+{
+  "source_path": "crash_courses/messy_data_ingestion_crash_course.html",
+  "coverage": [
+    {
+      "source_item": "IS-004: prefer durable source record IDs",
+      "output_anchor": "prefer-durable-ids-inside-a-scope",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "Theory and code distinguish scoped business identity, title/text revision identity, and content fingerprint. Tests retain changed revisions under a stable durable key."
+    },
+    {
+      "source_item": "IS-004: deterministic fallback from normalized source, title and content",
+      "output_anchor": "make-the-missing-id-fallback-explicit",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "Fallback includes source/access scope and normalized title/text. Its inability to track content updates is explicit and tested."
+    },
+    {
+      "source_item": "IC-003: SHA-256 content fingerprint and stable reruns instead of process hash",
+      "output_anchor": "test-identity-across-reruns-and-changes",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "Deterministic serialization and UTF-8 SHA-256 are implemented. Tests compare another process and reversed input order, with real newline/Unicode normalization."
+    },
+    {
+      "source_item": "IS-004: explicit revision policy and duplicate-to-canonical lineage",
+      "output_anchor": "merge-only-the-exact-duplicate-contract",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "Pilot retains all title/text revisions and maps repeated receipts to canonical revision/source IDs, preserving original metadata and immutable inputs."
+    },
+    {
+      "source_item": "IS-004: near-duplicate candidates for review, never automatic deletion",
+      "output_anchor": "keep-near-duplicates-as-review-evidence",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "Token-set Jaccard is labelled an authored review heuristic. Both content-match and near-duplicate candidates retain their records and are checked by tests."
+    },
+    {
+      "source_item": "IS-004: tenant and ACL boundaries, no blind cross-scope merge",
+      "output_anchor": "keep-near-duplicates-as-review-evidence",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "Identity includes source, tenant, principal membership, and durable business key. Missing scope fails explicitly; candidate generation is restricted to source/access scope."
+    }
+  ],
+  "required_figures": [
+    "figure-1",
+    "figure-2"
+  ],
+  "required_components": [],
+  "protected_images": []
+}

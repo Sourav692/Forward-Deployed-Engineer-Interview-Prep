@@ -1,0 +1,53 @@
+{
+  "source_path": "crash_courses/resilient_integrations_crash_course.html",
+  "coverage": [
+    {
+      "source_item": "RS-003: selected transient statuses/transport failures and permanent 4xx handling",
+      "output_anchor": "decide-eligibility-before-waiting",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "Theory and tests distinguish configured transient statuses, selected timeout types, and permanent failures; other HTTP transport failures do not enter the loop."
+    },
+    {
+      "source_item": "RS-003: safe operations and no blind write repetition",
+      "output_anchor": "decide-eligibility-before-waiting",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The first write may execute once. Subsequent transient uncertainty returns UnsafeReplay unless a service-backed replay contract was explicitly supplied."
+    },
+    {
+      "source_item": "RC-002: exponential backoff with cap and full jitter",
+      "output_anchor": "spread-retries-with-full-jitter",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "Source formula and default base/cap are explained. Tests inspect lower/upper interval endpoints, growth, cap, deterministic midpoint trace, and zero base."
+    },
+    {
+      "source_item": "RS-003: attempt and elapsed budgets, typed final failure",
+      "output_anchor": "keep-attempt-limits-and-elapsed-budgets-separate",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "Reference implementation and tests cover capped attempts, no final sleep, insufficient wait budget, clamped sender timeout, exhaustion, and late-return limitation."
+    },
+    {
+      "source_item": "RS-003: one retry layer and retry multiplication",
+      "output_anchor": "give-retries-one-owner",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "Theory explains ownership and separately diagrams the illustrative nested-loop anti-pattern. Interview prompt tests the three-by-three amplification case."
+    },
+    {
+      "source_item": "RS-003 build: 503, 503, 200 simulation and bounded schedule",
+      "output_anchor": "spread-retries-with-full-jitter",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "Shared fake-clock source, fixture, terminal trace, notebook, and local HTTP check demonstrate recovery; changed five-attempt requirement prevents a hardcoded trace."
+    }
+  ],
+  "required_figures": [
+    "figure-1",
+    "figure-2"
+  ],
+  "required_components": [],
+  "protected_images": []
+}

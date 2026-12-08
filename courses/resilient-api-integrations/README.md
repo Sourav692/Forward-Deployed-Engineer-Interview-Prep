@@ -1,6 +1,6 @@
 # Resilient API Integrations with Python
 
-This course is being authored. The table lists the planned sessions, not released lessons.
+This course is being authored. The table distinguishes an authored pilot from the remaining planned sessions. Learner review is pending; these are repository files without site routes.
 
 Use the [shared setup](../crash-course-kit/README.md) for the root Python environment, notebook execution, and explicit starter/solution selection. Authors follow the [file contract](../crash-course-kit/AUTHORING.md). The curriculum map is `course.json`.
 
@@ -8,7 +8,7 @@ Use the [shared setup](../crash-course-kit/README.md) for the root Python enviro
 |---|---|---|
 | R01 | contracts | Planned |
 | R02 | client deadlines | Planned |
-| R03 | retries | Planned |
+| R03 | [retries](sessions/03-retries/README.md) | Authored pilot; CC-04 pending |
 | R04 | rate limits pagination | Planned |
 | R05 | writes diagnostics | Planned |
 | R06 | capstone | Planned |

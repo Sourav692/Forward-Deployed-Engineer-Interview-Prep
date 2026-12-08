@@ -50,6 +50,8 @@ The tool uses [NBClient](https://nbclient.readthedocs.io/en/latest/client.html) 
 
 Notebook files committed to Git contain no outputs or execution counts. `setup-filter` configures a local Git clean filter scoped by `.gitattributes` to the kit and three crash courses. It leaves local working-copy outputs intact. Run setup once per clone after environment synchronization.
 
+The clean filter uses the prepared environment without synchronizing it during staging. This preserves any selected course dependency groups. If the environment is missing, synchronize it before staging rather than installing packages through a Git filter.
+
 ```bash
 uv run --locked crash-course check-notebooks
 git add courses/crash-course-kit/examples/record-validation/lab/walkthrough.ipynb
@@ -71,3 +73,7 @@ uv run --locked python .agents/skills/course-content/scripts/validate_lesson.py 
 The renderer also requires Node.js, Chrome/Chromium, and its cached diagram/font dependencies. Its approved dependency bootstrap uses its own cache. Browser verification is an authoring requirement, separate from Python setup. Report missing browser prerequisites rather than describing an unrendered file as verified. Keep audit reports and screenshots under `.website_spec/`.
 
 See the [authoring contract](AUTHORING.md) for session files, template use, and release checks.
+
+## Pilot session dependency groups
+
+The Docker pilot uses `uv sync --locked --group docker`. The integrations pilot uses `uv sync --locked --group integrations`. Ingestion uses the base environment. For authoring checks spanning all three, select both groups. Use the same group flags with `uv run` so exact synchronization does not remove a dependency needed by the chosen lab. These remain groups in one root environment, not separate session environments.

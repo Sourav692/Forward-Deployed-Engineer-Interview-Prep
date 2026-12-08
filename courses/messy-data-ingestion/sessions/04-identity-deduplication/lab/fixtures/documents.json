@@ -1,0 +1,11 @@
+[
+  {"source_system":"tickets","source_record_id":"A1","title":"Password reset","text":"Reset password through the support portal for your account.","tenant":"alpha","acl":["support"],"source_uri":"fixture://export-a/1","updated_at":"2026-12-01T10:00:00Z"},
+  {"source_system":"tickets","source_record_id":"A1","title":"Password reset","text":"Reset password through the support portal for your account.","tenant":"alpha","acl":["support"],"source_uri":"fixture://export-b/1","updated_at":"2026-12-01T10:00:00Z"},
+  {"source_system":"tickets","source_record_id":"A1","title":"Password reset","text":"Reset password through the verified support portal for your account.","tenant":"alpha","acl":["support"],"source_uri":"fixture://export-c/1","updated_at":"2026-12-02T10:00:00Z"},
+  {"source_system":"tickets","source_record_id":"B1","title":"Another ticket","text":"Reset password through the support portal for your account.","tenant":"alpha","acl":["support"],"source_uri":"fixture://export-a/2","updated_at":"2026-12-01T10:00:00Z"},
+  {"source_system":"tickets","source_record_id":"A1","title":"Password reset","text":"Reset password through the support portal for your account.","tenant":"beta","acl":["support"],"source_uri":"fixture://export-a/3","updated_at":"2026-12-01T10:00:00Z"},
+  {"source_system":"tickets","source_record_id":"A1","title":"Password reset","text":"Reset password through the support portal for your account.","tenant":"alpha","acl":["administrators"],"source_uri":"fixture://export-a/4","updated_at":"2026-12-01T10:00:00Z"},
+  {"source_system":"notes","title":"Local reset note","text":"Contact the administrator to reset the local account.","tenant":"alpha","acl":["support"],"source_uri":"fixture://notes-a/1","updated_at":"2026-12-01T10:00:00Z"},
+  {"source_system":"notes","title":"Local reset note","text":"Contact the administrator to reset the local account.","tenant":"alpha","acl":["support"],"source_uri":"fixture://notes-b/1","updated_at":"2026-12-01T10:00:00Z"},
+  {"source_system":"tickets","source_record_id":"B2","title":"Reset question","text":"Reset password through the support portal for this account.","tenant":"alpha","acl":["support"],"source_uri":"fixture://export-a/5","updated_at":"2026-12-01T10:00:00Z"}
+]
