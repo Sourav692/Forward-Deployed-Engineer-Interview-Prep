@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "title": "Messy Data Ingestion for AI Applications",
+  "status": "scaffold",
+  "shared_setup": "../crash-course-kit/README.md",
+  "shared_objectives": [
+    "X-01",
+    "X-02",
+    "X-03",
+    "X-04"
+  ],
+  "sessions": [
+    {
+      "id": "I01",
+      "path": "sessions/01-schema",
+      "status": "planned",
+      "objectives": [
+        "I01-A",
+        "I01-B"
+      ]
+    },
+    {
+      "id": "I02",
+      "path": "sessions/02-parsing",
+      "status": "planned",
+      "objectives": [
+        "I02-A",
+        "I02-B"
+      ]
+    },
+    {
+      "id": "I03",
+      "path": "sessions/03-normalization",
+      "status": "planned",
+      "objectives": [
+        "I03-A",
+        "I03-B"
+      ]
+    },
+    {
+      "id": "I04",
+      "path": "sessions/04-identity-deduplication",
+      "status": "planned",
+      "objectives": [
+        "I04-A",
+        "I04-B"
+      ]
+    },
+    {
+      "id": "I05",
+      "path": "sessions/05-validation-reruns",
+      "status": "planned",
+      "objectives": [
+        "I05-A",
+        "I05-B"
+      ]
+    },
+    {
+      "id": "I06",
+      "path": "sessions/06-chunking-export",
+      "status": "planned",
+      "objectives": [
+        "I06-A",
+        "I06-B"
+      ]
+    }
+  ]
+}

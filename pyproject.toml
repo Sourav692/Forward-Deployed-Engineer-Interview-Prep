@@ -1,0 +1,33 @@
+[project]
+name = "fde-crash-course-tools"
+version = "0.1.0"
+description = "Local lab and notebook tools for the three engineering crash courses"
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["courses/crash-course-kit/src/crash_course_tools"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3,<10",
+    "nbclient>=0.10,<0.11",
+    "nbformat>=5.10,<6",
+    "ipykernel>=6.29,<8",
+    "nbstripout>=0.8,<1",
+    "markdown>=3.7,<4",
+    "pyyaml>=6,<7",
+    "beautifulsoup4>=4.13,<5",
+]
+
+[project.scripts]
+crash-course = "crash_course_tools.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["courses/crash-course-kit/tests"]
+addopts = "--strict-markers"
+markers = ["smoke: starter and solution setup checks", "exercise: independent learner behavior checks"]

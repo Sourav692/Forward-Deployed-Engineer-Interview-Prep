@@ -1,0 +1,32 @@
+{
+  "source_path": "crash_courses/messy_data_ingestion_crash_course.html",
+  "coverage": [
+    {
+      "source_item": "Validate usable text and required record shape",
+      "output_anchor": "give-each-record-one-outcome",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The narrow setup contract explicitly orders object, string, and non-whitespace checks. It does not claim to implement the source's complete identifier/date/ACL validation.",
+      "evidence": ["An accepted record", "A quarantined record"]
+    },
+    {
+      "source_item": "Reconcile outcomes and retain rejection reasons",
+      "output_anchor": "reconcile-the-fixture",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "Five fictional inputs are traced to two accepted and three quarantined outcomes. The silent-drop example explains the count failure and its regression check.",
+      "evidence": ["These categories are mutually exclusive", "silent-drop failure"]
+    },
+    {
+      "source_item": "Keep raw inputs immutable and state validation limits",
+      "output_anchor": "state-the-contracts-limits",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The explanation retains unchanged inputs and explicitly excludes provenance, durable output, identity, and access guarantees from the small example.",
+      "evidence": ["The reference function leaves input objects unchanged"]
+    }
+  ],
+  "required_figures": ["figure-1"],
+  "required_components": [],
+  "protected_images": []
+}
