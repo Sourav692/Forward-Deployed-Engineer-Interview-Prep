@@ -1,0 +1,53 @@
+{
+  "source_path": "crash_courses/Docker_AI_Engineer_Days_1-4.md",
+  "coverage": [
+    {
+      "source_item": "DS-001 to DS-003: evolving local assistant and source architecture",
+      "output_anchor": "map-the-manual-stack-to-a-project",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The original plain-text topology is retained in references/source-architecture.txt and redrawn with the same routes/storage; the keyword-only limitation remains."
+    },
+    {
+      "source_item": "DS-030 to DS-033: Compose fields, startup conditions, external D03 volume, eight environment/storage/health design decisions",
+      "output_anchor": "separate-interpolation-from-service-environment",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The complete executable base YAML and selected overlays retain all eight decisions. Relative project directory, doubled dollars, env_file and initialization limits are explained."
+    },
+    {
+      "source_item": "DS-034 to DS-036: smoke, DNS/persistence, cache staleness, operations, one-off commands, rebuild versus restart and fixed-port scale",
+      "output_anchor": "recreate-services-without-deleting-their-data",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "Actual runtime checks retain committed rows across down/up and restore a Redis outage; CLI and operational commands stay available; D03 preserves mounted-edit/cache staleness evidence."
+    },
+    {
+      "source_item": "DS-037 to DS-039: eight distinct failures, host smoke, final assessment and safe cleanup",
+      "output_anchor": "diagnose-configuration-failures-from-their-boundaries",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "All eight diagnostic cases are retained separately. Runtime and capstone verify correct policies, dependency failures, readiness, history and labelled cleanup without deleting data."
+    },
+    {
+      "source_item": "Accepted additions: in-flight signals, cleanup, non-root permissions and constrained resource diagnosis",
+      "output_anchor": "follow-one-request-through-graceful-stop",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The bounded slow request and isolated OOM service have actual response/commit/connection/exit/engine evidence; longer/forced termination limits remain explicit."
+    },
+    {
+      "source_item": "DS-040 to DS-042: command card, nine in-scope answers and unsupported future Day 5 preview",
+      "output_anchor": "diagnose-configuration-failures-from-their-boundaries",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The course command reference and 24 stable cards preserve in-scope review. Worker implementation is explicitly optional future material; no missing Day 5 is implied."
+    }
+  ],
+  "required_figures": [
+    "figure-1",
+    "figure-2"
+  ],
+  "required_components": [],
+  "protected_images": []
+}

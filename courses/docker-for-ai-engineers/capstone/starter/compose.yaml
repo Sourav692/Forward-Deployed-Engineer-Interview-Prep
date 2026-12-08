@@ -1,0 +1,4 @@
+services:
+  api:
+    image: fde-cc05-d04:capstone
+    # Independent task: complete build/runtime settings and declare postgres, redis, and the resource probe.

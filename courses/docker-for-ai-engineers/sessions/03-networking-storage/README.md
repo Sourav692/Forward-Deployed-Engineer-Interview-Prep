@@ -1,6 +1,6 @@
 # D03: Connect containers and preserve the right state
 
-This is an authored pilot awaiting the CC-04 learner review. It is a repository course session and has no site route.
+This session is authored and technically reviewed. Personal learner measurements remain deferred; no independent human pass is claimed. It is a repository course session and has no site route.
 
 - [Theory in Markdown](theory/README.md) and [offline HTML](theory/lesson.html).
 - [Hands-on lab](lab/README.md), [learner notebook](lab/walkthrough.ipynb), and [hints](lab/hints.md).

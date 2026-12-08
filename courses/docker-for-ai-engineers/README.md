@@ -1,14 +1,18 @@
 # Docker for AI Engineers
 
-This course is being authored. The table distinguishes an authored pilot from the remaining planned sessions. Learner review is pending; these are repository files without site routes.
+Four sessions and an independent capstone are authored in this repository. They combine theory, executable notebooks, Python/configuration work, failure diagnosis and 24 session interview cards. Human completion times and readiness remain unvalidated. Cumulative mock interviews/rubrics are scheduled for CC-08, with final audit and packaging afterward. The course is not part of the site.
 
-Use the [shared setup](../crash-course-kit/README.md) for the root Python environment, notebook execution, and explicit starter/solution selection. Authors follow the [file contract](../crash-course-kit/AUTHORING.md). The curriculum map is `course.json`.
+Start with [setup](SETUP.md). Follow the sessions in order, or use each supplied checkpoint independently. The assistant evolves from a standard-library HTTP server to FastAPI, PostgreSQL/Redis and Compose. Retrieval remains deterministic keyword matching with fictional facts. No external AI key is needed.
 
-| Session | Topic | Status |
-|---|---|---|
-| D01 | containers | Planned |
-| D02 | images | Planned |
-| D03 | [networking storage](sessions/03-networking-storage/README.md) | Authored pilot; CC-04 pending |
-| D04 | compose operations | Planned |
+| Session | Learning material | Provisional active allowance |
+| --- | --- | --- |
+| D01 | [Containers, processes, ports and bind mounts](sessions/01-containers/README.md) | 150 min |
+| D02 | [Application images, build context/cache and non-root execution](sessions/02-images/README.md) | 150 min |
+| D03 | [Networking, persistence, cache and permissions](sessions/03-networking-storage/README.md) | 180 min |
+| D04 | [Compose, readiness, shutdown and resource diagnosis](sessions/04-compose-operations/README.md) | 150 min |
 
-Each session will include complete Markdown and HTML theory, a guided notebook, Python files, fixtures, tests, hints, and a separate worked solution. Interview practice will include explanation, debugging, implementation, and tradeoff assessments. No whole-course readiness claim is made by this scaffold.
+These are budgets, not observed timings. The additional final mock budget is 60 minutes, making the provisional Docker total 11.5 hours. Use the [measurement instructions](MEASUREMENTS.md) to add your actual results later without blocking authoring.
+
+Each session has complete Markdown/offline HTML theory, a notebook pair importing Python modules, explicit starter/reference code, fixtures, tests, hints and separate interview keys. Start with the learner variant, preserve failures and record assistance. A notebook that inspects an incomplete starter is not an independent implementation pass.
+
+Finish the [capstone](capstone/README.md), use the [command reference](COMMANDS.md), and revisit [interview practice](interview/questions.md) using a changed example. [References and runtime limits](references/README.md) record source provenance and checked mechanisms. The [authoring contract](../crash-course-kit/AUTHORING.md) applies to maintained content. Stable IDs live in `course.json`.

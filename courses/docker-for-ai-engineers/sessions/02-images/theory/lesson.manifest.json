@@ -1,0 +1,39 @@
+{
+  "source_path": "crash_courses/Docker_AI_Engineer_Days_1-4.md",
+  "coverage": [
+    {
+      "source_item": "DS-013 to DS-014: FastAPI checkpoint, bounded question, facts/source field, docs and development run",
+      "output_anchor": "trace-a-packaged-request",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The app retains health/documents/ask and unavailable data outcome; the lab supplies a locked development run, local docs and package inspection."
+    },
+    {
+      "source_item": "DS-015 to DS-016: Dockerfile instructions, dependency-before-source, context/ignore, startup and secrets",
+      "output_anchor": "read-the-dockerfile-as-a-sequence-of-boundaries",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "Theory explains every source instruction plus non-root USER. Selected Dockerfile/ignore inputs build an actual image; a fictional secret sentinel remains excluded."
+    },
+    {
+      "source_item": "DS-017 to DS-018: two instances, source/dependency cache experiments, restart/recreate, history and image inspection",
+      "output_anchor": "put-stable-dependency-inputs-before-source",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "Runtime isolates unchanged/version/dependency-lock builds, logs layer evidence, compares old/new instances and records actual bytes rather than benchmark promises."
+    },
+    {
+      "source_item": "DS-019 to DS-020: import, port, fixture, bind, stale image/context and shell debugging",
+      "output_anchor": "diagnose-the-failed-boundary",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "All six source diagnoses remain. Real wrong-import/unavailable-data tests and earlier container port/bind cases support the changed implementation and assessment."
+    }
+  ],
+  "required_figures": [
+    "figure-1",
+    "figure-2"
+  ],
+  "required_components": [],
+  "protected_images": []
+}

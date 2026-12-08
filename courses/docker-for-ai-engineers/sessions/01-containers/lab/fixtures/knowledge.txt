@@ -1,0 +1,6 @@
+Docker containers package applications and their runtime dependencies.
+A Docker image is a reusable template for creating containers.
+Docker Compose defines and runs multi-container applications.
+FastAPI is a Python framework for building HTTP APIs.
+Redis can support caching and background job queues.
+PostgreSQL is a relational database.
