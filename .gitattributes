@@ -1,0 +1,4 @@
+courses/crash-course-kit/**/*.ipynb filter=crash-notebook diff=ipynb
+courses/docker-for-ai-engineers/**/*.ipynb filter=crash-notebook diff=ipynb
+courses/resilient-api-integrations/**/*.ipynb filter=crash-notebook diff=ipynb
+courses/messy-data-ingestion/**/*.ipynb filter=crash-notebook diff=ipynb

@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "title": "Docker for AI Engineers",
+  "status": "scaffold",
+  "shared_setup": "../crash-course-kit/README.md",
+  "shared_objectives": [
+    "X-01",
+    "X-02",
+    "X-03",
+    "X-04"
+  ],
+  "sessions": [
+    {
+      "id": "D01",
+      "path": "sessions/01-containers",
+      "status": "planned",
+      "objectives": [
+        "D01-A",
+        "D01-B"
+      ]
+    },
+    {
+      "id": "D02",
+      "path": "sessions/02-images",
+      "status": "planned",
+      "objectives": [
+        "D02-A",
+        "D02-B"
+      ]
+    },
+    {
+      "id": "D03",
+      "path": "sessions/03-networking-storage",
+      "status": "planned",
+      "objectives": [
+        "D03-A",
+        "D03-B"
+      ]
+    },
+    {
+      "id": "D04",
+      "path": "sessions/04-compose-operations",
+      "status": "planned",
+      "objectives": [
+        "D04-A",
+        "D04-B"
+      ]
+    }
+  ]
+}

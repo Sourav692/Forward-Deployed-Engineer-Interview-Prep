@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "title": "Resilient API Integrations with Python",
+  "status": "scaffold",
+  "shared_setup": "../crash-course-kit/README.md",
+  "shared_objectives": [
+    "X-01",
+    "X-02",
+    "X-03",
+    "X-04"
+  ],
+  "sessions": [
+    {
+      "id": "R01",
+      "path": "sessions/01-contracts",
+      "status": "planned",
+      "objectives": [
+        "R01-A",
+        "R01-B"
+      ]
+    },
+    {
+      "id": "R02",
+      "path": "sessions/02-client-deadlines",
+      "status": "planned",
+      "objectives": [
+        "R02-A",
+        "R02-B"
+      ]
+    },
+    {
+      "id": "R03",
+      "path": "sessions/03-retries",
+      "status": "planned",
+      "objectives": [
+        "R03-A",
+        "R03-B"
+      ]
+    },
+    {
+      "id": "R04",
+      "path": "sessions/04-rate-limits-pagination",
+      "status": "planned",
+      "objectives": [
+        "R04-A",
+        "R04-B"
+      ]
+    },
+    {
+      "id": "R05",
+      "path": "sessions/05-writes-diagnostics",
+      "status": "planned",
+      "objectives": [
+        "R05-A",
+        "R05-B"
+      ]
+    },
+    {
+      "id": "R06",
+      "path": "sessions/06-capstone",
+      "status": "planned",
+      "objectives": [
+        "R06-A",
+        "R06-B"
+      ]
+    }
+  ]
+}

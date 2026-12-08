@@ -38,6 +38,13 @@ fdehandbook_learn/
 # Local mapping of fdehandbook.com courses against the site
 /FDE_Handbook/
 
+# Shared crash-course environment and local execution evidence.
+/.venv/
+/.crash-course-artifacts/
+__pycache__/
+.pytest_cache/
+*.pyc
+
 # Casebook offline bundles and check reports (built from casebook/<slug>/)
 /.casebook-build/
 # Interview view review pages and check screenshots (casebook/interview-view/ builds them)
