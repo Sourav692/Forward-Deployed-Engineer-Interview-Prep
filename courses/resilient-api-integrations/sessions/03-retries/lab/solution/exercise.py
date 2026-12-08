@@ -56,7 +56,7 @@ def jitter_delay(attempt, *, base=0.25, cap=4.0, uniform=random.uniform):
 def call_with_retry(send, *, method="GET", replay_safe=False, max_attempts=3,
                     budget=5.0, attempt_timeout=1.0, base=0.25, cap=4.0,
                     clock=time.monotonic, sleep=time.sleep,
-                    uniform=random.uniform, events=None):
+                    uniform=random.uniform, events=None, hint_delay=None):
     """Return a response or a stable final error, never replaying an unsafe write.
 
     The budget bounds scheduling and rejects late results. A synchronous sender
@@ -104,13 +104,23 @@ def call_with_retry(send, *, method="GET", replay_safe=False, max_attempts=3,
         if not eligible_operation:
             events.append({"attempt": attempt, "status": status, "category": category, "outcome": "unsafe", "delay": 0})
             raise UnsafeReplay("Write outcome may be unknown; reconcile instead of replaying", attempt)
-        if response is not None and response.headers.get("Retry-After") is not None:
+        hinted = response is not None and response.headers.get("Retry-After") is not None
+        if hinted and hint_delay is None:
             events.append({"attempt": attempt, "status": status, "category": category, "outcome": "retry_after_required", "delay": 0})
             raise RetryAfterRequired("Retry-After requires the service-hint policy taught in R04", attempt)
         if attempt == max_attempts:
             events.append({"attempt": attempt, "status": status, "category": category, "outcome": "exhausted", "delay": 0})
             raise RetryExhausted("Attempt budget exhausted", attempt)
-        delay = jitter_delay(attempt, base=base, cap=cap, uniform=uniform)
+        if hinted:
+            try:
+                delay = hint_delay(response)
+                if not math.isfinite(delay) or delay < 0:
+                    raise ValueError("Invalid service-hint delay")
+            except (ValueError, TypeError, OverflowError) as error:
+                events.append({"attempt": attempt, "status": status, "category": category, "outcome": "retry_after_required", "delay": 0})
+                raise RetryAfterRequired("Retry-After could not be honored by the supplied policy", attempt) from error
+        else:
+            delay = jitter_delay(attempt, base=base, cap=cap, uniform=uniform)
         if delay >= deadline - clock():
             events.append({"attempt": attempt, "status": status, "category": category, "outcome": "budget", "delay": 0})
             raise BudgetExceeded("Backoff leaves no time for another attempt", attempt)

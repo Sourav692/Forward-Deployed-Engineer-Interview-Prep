@@ -1,0 +1,38 @@
+{
+  "source_path": "crash_courses/resilient_integrations_crash_course.html",
+  "coverage": [
+    {
+      "source_item": "RS-004: 429, Retry-After seconds/date/missing and deadline fit",
+      "output_anchor": "interpret-hints-inside-the-existing-retry-owner",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The hint table covers missing, valid seconds/date, past, invalid and non-fitting values. The supplied hook uses the existing R03 owner and explicit clock domains."
+    },
+    {
+      "source_item": "RS-004: quota/reset fields, downstream/credential scope and local/fleet limits",
+      "output_anchor": "separate-local-waiting-from-shared-quota-coordination",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The text distinguishes local sleeps from shared quota admission and labels the toy quota fields service-specific. Actual bounded fields are emitted in R05/R06."
+    },
+    {
+      "source_item": "R04-B addition: scoped resumable pages under explicit snapshot/cursor contract",
+      "output_anchor": "publish-one-complete-page-transition",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "Atomic publication puts records and cursor in one document. The worked restart table, snapshot, duplicate, cycle, scope and replace-failure cases expose boundaries and limits."
+    },
+    {
+      "source_item": "R04-B addition: one budget across page operations",
+      "output_anchor": "share-one-budget-across-pages",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The capstone propagates remaining outer time to each request. Traversal owns no second retry loop and returns completed saved state without service work."
+    }
+  ],
+  "required_figures": [
+    "figure-1"
+  ],
+  "required_components": [],
+  "protected_images": []
+}

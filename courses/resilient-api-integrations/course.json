@@ -13,57 +13,67 @@
     {
       "id": "R01",
       "path": "sessions/01-contracts",
-      "status": "planned",
+      "status": "authored",
       "objectives": [
         "R01-A",
         "R01-B"
-      ]
+      ],
+      "learner_review": "pending-owner-measurements"
     },
     {
       "id": "R02",
       "path": "sessions/02-client-deadlines",
-      "status": "planned",
+      "status": "authored",
       "objectives": [
         "R02-A",
         "R02-B"
-      ]
+      ],
+      "learner_review": "pending-owner-measurements"
     },
     {
       "id": "R03",
       "path": "sessions/03-retries",
-      "status": "authored-pilot",
+      "status": "authored",
       "objectives": [
         "R03-A",
         "R03-B"
       ],
-      "learner_review": "pending-CC-04"
+      "learner_review": "pending-owner-measurements"
     },
     {
       "id": "R04",
       "path": "sessions/04-rate-limits-pagination",
-      "status": "planned",
+      "status": "authored",
       "objectives": [
         "R04-A",
         "R04-B"
-      ]
+      ],
+      "learner_review": "pending-owner-measurements"
     },
     {
       "id": "R05",
       "path": "sessions/05-writes-diagnostics",
-      "status": "planned",
+      "status": "authored",
       "objectives": [
         "R05-A",
         "R05-B"
-      ]
+      ],
+      "learner_review": "pending-owner-measurements"
     },
     {
       "id": "R06",
       "path": "sessions/06-capstone",
-      "status": "planned",
+      "status": "authored",
       "objectives": [
         "R06-A",
         "R06-B"
-      ]
+      ],
+      "learner_review": "pending-owner-measurements"
     }
-  ]
+  ],
+  "capstone": {
+    "path": "capstone",
+    "status": "authored",
+    "learner_review": "pending-owner-measurements"
+  }
 }

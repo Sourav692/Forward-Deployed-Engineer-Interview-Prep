@@ -1,0 +1,39 @@
+{
+  "source_path": "crash_courses/resilient_integrations_crash_course.html",
+  "coverage": [
+    {
+      "source_item": "RS-005/RS-006: supported idempotency keys and no blind duplication",
+      "output_anchor": "reuse-a-supported-key-and-payload",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "Separate unsupported/supported diagrams teach effects and caller outcomes. Scope, exact payload, conflict, restart retention and one-effect tests constrain the guarantee."
+    },
+    {
+      "source_item": "RS-005: LegacyTimeout/RateLimited/Unavailable/BadResponse and final caller contract",
+      "output_anchor": "translate-final-policy-failures-for-callers",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The mapping preserves auth, permission, conflict, timeout, budget and unsafe-write information with safe status/attempt/request context. Raw exception text is excluded."
+    },
+    {
+      "source_item": "RS-005: per-attempt/final service/method/route/request/status/attempt/delay/duration/category and redaction",
+      "output_anchor": "record-attempts-and-final-results-with-an-allowlist",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The allowlist retains required context while excluding auth/key/title/body/query/error data. Sentinel checks and route templates test the boundary."
+    },
+    {
+      "source_item": "RS-005: metrics separate from logs and business logic outside transport",
+      "output_anchor": "record-attempts-and-final-results-with-an-allowlist",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The 503/200 example computes two requests, one retry and one operation. R06 uses direct counters and per-page final semantics, rather than deriving metrics from text."
+    }
+  ],
+  "required_figures": [
+    "figure-1",
+    "figure-2"
+  ],
+  "required_components": [],
+  "protected_images": []
+}

@@ -1,0 +1,31 @@
+{
+  "source_path": "crash_courses/resilient_integrations_crash_course.html",
+  "coverage": [
+    {
+      "source_item": "RS-001: caller, gateway and service failure boundaries",
+      "output_anchor": "map-the-boundaries-of-one-request",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The request map separates gateway rejection, service effect and received response. The lost-response trace retains uncertainty rather than treating a timeout as zero effects."
+    },
+    {
+      "source_item": "RS-001: read/write contract, auth, shape, side effects and caller actions",
+      "output_anchor": "choose-the-caller-action-from-evidence",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The table covers credentials, permissions, route/conflict repair, selected transient signals and malformed data. The lab also requires a one-page endpoint contract."
+    },
+    {
+      "source_item": "Source safety rule and quick reference: uncertain write, transient selection and reconciliation",
+      "output_anchor": "trace-a-lost-write-response",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The four-stage table follows one committed effect with no reply. Unsupported repetition stops; server cooperation is deferred to a declared R05 contract."
+    }
+  ],
+  "required_figures": [
+    "figure-1"
+  ],
+  "required_components": [],
+  "protected_images": []
+}
