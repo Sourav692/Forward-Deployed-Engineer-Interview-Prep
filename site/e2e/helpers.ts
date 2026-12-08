@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test'
 
-/** Stable fixtures from `src/lib/curriculum.ts` (slugs never change; see CLAUDE.md). */
+/** Stable fixtures from `src/lib/curriculum.ts` (slugs never change; see site/AGENTS.md). */
 export const READY_MODULE = '/learn/orientation/the-fde-role'
 export const LESSON = '/learn/orientation/the-fde-role/three-roles-three-questions'
 export const LESSON_TITLE = 'Three Roles, Three Questions'

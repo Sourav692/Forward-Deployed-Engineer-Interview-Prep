@@ -1,6 +1,6 @@
 # Voice and teaching
 
-How the reader-facing prose reads, in every mode. `contracts.md` and `CLAUDE.md` fix the exact headings, header lines, navigation and build contracts; never break them for a nicer page. Run `no-ai-slop` over the result; where it conflicts with this file, this file wins, and the repo's contracts win over both.
+How the reader-facing prose reads, in every mode. `contracts.md` and `AGENTS.md` fix the exact headings, header lines, navigation and build contracts; never break them for a nicer page. Run `no-ai-slop` over the result; where it conflicts with this file, this file wins, and the repo's contracts win over both.
 
 ## The reader
 

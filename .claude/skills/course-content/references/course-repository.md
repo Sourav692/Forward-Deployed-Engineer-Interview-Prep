@@ -3,7 +3,7 @@
 This reference preserves the course resolver, importer, tracker and repository-specific commands. Read it only when working in that repository. The current SKILL.md, approved-format.md, components.md and source-fidelity.md govern presentation, editorial freedom, diagram coverage and optional component counts when older wording below differs. Follow actual repository instructions when files or paths have changed.
 
 
-One skill for all theory writing. The input is `$ARGUMENTS`. `CLAUDE.md` → Theory pages holds the repository rules; this file is the procedure, and the references hold the detail:
+One skill for all theory writing. The input is `$ARGUMENTS`. `AGENTS.md` → Theory pages holds the repository rules; this file is the procedure, and the references hold the detail:
 
 | File | Read it for |
 |---|---|
@@ -32,7 +32,7 @@ When a page exists and the user did not say `rewrite`, ask once whether to exten
 
 ## 0. Set up
 
-1. Load `no-ai-slop` (plus `hallmark` when building HTML or a lab). Load `napkin` only when available in the target repository. Read `CLAUDE.md` → Theory pages, `references/lesson.md`, `references/voice.md`, the mode's reference, and skim `standalone/references/example-lesson.html` for the target look.
+1. Load `no-ai-slop` (plus `hallmark` when building HTML or a lab). Load `napkin` only when available in the target repository. Read `AGENTS.md` → Theory pages, `references/lesson.md`, `references/voice.md`, the mode's reference, and skim `standalone/references/example-lesson.html` for the target look.
 2. Resolve course targets:
    ```bash
    uv run python .claude/skills/course-content/scripts/resolve.py <module> [<lesson or topic>]

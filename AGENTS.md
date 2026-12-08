@@ -1,70 +1,75 @@
-# Repository instructions for Codex
+# AGENTS.md
 
-## Working style
+Instructions for every agent working in this repository: Claude Code, Codex, OpenCode or any other harness. Each `CLAUDE.md` in the repo is the single line `@AGENTS.md`, so Claude Code reads this same file. Edit `AGENTS.md` only; `npm run check:agent-docs` fails if a `CLAUDE.md` holds anything else.
 
-- Use the Caveman skill for the entire session when it is available. Otherwise use its fallback: answer first, no ceremony, one idea per sentence, and preserve paths, code, and errors verbatim.
-- Read targeted ranges only. Search before reading. Do not dump generated content, especially `site/content/` or manifests, into context.
-- Keep normal prose in repository files. Caveman applies to chat, not content, commits, or documentation.
+This file holds the rules that apply everywhere. Each area has its own `AGENTS.md` with the rules for that folder (table under Layout), and [ARCHITECTURE.md](ARCHITECTURE.md) shows how sources become the site. Read the area file before working in an area, including when a script in `site/` touches that area's files.
 
-## Repository layout
+## Context management
 
-- Root directories `learn/`, `casebook/`, `practice/`, `interview/` and `company-prep/` mirror the site and contain prep material, with the courses in `courses/` (the old numbered folders are gone; `MOVED_PATHS.md` maps them); `archive/` holds files no page uses. Put new material in the directory matching its kind.
-- `site/` is the only JavaScript project. It uses Next.js 16, React 19, Tailwind v4, and npm. Run npm commands from `site/` only.
-- Skills: Claude Code gets the Sourav692 skills from the `sourav-skills` plugin, so this repo has no `.claude/skills/`. Codex skills are npx installs in `.agents/skills/` (tracked in `skills-lock.json`). Update them with `.agents/update-skills.sh`, never `npx skills update`: it re-adds `.claude/skills` symlinks. Add one with `npx skills@latest add <owner/repo> -s <name> -a codex -y`.
-- Before changing Next.js code, read the relevant local Next documentation in `site/node_modules/next/dist/docs/`. Also follow [site/AGENTS.md](site/AGENTS.md).
-- The platform brief is `archive/retired-sources/00_Start_Here/Platform_Blueprint.html`; its local source prompt is `.website_spec/reference/website_prompt.md`.
-- Website design docs, specs, audits, plans, task boards and QA reports live in `.website_spec/` (gitignored, owner's clone only). Put new ones there, never in `site/` or another committed folder. The production plan is `.website_spec/status/in-progress/2026-10-05-production-implementation-plan.md`; its board is `.website_spec/tasks/README.md`. Plans sit in `.website_spec/status/<state>/` (index `.website_spec/status/README.md`); reference docs in `.website_spec/reference/`.
+- Every session loads and follows the Caveman skill from the first turn and keeps it on all session. Claude Code: invoke `caveman:caveman` with the Skill tool. Codex and OpenCode: load the installed `caveman` skill or its rule file. If a harness has no such skill, follow its rules anyway: answer first, no ceremony, one idea per sentence, code, paths and errors verbatim.
+- The repo has very large Markdown sources and generated content. Read only the file range you need, search before reading, delegate broad searches to subagents, and never dump generated files (`site/content/`, `manifest.json`) into context.
+- Caveman applies to chat only. Files, commits, PR bodies and content written to the repo stay in normal prose and follow the style guide.
 
-## Site structure
+## Layout
 
-- The site is organised on two axes: Learn by topic and Interview by round. Interview rounds are `INTERVIEW_ROUNDS` in `site/src/lib/curriculum.ts`, shown as cards on `/interview` with a page per live round at `/interview/rounds/<round>`; every interview page belongs to one round. See "Site structure (groups)" in [CLAUDE.md](CLAUDE.md) and the plan `.website_spec/status/on-hold/implementation_plan_site-groups-and-structure.md`.
-- Learn has nine topic groups in `LEARN_STAGES` (`site/src/lib/learn-stages.ts`): Start here, AI Engineering, Production AI Engineering, Harness Engineering, Inference Engineering, AI System Design, Forward Deployed Engineering, Coding, Career. Groups are navigation only and every Learn track sits in exactly one group. `/learn` shows them as cards; a live group opens `/learn/topics/<group>`, and a group with no tracks is an unlinked Coming soon card with its planned topics.
-- Page layout for every page: a 90rem shell, an Inter body (name `var(--font-inter)`, never the empty `var(--font-sans)`), condensed display headings, a reading column up to 60rem, and paragraphs capped at 75ch. See "Page layout (whole site)" in [CLAUDE.md](CLAUDE.md); reuse its classes instead of new widths or fonts.
+- Root folders mirror the site. `MOVED_PATHS.md` maps every old numbered `00_`–`10_` and `99_` path to its new one; only the gitignored `09_Study_Plans/` remains. Put new material in the folder matching its kind, not its source. Leave `CASE_STUDY_INDEX.md` and `rag-exercise-restructured.html` at the root as they are.
 
-## Content and publishing safety
+| Folder | What it holds | Area file |
+|---|---|---|
+| `site/` | The only JS project: Next.js 16 App Router, React 19, Tailwind v4, npm. Run every npm command from here. | [site/AGENTS.md](site/AGENTS.md) |
+| `learn/` | Lesson sources for `/learn`, by group, track and module | [learn/AGENTS.md](learn/AGENTS.md) |
+| `casebook/` | The 33 casebooks at `/design/<slug>` | [casebook/AGENTS.md](casebook/AGENTS.md) |
+| `practice/` | Worksheets, answer keys and the story bank | [practice/AGENTS.md](practice/AGENTS.md) |
+| `interview/` | Mock interviews and the final-week review | [interview/AGENTS.md](interview/AGENTS.md) |
+| `company-prep/` | Company packs (Blitzy, unpublished) | [company-prep/AGENTS.md](company-prep/AGENTS.md) |
+| `courses/rag-agents-engineering/` | The RAG & Agents Engineering course, published as the AI Engineering topic | [courses/rag-agents-engineering/AGENTS.md](courses/rag-agents-engineering/AGENTS.md) |
+| `courses/staff-ai-system-design/` | The Staff AI System Design course (Learn track T18) | [courses/staff-ai-system-design/AGENTS.md](courses/staff-ai-system-design/AGENTS.md) |
+| `archive/` | Files no page uses, and retired lesson sources | [archive/AGENTS.md](archive/AGENTS.md) |
 
-- `site/content/` and `site/public/fde-last-day-prep/` are generated but committed deployment snapshots. Never edit them directly. Edit their root source, then run `npm run sync` from `site/`.
-- Sync rewrites `site/content/manifest.json` and its `generatedAt` value. That change alone is expected generated noise.
-- Interview guides: a course theory lesson folder may hold a `guide.html`, built with the `course-content` skill's guide step (`guide` mode for a guide alone; rules in `.claude/skills/course-content/references/guide.md`; plan `.website_spec/status/done/implementation_plan_ai-eng-interview-guides.md`). `npm run import:rag-theory` copies it to `site/public/guides/rag/<track>/<module>/<lesson>.html`, swaps its Google Fonts link for the self-hosted `site/public/guides/_fonts/guide-fonts.css` (the CSP's `font-src 'self'` blocks Google's) and adds a ```guide fence after the lesson's "What you'll learn" callout, which the lesson shows as an "Interview guide" card. A guide is a standalone page outside the site shell, so it keeps the skill's own fonts (Space Grotesk, Source Serif 4, IBM Plex Mono): the one exception to the Inter rule below. The import fails on a guide that loads anything from another origin; `check:rag-import` fails on a fence without a guide or a guide without a fence. Never edit `site/public/guides/rag/`.
-- Every AI Engineering theory lesson has an interview guide, and new ones must too. A theory lesson added to the course later (a new lesson, module or track in `courses/rag-agents-engineering/`) ships its `guide.html` in the same PR as the lesson, built with the `course-content` skill's guide step in the same format as the 219 existing guides (6 December 2026); a changed theory lesson gets its guide updated in that PR. No check enforces a guide for every lesson, so this rule does. For each guide:
-  - Build it from the lesson's README and notebooks, and follow the notebooks where they disagree with the README. Rewrite course numbering to site codes (`M23` becomes T7.2, "Lesson 41.2" becomes "lesson 2 of T12.4"; the map is `rag-tracks.ts`).
-  - Name no vendor data platform in visible text, and link no file or folder whose path names one.
-  - Advice the lesson does not contain (failure-card controls, extensions) is labelled as a suggestion the candidate could propose.
-  - Copy the CSS from `course-content/assets/guide-template.html`, which holds the phone fixes (breadcrumb `c-mid`/`c-sm` spans, inline-code contrast).
-  - Do not write `fetch (`, `import (` or similar call-like text in prose: the import's external-load check reads it as script and fails.
-  - From `site/`, run `node ../.claude/skills/course-content/scripts/check-guide.mjs .. <guide paths>` until it prints PASS. Then commit the course change, run `npm run import:rag-theory`, `npm run sync`, `npm run check:content` and `npm run check:rag-import`, and check the lesson's card and guide on the Vercel preview at 390px.
-- The Staff AI System Design course (Learn track T18, `staff-ai-system-design`, in the AI System Design group) is edited in `courses/staff-ai-system-design/` (moved from `10_AI_System_Design/` on 6 December 2026): stage guides `stages/NN-<stage>/guide.md`, their `guide.html`, Python labs and ADRs. Its own tooling, index and stage ZIPs stay offline; the site does not use them. From `site/`, `npm run import:sd-course` (`scripts/sd-course-import.mjs`) splits each guide's five `## N.` parts into lessons in `learn/ai-system-design/staff-ai-system-design/<module>/<lesson>.md` (`SD_COURSE_PAGES` in `sd-course.ts` maps each to the file name the import builds) (a part over 2,500 words splits again before its first Interview heading, as Stage 12's does), cuts each `guide.html`'s interactive blocks into `site/public/labs/system-design/`, and adds a "Run the code lab" section (Python only: GitHub links to `labs/*.py` and the repo-root `test_*.py -v` command; no ZIPs, Codespaces or JavaScript). Each ADR in `architecture/decisions/` becomes a lesson of the track's last module, Architecture decision records (T18.14), and links to an ADR point there. The import also maps the course's own numbering to site codes ("Stage N" becomes T18.(N+1), topic codes and D0 to D3 depth tags become words), cuts links to the course's bookkeeping files (stage plan, state, validation, progress maps) and appends each lesson's Key Takeaways from `site/sd-course-pages/key-takeaways.md`, a site-side file edited here; the import fails on a lesson without an entry. Never edit those generated copies. The track, modules and lessons are `site/src/lib/sd-course.ts`; the import fails unless every generated file is a lesson there under the same title. To refresh: commit the course change, run `npm run import:sd-course`, `npm run sync` and `npm run check:content`, and commit the lessons, labs and diagrams in one PR. The import fails on uncommitted course changes, a broken link or anchor, a placeholder or a page over the limit, and a second run gives no diff. `check:content` allows GitHub links into `courses/staff-ai-system-design/` only.
-- Only these roots feed the site: the worksheets and story bank in `practice/`, the casebooks in `casebook/`, the mock interviews and final-week review in `interview/`, and `company-prep/blitzy/`.
-- If one of those source paths changes, update the corresponding `site/scripts/*.mjs` path in the same change.
-- Do not publish or wire in `09_Study_Plans/`, third-party PDFs, or content that references its purchased library index. Remove references to `LIBRARY_MAP.md`, `ROADMAP_7_DAY.md`, and the condensed-plan spreadsheet before public use.
-- Keep `site/src/lib/editorial.ts` and `site/src/lib/glossary.ts` free of runtime imports because sync scripts import them.
-- Preserve track, tab, and scenario IDs. They back URLs and `fd:v1:*` localStorage keys. Labels may change.
-- For new modules, tracks, or scenarios, follow "Adding a module, track or scenario" in `CLAUDE.md`.
+- `crash_courses/` holds drafts for a planned Crash Courses section of courses finished in 5 to 6 days; nothing reads it yet.
+- Skills: Claude Code gets the Sourav692 skills from the `sourav-skills` plugin; `.claude/skills/` holds only this repo's own skills (`casebook-content`, `course-content`, `technical-content-review`, `architecture-driven-staff-ai-system-design`). Each has a Codex copy in `.agents/skills/`; after editing one, copy it with `rsync -a --delete .claude/skills/<name>/ .agents/skills/<name>/` (the architecture skill's `templates/repository-tree.md` names its own folder, so leave that line different). Codex skills are npx installs in `.agents/skills/` (tracked in `skills-lock.json`). Update them with `.agents/update-skills.sh`, never `npx skills update`: it re-adds `.claude/skills` symlinks. Add one with `npx skills@latest add <owner/repo> -s <name> -a codex -y`.
+- Platform plan: `archive/retired-sources/00_Start_Here/Platform_Blueprint.html` (source brief `.website_spec/reference/website_prompt.md`, local only).
 
-## Validation
+## Commands (from `site/`)
 
-Run from `site/`, in this order after content, sync, editorial, glossary, or site changes:
+- `npm run sync`: regenerate `site/content/` from root sources. Runs automatically before `dev` and `build`.
+- `npm run check:content`: the de facto test suite (no test runner exists). Validates worksheet structure, editorial metadata, internal links, glossary acronyms, placeholders and the agent docs, and runs `check:repo-links`. Run it after any content, `editorial.ts`, `glossary.ts`, sync-script or agent-doc change.
+- `npm run lint`, `npx tsc --noEmit` (no typecheck script; `tsconfig.json` excludes `scripts/`).
+- Other checks: `check:curriculum` (curriculum model, groups, rounds, redirects, track and module codes, a stale curriculum index), `check:paths` (learning-path hours), `check:bundle` (per-route client JS budgets, after `npm run build`), `check:routes` (`BASE_URL=http://localhost:3307` against `next start -p 3307`), `check:rules`, `check:store` (progress), `check:rag-import`, `check:repo-links` (every GitHub, raw or Colab link into this repo must name a tracked path), `check:agent-docs` and `repo:layout -- --check` (CI fails when a source file sits outside the folder the layout expects).
+- The `.ts` scripts run as plain `node` via native TS type-stripping: they need Node 24 (`engines` in `package.json`).
+- CI (`.github/workflows/ci.yml`) runs on every pull request to `main` and by hand (`gh workflow run ci.yml`), not on pushes. `course.yml` runs the course tests when `courses/rag-agents-engineering/` changes; `uptime.yml` checks production every 15 minutes. A local, untracked `.git/hooks/pre-push` re-runs sync on each pushed commit in a temporary worktree and blocks the push when the committed snapshot is stale or `check:content` fails. "generated content is out of date" means: run `npm run sync`, commit the snapshot, push again.
 
-1. `npm run sync`
-2. `npm run check:content`
-3. `npm run lint`
-4. `npx tsc --noEmit`
-5. `npm run build`
+## Rules that apply everywhere
 
-`check:content` is the primary test suite. It validates worksheet structure, editorial metadata, links, glossary coverage, and placeholders.
+- **Generated files are never edited by hand.** `site/content/`, `site/public/fde-last-day-prep/`, `site/public/guides/rag/`, `site/public/diagrams/`, `learn/ai-engineering/`, `learn/ai-system-design/staff-ai-system-design/` and `site/src/lib/curriculum-index.ts` are written by scripts. Edit the source, then run the script. [ARCHITECTURE.md](ARCHITECTURE.md) lists which script writes which.
+- **Generated output is committed.** Builds in a shallow clone (Vercel, CI's e2e job) use the committed snapshot, because sync dates each page from git history. Commit a source change before syncing, or its page gets today's date.
+- **Ids never change.** Track, tab, scenario and lesson slug ids back URLs and the `fd:v1:*` localStorage progress keys. Labels may change. Track ids are unique site-wide.
+- **Third-party and company content needs the owner's yes.** Synced output is committed and deployed publicly. If content is company-specific, references the purchased library in `09_Study_Plans/` (`LIBRARY_MAP.md`, `ROADMAP_7_DAY.md`, the condensed-plan spreadsheet) or derives from third-party material, stop and confirm with the user before wiring it in.
+- **A moved or renamed source needs the matching path change** in `site/scripts/*.mjs` or `site/src/lib/curriculum.ts` in the same change. Move files with `repo-layout.mjs` (see [learn/AGENTS.md](learn/AGENTS.md)).
+- **All-caps tokens:** one used on 3+ pages goes in `GLOSSARY` or `NOT_ACRONYMS` in `site/src/lib/glossary.ts`, or `check:content` fails.
+- **Prose:** content follows the `no-ai-slop` rules and the style guide `.website_spec/reference/2026-09-27-content-architecture-and-editorial-style.md` (local only).
 
-## Blitzy content
+## Website docs (`.website_spec/`)
 
-- `company-prep/blitzy/` is canonical. Its committed generated snapshot under `site/content/modules/16-company-oriented-prep/` is what deploys.
-- If the root Blitzy source is absent, sync preserves the committed snapshot. Do not create a substitute source directory.
-- Use `01_Code_Review_Bug_Drills.md`, not the derived notebook, as the source of truth for that guide.
+- Every website-related design doc, spec, audit, plan, task board and QA report lives in `.website_spec/` at the repository root. Put new ones there, never in `site/` or another committed folder. It is gitignored: it exists only in the owner's clone and never reaches CI, Vercel or PRs, so nothing the build or checks need may live there. If it is absent in a clone, report that instead of claiming you updated it.
+- Layout: `status/` holds the plans by state, `tasks/` the task boards and cards (`phase-N/`, `backlog/`, one folder per plan), `reference/` the docs whose rules still apply and the finished inputs (style guide, design tokens, Learn UX, canonical homes, consolidation playbook, the site catalogue, the FDE track decisions in `reference/fde/`, the Phase 1 QA report and the original briefs `website_prompt.md`, `prototype_prompt.md`, `curriculum_plan.md` and `module_source_audit.md`); consolidation notes sit in `consolidation/`. Put a new reference doc in `reference/`, a new plan in `status/todo/`. The production plan is `.website_spec/status/in-progress/2026-10-05-production-implementation-plan.md`; its board is `.website_spec/tasks/README.md`.
+- Plan status: [`.website_spec/status/README.md`](.website_spec/status/README.md) lists every website plan as Done, In progress, To do or On hold. Read it before starting plan work. When a plan changes state, move its files to the new folder under `status/`, fix the links to them and move its row on the page, in the same task.
+- Site catalogue: [Site Topics and Module Catalogue](.website_spec/reference/2026-10-27-site-topics-and-modules.md) and its [HTML companion](.website_spec/reference/2026-10-27-site-topics-and-modules.html). Keep both current in the same task whenever a change affects topics, tracks, modules, lessons, cases, worksheets, revision material, learning paths, glossary coverage, routes or publication status: update entries, links, counts, availability labels and the inventory date against the curriculum and the published manifests after syncing.
+- Code comments may point at these files by their `.website_spec/` path. Files moved out of `site/specs/` on 10 October 2026; git history before that commit still has them.
 
-## Git and deployment
+## Planning workflow
 
-- Vercel project: `forward-deployed`. Production: `https://forwarddeployedprep.com/`.
-- Never push directly to `main`. Use a new branch per task, open a PR, then merge.
-- Start a task on an up-to-date `main`. If already on the branch for the same task, keep using it.
-- Branch names use `<type>/<short-kebab-description>`; include the task ID for task-board work, such as `feat/FE-04-search-index`.
-- Use `feat:`, `content:`, `fix:`, `docs:`, `refactor:`, or `chore:` conventional commit prefixes.
-- Keep unrelated existing changes out of task commits. Stage only files belonging to the task.
-- Follow `.website_spec/reference/2026-09-27-content-architecture-and-editorial-style.md` for content writing.
+- When asked to plan something, write the plan to `.plan/implementation_plan_<slug>.md` (`<slug>` is short kebab-case). Create `.plan/` if missing; it is gitignored.
+- Exception: a plan for the website (`site/`) goes to `.website_spec/status/todo/implementation_plan_<slug>.md` (moved to `in-progress/` when work starts, `done/` when its last task merges; list it on the status page), with its cards in `.website_spec/tasks/<slug>/`. Production-plan phases keep using `.website_spec/tasks/` and its board.
+- The plan file holds ordered, step-by-step implementation steps only. No task cards, task IDs or task tables in it.
+- When work on the plan starts, run the `site-plan-to-tasks` skill on that plan file first. Its cards go to `.plan/tasks/`, or `.website_spec/tasks/<slug>/` for a website plan. Its `check_plan.py` expects task tables, so for a step-only plan skip the script and review the steps by judgment.
+- Then build each task on its own branch (see Git and deploy). One task per branch.
+
+## Git and deploy
+
+- The Vercel project is `forward-deployed`; production is https://forwarddeployedprep.com/. Vercel deploys `main` to production on push; other branches get preview URLs. Verify site changes on the preview before merging.
+- Never push to `main` directly: work on a branch, open a PR, merge.
+- Whenever you fix something, work on a plan or work on a task, first create a new branch from an up-to-date `main`. One task per branch: do not mix unrelated changes or reuse a branch from an earlier task. If you are already on the branch created for this task, keep using it.
+- Branch names are `<type>/<short-kebab-description>`, with the type matching the commit prefix: `feat/`, `fix/`, `content/`, `docs/`, `refactor/`, `chore/`. A task from a plan or board puts its ID in the name: `feat/FE-04-search-index`.
+- Commit messages use conventional prefixes: `feat:`, `content:`, `fix:`, `docs:`, `refactor:`, `chore:`.
+- Uncommitted changes from other work stay out of the task's commits: stage only the task's files.

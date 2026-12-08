@@ -409,7 +409,7 @@
 .editorial-page .cb-hero-side nav[aria-label='On this page'] a { white-space: normal; }
 
 /* Case pages: the chapter text column is centred beside the sidebar at the shared 60rem width
-   (page layout chosen 30 October 2026; see "Page layout" in CLAUDE.md). */
+   (page layout chosen 30 October 2026; see "Page layout" in site/AGENTS.md). */
 .editorial-page .case-main { max-width: 60rem; margin-inline: auto; }
 
 /* Topic group cards on /learn: square, hairline-bordered boxes. A live card is one link and

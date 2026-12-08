@@ -4,7 +4,7 @@
 
 A lesson page for forwarddeployedprep.com that is **not** a course theory page: a topic outside the 46 modules, or another track (AI Engineering, Data Engineering, Agentic Engineering, AI System Design). Output is two files, Markdown plus a self-contained HTML page in the Forward Deployed house style, built by `standalone/scripts/build_site.py`. Produce one format only when the user asks for one.
 
-`CLAUDE.md` forbids per-lesson HTML inside part folders, so these files go to `<track-slug>/<NN>-<topic-slug>.md` at the repo root (e.g. `agentic-engineering/01-agentic-patterns-from-scratch.md`; these folders are untracked), or to the folder the user names. Never write them into a theory folder. A course module's theory always uses create or rewrite mode instead.
+`AGENTS.md` forbids per-lesson HTML inside part folders, so these files go to `<track-slug>/<NN>-<topic-slug>.md` at the repo root (e.g. `agentic-engineering/01-agentic-patterns-from-scratch.md`; these folders are untracked), or to the folder the user names. Never write them into a theory folder. A course module's theory always uses create or rewrite mode instead.
 
 `lesson.md` and `voice.md` apply in full, including theory only: no code blocks, no `#### OUTPUT ####` blocks. `standalone/references/example-lesson.md` and its approved `.html` are the current target. Use approved-format.md and components.md for the frame and optional interactions. For a course lesson, use the repository workflow and `scripts/export_lesson.py`. If the user requests only a standalone HTML review, preserve the source README and produce the requested artifact. Still update its module row in `REWRITE_TRACKER.md` under the required rewrite-tracking rule in `SKILL.md`.
 
