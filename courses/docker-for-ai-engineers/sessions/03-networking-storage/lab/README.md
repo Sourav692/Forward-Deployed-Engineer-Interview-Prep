@@ -23,6 +23,12 @@ uv run --locked --group docker pytest -q courses/docker-for-ai-engineers/session
 
 The smoke check passes and three behavior checks fail in the untouched starter. Fix `connection_hosts()` in `starter/exercise.py`: default to the source service aliases and honor `PGHOST` and `CACHE_HOST` overrides. Keep cache key behavior unchanged. Run the same checks again.
 
+## Hostname function contract
+
+`connection_hosts()` returns a dictionary with exactly the `postgres` and `redis` keys. Read the current process environment when the function is called. With the overrides absent, return `day3-postgres` and `day3-redis`. With `PGHOST` or `CACHE_HOST` present, use its value for that service. The exercise assumes any supplied override is a usable nonempty hostname. Tests change the environment between calls, so avoid capturing it once at module import.
+
+The unit checks establish configuration selection. Live DNS, dependency readiness, mounted edits and persistence need the separate runtime observations below. Changing a hostname in a unit test does not create a matching Docker network alias. The runtime helper uses its fixed aliases and reads the checked-in demonstration `.env.example`. It does not automatically forward your terminal's overrides into the API container.
+
 ## Observe unpublished service discovery
 
 This source-derived warm-up shows HTTP between containers without a host-published Nginx port. Create the labelled network only if it does not exist. If it already exists, inspect its label rather than creating another network with the same name.
@@ -94,6 +100,10 @@ Use targeted network/name checks for a wrong alias, compare health and readiness
 Change the service names through the two environment overrides and rerun the unit contract. Explain which runtime aliases would also need changing. The independent task passes only when configuration remains explicit instead of hardcoding one successful container address.
 
 Complete the [session interview prompts](../interview/questions.md), then compare the [separate answer key](../interview/answer-key.md). Use [hints](hints.md) before the [reference solution](solution/README.md).
+
+## Reload Python changes in the notebook
+
+After editing `starter/exercise.py`, restart the notebook kernel and run all cells from the top. An existing `exercise` variable still refers to the previously loaded module until the loading cell runs again. Check the printed selected path before interpreting results. Run the terminal tests with `--variant starter`. Successful notebook execution alone does not complete the independent task.
 
 ## Completion and cleanup
 

@@ -61,6 +61,8 @@ uv run --locked crash-course check-notebooks --staged
 
 The first check inspects authored files on disk. The staged check reads Git's index, which is the version that would be committed. Local executed copies stay ignored. Do not use a pre-commit hook that erases outputs from the working copy.
 
+After changing a Python exercise, restart the notebook kernel and run all cells again. Confirm the selected module path. A previously loaded module and its old exception classes can remain in kernel memory even after the file changes on disk.
+
 ## Build and inspect theory exports
 
 Each theory lesson has a maintained `README.md`, a generated `lesson.html`, and a coverage manifest. Apply the repository's course-content skill, preserve the approved reading frame, and run its renderer from the repository root:

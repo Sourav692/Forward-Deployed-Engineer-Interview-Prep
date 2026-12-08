@@ -37,6 +37,16 @@ uv run --locked --group integrations python courses/resilient-api-integrations/s
 
 The complete reference has 36 checks, including the smoke case. The untouched starter deliberately fails independent behavior checks. The scripted 503, 503, 200 trace should show three calls, midpoint waits of 0.125 and 0.25 seconds, and a final success event. The fake clock advances without real sleeping.
 
+## Caller and event contract
+
+The result is the successful 2xx response. Failures raise one of the supplied `RetryFailure` subclasses. Its `attempts` field counts calls already made, including the last failed call. Read methods here are GET, HEAD and OPTIONS, ignoring method case and surrounding whitespace. Other methods require `replay_safe=True` before a second call. A successful first write is returned normally.
+
+Use `PermanentFailure` for an excluded response or other HTTPX transport error, `UnsafeReplay` for an eligible failure on an unsafe operation, `RetryAfterRequired` for an eligible replay-safe response carrying the header, `RetryExhausted` when no attempts remain, and `BudgetExceeded` when time is exhausted or the next wait leaves no call budget. Check elapsed time before accepting even a successful response. Replay safety precedes the hint handoff. The hint handoff precedes attempt exhaustion. Neither handoff sleeps in this checkpoint.
+
+Validate policy settings before calling the sender. Attempt counts are positive integers excluding booleans. Budget and per-attempt timeout are finite and positive. Base and cap are finite and nonnegative. The method must be a nonempty string. Invalid settings or an injected sampler returning a nonfinite/out-of-interval value raise `ValueError`. The exercise assumes numeric timing inputs. A zero base or cap must remain fast even for a large attempt number.
+
+For inspectable traces, append dictionaries to the caller's event list with `attempt` (one-based), `status` (integer or `None`), `category` (`response`, `timeout`, or `transport`), `outcome`, and `delay` in seconds. Outcomes are `retry`, `success`, `permanent`, `stop` for other transport errors, `unsafe`, `retry_after_required`, `exhausted`, or `budget`. Only `retry` records a chosen wait. Other recorded delays are zero. No call or event is required for invalid settings or a budget exhausted before an attempt. Tests emphasize behavior. Keep the fields useful when explaining your trace.
+
 ## Debug a budget failure
 
 Change the fixture-driven experiment to a 0.1-second total budget with the same midpoint sampler. The first proposed wait is 0.125 seconds. Verify that the policy returns a budget failure after one call without sleeping or issuing another request. Then use a successful sender that advances the clock beyond the remaining budget and verify the late result is rejected.
@@ -54,6 +64,10 @@ uv run --locked --group integrations python courses/resilient-api-integrations/s
 It returns 503 for the first two requests and 200 thereafter. Restart it to reset the sequence. The reference's real-HTTP test uses the same retry function and an HTTPX client with environment proxy settings disabled. No external account is required.
 
 Use [hints](hints.md), then the [reference solution](solution/README.md). Finish with [session interview prompts](../interview/questions.md) before reading the [answer key](../interview/answer-key.md).
+
+## Reload Python changes in the notebook
+
+After editing `starter/exercise.py`, restart the notebook kernel and run all cells from the top. An existing `exercise` variable still refers to the previously loaded module until the loading cell runs again. Check the printed selected path before interpreting results. Run the terminal tests with `--variant starter`. Successful notebook execution alone does not complete the independent task.
 
 ## Completion and cleanup
 
