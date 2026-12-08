@@ -1,0 +1,67 @@
+services:
+  api:
+    image: fde-cc05-d04:lab
+    labels:
+      fde.lab: cc08-review
+    ports:
+    - 127.0.0.1:18808:8000
+    env_file:
+    - ../../sessions/04-compose-operations/lab/.env.example
+    environment:
+      LAB_VARIANT: solution
+      PGHOST: postgres
+      CACHE_HOST: redis
+      CACHE_TTL_SECONDS: ${CC05_TTL:-60}
+      PGPORT: '5432'
+    volumes:
+    - ../../sessions/04-compose-operations/lab/fixtures:/data:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/missing',timeout=3)
+      interval: 2s
+      timeout: 4s
+      retries: 10
+      start_period: 5s
+    stop_grace_period: 10s
+    restart: unless-stopped
+    user: 10001:10001
+  postgres:
+    image: postgres:17
+    labels:
+      fde.lab: cc08-review
+    env_file:
+    - ../../sessions/04-compose-operations/lab/.env.example
+    volumes:
+    - pgdata:/var/lib/postgresql/tmp
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+  redis:
+    image: redis:7-alpine
+    labels:
+      fde.lab: cc08-review
+    healthcheck:
+      test:
+      - CMD
+      - redis-cli
+      - ping
+      interval: 2s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+volumes:
+  pgdata:
+    name: cc08-review-owned

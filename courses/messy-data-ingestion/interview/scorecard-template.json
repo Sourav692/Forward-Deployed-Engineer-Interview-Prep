@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "course": "ingestion",
+  "variant": "a",
+  "attempt_kind": "study",
+  "independence_confirmed": null,
+  "prior_exposure": null,
+  "assistance": [],
+  "elapsed_minutes": null,
+  "dimensions": {
+    "mechanism": {
+      "points": null,
+      "evidence": ""
+    },
+    "implementation": {
+      "points": null,
+      "evidence": ""
+    },
+    "debugging": {
+      "points": null,
+      "evidence": ""
+    },
+    "tradeoffs": {
+      "points": null,
+      "evidence": ""
+    }
+  },
+  "critical_checks": {
+    "access_scope": {
+      "status": "not_assessed",
+      "evidence": ""
+    },
+    "no_silent_loss": {
+      "status": "not_assessed",
+      "evidence": ""
+    },
+    "publication": {
+      "status": "not_assessed",
+      "evidence": ""
+    },
+    "identity_metadata": {
+      "status": "not_assessed",
+      "evidence": ""
+    }
+  },
+  "artefacts": {
+    "baseline": "",
+    "repair": "",
+    "regression": "",
+    "diagram": "",
+    "decision": "",
+    "walkthrough": ""
+  }
+}

@@ -48,7 +48,7 @@ Submission: retain your explanation, relevant trace and regression/design eviden
 
 Objectives: I06-A/B. Proposed timebox: 8 minutes.
 
-Complete the candidate CLI and chunker against both fixtures, then change size/overlap and source mapping.
+Start from your completed I06 CLI/chunker. Add a regression proving a changed size/overlap policy produces distinct chunk IDs while retaining access/provenance fields. Retain full CLI acceptance and source-mapping evidence separately.
 
 Given evidence: Keep earlier checkpoints explicit. Retain original failures, tests and raw inputs.
 

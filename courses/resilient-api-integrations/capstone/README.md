@@ -12,7 +12,7 @@ uv run --locked --group integrations python courses/resilient-api-integrations/c
 
 The evaluator runs the complete R06 behavior suite on the selected candidate. An untouched starter fails it. Its tests include deterministic failures and ephemeral real HTTP timeouts, not external accounts. Preserve the checks and fixtures. A facilitator can vary supported sequences or budgets without revealing a worked answer.
 
-Submit runnable Python, regression results for baseline and changed cases, an ownership diagram, a short decision record and a two-minute explanation of effects, time, compatibility and remaining limits. Record assistance and actual time. Passing these checks is implementation evidence. The later cumulative mock and rubric assess interview performance separately.
+Submit runnable Python, regression results for baseline and changed cases, an ownership diagram, a short decision record and a two-minute explanation of effects, time, compatibility and remaining limits. Record assistance and actual time. Passing these checks is implementation evidence. The [cumulative mock](../interview/mock-interview.md) and [provisional rubric](../interview/rubric.md) assess interview performance separately.
 
 Tests close their servers. Optional manual simulator processes stop with Ctrl+C. Resume files contain the snapshot and records they describe. Keep personal work under ignored artifacts and choose a new checkpoint path deliberately for a new collection. The core does not promise strict in-flight cancellation, durable server keys, multiple checkpoint writers or fleet-wide quota coordination.
 

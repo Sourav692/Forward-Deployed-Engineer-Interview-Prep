@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "course": "docker",
+  "variant": "a",
+  "attempt_kind": "study",
+  "independence_confirmed": null,
+  "prior_exposure": null,
+  "assistance": [],
+  "elapsed_minutes": null,
+  "dimensions": {
+    "mechanism": {
+      "points": null,
+      "evidence": ""
+    },
+    "implementation": {
+      "points": null,
+      "evidence": ""
+    },
+    "debugging": {
+      "points": null,
+      "evidence": ""
+    },
+    "tradeoffs": {
+      "points": null,
+      "evidence": ""
+    }
+  },
+  "critical_checks": {
+    "secrets": {
+      "status": "not_assessed",
+      "evidence": ""
+    },
+    "state_preservation": {
+      "status": "not_assessed",
+      "evidence": ""
+    },
+    "safe_cleanup": {
+      "status": "not_assessed",
+      "evidence": ""
+    },
+    "runtime_boundaries": {
+      "status": "not_assessed",
+      "evidence": ""
+    }
+  },
+  "artefacts": {
+    "baseline": "",
+    "repair": "",
+    "regression": "",
+    "diagram": "",
+    "decision": "",
+    "walkthrough": ""
+  }
+}

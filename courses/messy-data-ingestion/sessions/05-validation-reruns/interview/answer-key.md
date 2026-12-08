@@ -14,6 +14,8 @@ Critical failure: silently losing input, merging access scopes, inventing source
 
 Remediation: revisit [theory](../theory/README.md) and [lab checks](../lab/README.md), reproduce the boundary and explain the observed result.
 
+Misconception: Accepted and updated are disjoint counters that should both be added to read counts.
+
 ## I-Q07
 
 Objectives: I05-A/B.
@@ -25,6 +27,8 @@ Follow-up evidence: The old pointer stays unchanged and an INCOMPLETE stage rema
 Critical failure: silently losing input, merging access scopes, inventing source meaning or claiming unsupported publication/readiness guarantees. Give partial credit when the mechanism is correct but its evidence or limits are missing.
 
 Remediation: revisit [theory](../theory/README.md) and [lab checks](../lab/README.md), reproduce the boundary and explain the observed result.
+
+Misconception: Writing each output file successfully in turn publishes one complete atomic snapshot.
 
 ## I-Q13
 
@@ -38,6 +42,8 @@ Critical failure: silently losing input, merging access scopes, inventing source
 
 Remediation: revisit [theory](../theory/README.md) and [lab checks](../lab/README.md), reproduce the boundary and explain the observed result.
 
+Misconception: A partial overwrite and an overlapping accepted/updated ledger prove completeness.
+
 ## I-Q19
 
 Objectives: I05-A/B.
@@ -49,3 +55,5 @@ Follow-up evidence: Treat it as a new explicitly identified source input, retain
 Critical failure: silently losing input, merging access scopes, inventing source meaning or claiming unsupported publication/readiness guarantees. Give partial credit when the mechanism is correct but its evidence or limits are missing.
 
 Remediation: revisit [theory](../theory/README.md) and [lab checks](../lab/README.md), reproduce the boundary and explain the observed result.
+
+Misconception: An unknown failed remainder can be assigned a count and silently replaced in place.

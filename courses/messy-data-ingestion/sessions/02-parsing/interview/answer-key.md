@@ -14,6 +14,8 @@ Critical failure: silently losing input, merging access scopes, inventing source
 
 Remediation: revisit [theory](../theory/README.md) and [lab checks](../lab/README.md), reproduce the boundary and explain the observed result.
 
+Misconception: A physical CSV line is always one logical record.
+
 ## I-Q03
 
 Objectives: I02-A/B.
@@ -25,6 +27,8 @@ Follow-up evidence: Whole-pipeline state can grow with record count, and pairwis
 Critical failure: silently losing input, merging access scopes, inventing source meaning or claiming unsupported publication/readiness guarantees. Give partial credit when the mechanism is correct but its evidence or limits are missing.
 
 Remediation: revisit [theory](../theory/README.md) and [lab checks](../lab/README.md), reproduce the boundary and explain the observed result.
+
+Misconception: Iterator readers bound all downstream identity and similarity state.
 
 ## I-Q10
 
@@ -38,6 +42,8 @@ Critical failure: silently losing input, merging access scopes, inventing source
 
 Remediation: revisit [theory](../theory/README.md) and [lab checks](../lab/README.md), reproduce the boundary and explain the observed result.
 
+Misconception: A damaged CSV remainder has trustworthy record boundaries after splitting by newline.
+
 ## I-Q16
 
 Objectives: I02-A/B.
@@ -49,3 +55,5 @@ Follow-up evidence: Track buffered decoder bytes when calculating the bad byte o
 Critical failure: silently losing input, merging access scopes, inventing source meaning or claiming unsupported publication/readiness guarantees. Give partial credit when the mechanism is correct but its evidence or limits are missing.
 
 Remediation: revisit [theory](../theory/README.md) and [lab checks](../lab/README.md), reproduce the boundary and explain the observed result.
+
+Misconception: Record-level recovery is safe for every damaged encoding or quoting boundary.

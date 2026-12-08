@@ -84,7 +84,9 @@ This client is synchronous and cannot forcibly cancel all in-flight work. Its id
 
 A candidate can propose durable idempotency storage, explicit cancellation, shared admission control, transactional collection state or provider-specific token renewal. Each proposal needs a failure model and a test plan. The optional circuit-breaker extension should come after the retry behavior works: define open, half-open and closed transitions, how probes consume budget, and which final failures count toward opening. No breaker is implemented in the core capstone.
 
-The authored session timeboxes are estimates. Agent execution demonstrates that the materials run, not that a learner completed an independent interview attempt. Record actual study and unaided assessment evidence separately when available. The cumulative mock, scoring rubric and release gate are later course-packaging work.
+The authored session timeboxes are estimates. Agent execution demonstrates that the materials run, not that a learner completed an independent interview attempt. Record actual study and unaided assessment evidence separately when available. Use the [cumulative mock](../../../interview/mock-interview.md) and [rubric](../../../interview/rubric.md) for a separate observed assessment with provisional thresholds.
+
+The [production discussion](../../../interview/production-discussion.md) asks how an uncertain write is reconciled before any repeat, where a shared limiter belongs once the provider's quota scope is known, and why moving the checkpoint file to shared storage does not give it leases. The [remediation map](../../../interview/remediation.md) points each weak objective to a further lab or card exercise.
 
 ## Check your reasoning
 

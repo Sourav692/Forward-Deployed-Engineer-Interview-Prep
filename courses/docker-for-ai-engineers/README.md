@@ -1,6 +1,6 @@
 # Docker for AI Engineers
 
-Four sessions and an independent capstone are authored in this repository. They combine theory, executable notebooks, Python/configuration work, failure diagnosis and 24 session interview cards. Human completion times and readiness remain unvalidated. Cumulative mock interviews/rubrics are scheduled for CC-08, with final audit and packaging afterward. The course is not part of the site.
+Four sessions and an independent capstone are authored in this repository. They combine theory, executable notebooks, Python/configuration work, failure diagnosis and 24 session interview cards. Human completion times and readiness remain unvalidated. The cumulative mock, rubric and remediation are authored. Final audit, learner calibration and packaging remain. The course is not part of the site.
 
 Start with [setup](SETUP.md). Follow the sessions in order, or use each supplied checkpoint independently. The assistant evolves from a standard-library HTTP server to FastAPI, PostgreSQL/Redis and Compose. Retrieval remains deterministic keyword matching with fictional facts. No external AI key is needed.
 
@@ -16,3 +16,5 @@ These are budgets, not observed timings. The additional final mock budget is 60 
 Each session has complete Markdown/offline HTML theory, a notebook pair importing Python modules, explicit starter/reference code, fixtures, tests, hints and separate interview keys. Start with the learner variant, preserve failures and record assistance. A notebook that inspects an incomplete starter is not an independent implementation pass.
 
 Finish the [capstone](capstone/README.md), use the [command reference](COMMANDS.md), and revisit [interview practice](interview/questions.md) using a changed example. [References and runtime limits](references/README.md) record source provenance and checked mechanisms. The [authoring contract](../crash-course-kit/AUTHORING.md) applies to maintained content. Stable IDs live in `course.json`.
+
+Use the [cumulative mock](interview/mock-interview.md), [rubric](interview/rubric.md), [blank scorecard](interview/scorecard-template.md), and [remediation map](interview/remediation.md) after the capstone. The proposed gate requires observed independent evidence and remains uncalibrated. Human timings and scores stay blank until observed.

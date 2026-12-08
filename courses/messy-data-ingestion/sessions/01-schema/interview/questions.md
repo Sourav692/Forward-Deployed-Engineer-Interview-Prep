@@ -48,7 +48,7 @@ Submission: retain your explanation, relevant trace and regression/design eviden
 
 Objectives: I01-A/B. Proposed timebox: 8 minutes.
 
-Implement profiling and contract questions for missing tenant mapping, conflicting aliases and undeclared unknown fields.
+Start from your completed I01 profiler. Add a regression distinguishing an absent field from a present null field. Use the observation to state the unresolved tenant/alias/unknown-field policy without guessing a mapping.
 
 Given evidence: Use the fixed corpus and starter/exercise.py. Keep raw inputs unchanged.
 

@@ -10,6 +10,8 @@ Transfer evidence: The host URL changes to port 18813. The API still uses day3-p
 
 Remediation: Trace callers and published versus internal ports in the theory.
 
+Misconception: localhost names the database from every container namespace.
+
 ## D-Q06
 
 The host owns the mounted file, PostgreSQL owns data on its separately surviving volume, and this pilot permits Redis memory loss. Reattach the same named volume and wait for readiness before comparing rows.
@@ -17,6 +19,8 @@ The host owns the mounted file, PostgreSQL owns data on its separately surviving
 Transfer evidence: Verify mounted facts and committed database rows after readiness. API recreation does not establish Redis persistence. Cache memory belongs to the separate Redis process.
 
 Remediation: Repeat the mount/history observations and name the owner of each state.
+
+Misconception: Container replacement removes every kind of attached or external state.
 
 ## D-Q12
 
@@ -26,6 +30,8 @@ Transfer evidence: Check /documents, the actual host path and mount destination,
 
 Remediation: Inspect source visibility before changing TTL or restarting.
 
+Misconception: Every stale answer proves the mount failed, even when the source endpoint is current.
+
 ## D-Q18
 
 TTL bounds staleness but allows old answers until expiry. A document-revision key separates entries by source revision, with a policy for eviction and old entries. Do not describe either choice as a benchmark without measurement.
@@ -33,6 +39,8 @@ TTL bounds staleness but allows old answers until expiry. A document-revision ke
 Transfer evidence: Both paths must use the same current revision identifier and question normalization. Discuss how the revision is obtained and old entries expire. This is a proposed extension.
 
 Remediation: Draw the source-revision-to-key path. The lab does not implement it.
+
+Misconception: A TTL instantly invalidates every old answer after a source edit.
 
 ## D-Q19
 
@@ -42,6 +50,8 @@ Transfer evidence: The pilot established container-replacement persistence on on
 
 Remediation: Separate the observed failure boundary from a proposed recovery design.
 
+Misconception: A persistent volume proves backup recovery after host or volume loss.
+
 ## D-Q23
 
 Read explicit host overrides with stable alias defaults and prove both choices with the existing tests. Inspect runtime UID and path/mount permissions. Use a prepared writable path, not root execution as a generic repair.
@@ -49,3 +59,5 @@ Read explicit host overrides with stable alias defaults and prove both choices w
 Transfer evidence: Return postgres=review-db and redis=day3-redis. Add a focused starter test for a single override. Creating review-db as a resolvable runtime alias is a separate deployment step.
 
 Remediation: Test one override at a time, then explain non-root writable-path ownership.
+
+Misconception: A hostname override also creates a matching network alias and grants write permission.

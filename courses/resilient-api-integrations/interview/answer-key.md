@@ -1,6 +1,6 @@
 # Integrations: separate answer index
 
-The 24 reserved cards contain eight mechanism, six debugging, six design/tradeoff and four coding tasks. Timeboxes are estimates. Attempt prompts before opening their keys. Cumulative mocks, scorecards and final readiness thresholds belong to the later interview-pack task.
+The 24 reserved cards contain eight mechanism, six debugging, six design/tradeoff and four coding tasks. Timeboxes are estimates. Attempt prompts before opening their keys. Use the [cumulative mock](mock-interview.md), [rubric](rubric.md) and [remediation map](remediation.md) after the session cards. Thresholds remain provisional.
 
 | ID | Session | Kind |
 | --- | --- | --- |

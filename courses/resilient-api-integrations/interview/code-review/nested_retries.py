@@ -1,9 +1,9 @@
 """Candidate review input: reproduce its call count before repairing it."""
 
 from pathlib import Path
-from crash_course_tools import load_module
+from crash_course_tools import find_repo, load_module
 
-c = load_module(Path(__file__).resolve().parents[2] / "common.py")
+c = load_module(find_repo(Path(__file__)) / "courses/resilient-api-integrations/common.py")
 
 
 def lookup(send, *, clock, max_attempts=3, budget=1.3):

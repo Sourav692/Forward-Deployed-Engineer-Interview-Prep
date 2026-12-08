@@ -14,6 +14,8 @@ Critical failure: an answer that authorizes unsupported write replay, invents ca
 
 Remediation: revisit the [theory](../theory/README.md) and [lab checks](../lab/README.md), reproduce the relevant case, then answer with the observed caller result.
 
+Misconception: Every 401 means an expired token, and 403 can be fixed by transient retries.
+
 ## R-Q09
 
 Objectives: R01-A/B.
@@ -25,6 +27,8 @@ Follow-up evidence: Return a successful first write. Replay safety gates another
 Critical failure: an answer that authorizes unsupported write replay, invents cancellation/durability guarantees, hides sensitive evidence or changes test expectations does not pass. Otherwise award partial credit for a correct mechanism missing its demonstrated boundary.
 
 Remediation: revisit the [theory](../theory/README.md) and [lab checks](../lab/README.md), reproduce the relevant case, then answer with the observed caller result.
+
+Misconception: A read timeout proves the server did not create the ticket.
 
 ## R-Q15
 
@@ -38,6 +42,8 @@ Critical failure: an answer that authorizes unsupported write replay, invents ca
 
 Remediation: revisit the [theory](../theory/README.md) and [lab checks](../lab/README.md), reproduce the relevant case, then answer with the observed caller result.
 
+Misconception: All connection failures are transient, including certificate misconfiguration.
+
 ## R-Q21
 
 Objectives: R01-A/B.
@@ -49,3 +55,5 @@ Follow-up evidence: Replay-safe POST becomes eligible, still subject to the late
 Critical failure: an answer that authorizes unsupported write replay, invents cancellation/durability guarantees, hides sensitive evidence or changes test expectations does not pass. Otherwise award partial credit for a correct mechanism missing its demonstrated boundary.
 
 Remediation: revisit the [theory](../theory/README.md) and [lab checks](../lab/README.md), reproduce the relevant case, then answer with the observed caller result.
+
+Misconception: A classifier should sleep or send requests to determine the next action.

@@ -10,6 +10,8 @@ Transfer evidence: Title changes revision ID but leaves document ID and text has
 
 Remediation: Compare each identity tuple component separately.
 
+Misconception: A content hash is a durable business ID and timestamp-only changes always create revisions.
+
 ## I-Q12
 
 A text-only ID conflates content equality with identity. Keep tenant, principal membership, source, and durable business ID in the document key. Reject unknown ACL and use separate fixtures proving each boundary.
@@ -17,6 +19,8 @@ A text-only ID conflates content equality with identity. Keep tenant, principal 
 Transfer evidence: No. The new identity prevents merging across the scopes. Downstream replacement/removal must handle obsolete entries and authorization.
 
 Remediation: Revisit access propagation limits. Do not claim hashing enforces access.
+
+Misconception: Text equality is sufficient to merge records across tenant and principal boundaries.
 
 ## I-Q18
 
@@ -26,6 +30,8 @@ Transfer evidence: Yes. The input-position tie-break can choose a different cano
 
 Remediation: Distinguish stable business/revision IDs from canonical receipt selection.
 
+Misconception: Input order or similarity proves which business revision is latest or safe to delete.
+
 ## I-Q23
 
 Use a sorted distinct principal set for equality, retain membership differences, and preserve the duplicate receipt location and metadata in a mapping to canonical IDs. Verify reruns, a reversed input order, and another Python process.
@@ -33,3 +39,5 @@ Use a sorted distinct principal set for equality, retain membership differences,
 Transfer evidence: One additional duplicate receipt leaves the canonical revision count unchanged. Inspect canonical plus duplicate metadata, use distinct source URIs to control selection, and test nested deep-copy independence.
 
 Remediation: Create a fresh two-receipt fixture, compare counts/IDs, then mutate only returned metadata.
+
+Misconception: ACL ordering and ACL membership are the same distinction for scope identity.

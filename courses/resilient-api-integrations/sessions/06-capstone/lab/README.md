@@ -40,7 +40,7 @@ The suite includes actual loopback HTTP recovery and physical read-timeout/lost-
 
 The reference experiment performs a three-call read recovery, a two-call supported write recovery and three page requests. Expect eight calls, one effect, three extra attempts, five request operations and five final events. Inspect attempt events separately. Fake-clock waits total 0.5 seconds. No external service or credentials are required.
 
-Optional asynchronous concurrency and circuit-breaker work follows this capstone. Define interaction with the same budget/retry owner before implementing an extension. Course-wide mocks and readiness scoring remain later packaging work.
+Optional asynchronous concurrency and circuit-breaker work follows this capstone. Define interaction with the same budget/retry owner before implementing an extension. Use the [cumulative mock](../../../interview/mock-interview.md) and [rubric](../../../interview/rubric.md) for a separate observed interview assessment. Their thresholds remain provisional.
 
 ## Verify and explain
 

@@ -14,6 +14,8 @@ Critical failure: an answer that authorizes unsupported write replay, invents ca
 
 Remediation: revisit the [theory](../theory/README.md) and [lab checks](../lab/README.md), reproduce the relevant case, then answer with the observed caller result.
 
+Misconception: HTTP 200 proves the response satisfies the canonical ticket contract.
+
 ## R-Q03
 
 Objectives: R02-B.
@@ -25,6 +27,8 @@ Follow-up evidence: A read inactivity limit can permit a longer total stream. St
 Critical failure: an answer that authorizes unsupported write replay, invents cancellation/durability guarantees, hides sensitive evidence or changes test expectations does not pass. Otherwise award partial credit for a correct mechanism missing its demonstrated boundary.
 
 Remediation: revisit the [theory](../theory/README.md) and [lab checks](../lab/README.md), reproduce the relevant case, then answer with the observed caller result.
+
+Misconception: A read inactivity timeout is a strict end-to-end operation deadline.
 
 ## R-Q10
 
@@ -38,6 +42,8 @@ Critical failure: an answer that authorizes unsupported write replay, invents ca
 
 Remediation: revisit the [theory](../theory/README.md) and [lab checks](../lab/README.md), reproduce the relevant case, then answer with the observed caller result.
 
+Misconception: Leaking a transport exception gives a stable, safe caller contract and closes resources.
+
 ## R-Q16
 
 Objectives: R02-A.
@@ -49,3 +55,5 @@ Follow-up evidence: A one-off probe can suit per-call ownership. Closure, timeou
 Critical failure: an answer that authorizes unsupported write replay, invents cancellation/durability guarantees, hides sensitive evidence or changes test expectations does not pass. Otherwise award partial credit for a correct mechanism missing its demonstrated boundary.
 
 Remediation: revisit the [theory](../theory/README.md) and [lab checks](../lab/README.md), reproduce the relevant case, then answer with the observed caller result.
+
+Misconception: Constructing a client per call is always required for isolation or always too slow.

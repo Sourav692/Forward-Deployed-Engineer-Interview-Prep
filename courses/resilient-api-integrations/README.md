@@ -17,6 +17,6 @@ Each session includes complete Markdown and offline HTML theory, a learner/refer
 
 Start with [setup commands](SETUP.md). Allow 90 minutes per session provisionally, including theory, implementation/debugging and spoken practice. Read Python, JSON and the basic HTTP statuses before R01. The [measurement instructions](MEASUREMENTS.md) let you add actual numbers later without blocking authoring.
 
-Use the [independent capstone](capstone/README.md), [24-question bank](interview/questions.md) and separate [answer index](interview/answer-key.md) after the guided work. The [unfamiliar-code review](interview/code-review/README.md) adds a reproducible defect and regression task. Cumulative mocks, readiness rubric and release packaging remain later tasks, so implementation checks do not establish interview readiness.
+Use the [independent capstone](capstone/README.md), [24-question bank](interview/questions.md) and separate [answer index](interview/answer-key.md) after the guided work. The [unfamiliar-code review](interview/code-review/README.md) adds a reproducible defect and regression task. The [cumulative mock](interview/mock-interview.md), [rubric](interview/rubric.md) and [remediation map](interview/remediation.md) provide the separate interview assessment. Learner calibration and release packaging remain.
 
 The local service needs no external account or API key. Read [source and guarantee limits](REFERENCES.md) before claiming strict cancellation, durable idempotency or cross-worker quota control. The original source files remain unchanged.
