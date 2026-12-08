@@ -231,7 +231,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <header class="bar">
   <div class="container bar__in">
     <a class="wordmark" href="#top" aria-label="M09 theory, back to the top">RAG &amp; Agents Engineering</a>
-    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
+    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
   </div>
 </header>
 <main id="top">
@@ -243,7 +243,7 @@ th:last-child, td:last-child { padding-right: 0; }
       <p class="module__lede">M08 builds a graph that runs from start to end in one call. Real workflows stop and start again: a person approves a step hours later, a payment provider times out, a deploy restarts the worker, a user wants to see progress while the graph runs. The M09 notebooks build on four ideas: the checkpointer, <code>interrupt()</code>, subgraphs and streaming modes, plus the retry policies, loop bounds and state rules that make a resumed run safe.</p>
     </div>
     <dl class="module__meta">
-      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m09_langgraph_runtime/README.md" target="_blank" rel="noopener">M09 on GitHub</a></dd></div>
+      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m09_langgraph_runtime/README.md" target="_blank" rel="noopener">M09 on GitHub</a></dd></div>
       <div><dt>Part III</dt><dd>LLM Application Frameworks: LangChain &amp; LangGraph</dd></div>
       <div><dt>What runs twice on resume</dt><dd><a class="btn btn--quiet" href="06_state_management_in_practice/interactive/resume-side-effects-lab.html">Open the lab</a></dd></div>
     </dl>
@@ -251,7 +251,7 @@ th:last-child, td:last-child { padding-right: 0; }
 </section>
 <section class="module module--body" aria-label="M09 theory">
   <div class="module__body">
-    <article class="prose"><p>The running example is the refund desk of Larkspur Cloud, the fictional host whose handbook M10 to M12 index. A refund request enters a graph modelled on the refund agent in <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/06a_LangGraph_State_Management.ipynb" target="_blank" rel="noopener"><code>06a_LangGraph_State_Management.ipynb</code></a>: triage, assess risk, refund at once when the risk is low, and wait for the billing team&rsquo;s approval when it is high. Two threads carry the pages and the lab, <code>refund-17</code> (low risk) and <code>refund-99</code> (high risk).</p>
+    <article class="prose"><p>The running example is the refund desk of Larkspur Cloud, the fictional host whose handbook M10 to M12 index. A refund request enters a graph modelled on the refund agent in <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/06a_LangGraph_State_Management.ipynb" target="_blank" rel="noopener"><code>06a_LangGraph_State_Management.ipynb</code></a>: triage, assess risk, refund at once when the risk is low, and wait for the billing team&rsquo;s approval when it is high. Two threads carry the pages and the lab, <code>refund-17</code> (low risk) and <code>refund-99</code> (high risk).</p>
 <h2 id="tldr">TL;DR</h2>
 <ul>
 <li>A <strong>checkpointer</strong> saves the whole state after every step under a <code>thread_id</code>. The four-node low-risk refund saves 6 checkpoints, steps -1 to 4. Any process with the same saver and thread id can read them, resume from them or fork them.</li>
@@ -324,7 +324,7 @@ th:last-child, td:last-child { padding-right: 0; }
 </figure>
 <p>The checkpointer writes after every step. At the gate, the first <code>invoke</code> returns while <code>refund-99</code> waits at <code>human_gate</code>, and nothing runs until somebody calls <code>Command(resume="approve")</code> on the same thread, minutes or days later, from any worker that can reach the saver. Everything this module adds is about what happens between those two calls and after them: which code runs again, what the caller sees, and what the outside world receives twice.</p>
 <h2 id="a-graph-that-forgets-every-refund">A graph that forgets every refund</h2>
-<p class="lesson-of">Lesson 9.1: Checkpointing and threads. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/01a_Checkpointing.ipynb" target="_blank" rel="noopener"><code>01a_Checkpointing.ipynb</code></a></p>
+<p class="lesson-of">Lesson 9.1: Checkpointing and threads. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/01a_Checkpointing.ipynb" target="_blank" rel="noopener"><code>01a_Checkpointing.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -585,7 +585,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p><code>PostgresSaver</code>. <code>InMemorySaver</code> keeps checkpoints in one process, and a restart loses every thread. <code>SqliteSaver</code> writes a file that suits one process on one machine. The graph code does not change between savers: the workers stay stateless and any of them can continue any thread.</p>
 </details>
 <h2 id="a-refund-that-must-wait-for-billing">A refund that must wait for billing</h2>
-<p class="lesson-of">Lesson 9.2: Interrupts and human-in-the-loop. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/02a_HITL_Mechanics.ipynb" target="_blank" rel="noopener"><code>02a_HITL_Mechanics.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/02b_LangGraph_Interrupt_Primitive.ipynb" target="_blank" rel="noopener"><code>02b_LangGraph_Interrupt_Primitive.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/02c_HITL_Patterns.ipynb" target="_blank" rel="noopener"><code>02c_HITL_Patterns.ipynb</code></a></p>
+<p class="lesson-of">Lesson 9.2: Interrupts and human-in-the-loop. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/02a_HITL_Mechanics.ipynb" target="_blank" rel="noopener"><code>02a_HITL_Mechanics.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/02b_LangGraph_Interrupt_Primitive.ipynb" target="_blank" rel="noopener"><code>02b_LangGraph_Interrupt_Primitive.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/02c_HITL_Patterns.ipynb" target="_blank" rel="noopener"><code>02c_HITL_Patterns.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -836,7 +836,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>It is a rubber-stamp gate: it sets the decision to approved whatever value comes back. <code>interrupt()</code> returns whatever the caller passes, so the gate must compare it with one exact value, route that to <code>execute</code> with <code>Command(goto=...)</code>, and send everything else to the reject path. That fail-closed rule is the gate M27 builds.</p>
 </details>
 <h2 id="one-graph-inside-another">One graph inside another</h2>
-<p class="lesson-of">Lesson 9.3: Subgraphs. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/03a_Subgraphs.ipynb" target="_blank" rel="noopener"><code>03a_Subgraphs.ipynb</code></a></p>
+<p class="lesson-of">Lesson 9.3: Subgraphs. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/03a_Subgraphs.ipynb" target="_blank" rel="noopener"><code>03a_Subgraphs.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1035,7 +1035,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>The gate and the wrapper. Resuming re-runs only the interrupted child node: the check runs once and the gate twice. The wrapper is the parent&rsquo;s interrupted node, so it also runs again from its first line, and any parent-side code before the call into the child repeats.</p>
 </details>
 <h2 id="a-support-chat-that-goes-silent">A support chat that goes silent</h2>
-<p class="lesson-of">Lesson 9.4: Async and streaming. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/04a_Async_and_Streaming.ipynb" target="_blank" rel="noopener"><code>04a_Async_and_Streaming.ipynb</code></a></p>
+<p class="lesson-of">Lesson 9.4: Async and streaming. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/04a_Async_and_Streaming.ipynb" target="_blank" rel="noopener"><code>04a_Async_and_Streaming.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1252,7 +1252,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>A synchronous <code>invoke</code> holds its worker for the whole run, model calls included. An <code>async def</code> node hands the event loop back while it waits on the model or a tool, and the handler serves other customers meanwhile. Async does not stream by itself: <code>ainvoke</code> still returns once, and a chat endpoint usually wants <code>astream</code> with <code>messages</code> and <code>updates</code>.</p>
 </details>
 <h2 id="flaky-providers-and-endless-loops">Flaky providers and endless loops</h2>
-<p class="lesson-of">Lesson 9.5: Retry policies and bounded cycles. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/05a_Retries.ipynb" target="_blank" rel="noopener"><code>05a_Retries.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/05b_Cycles_and_Loops.ipynb" target="_blank" rel="noopener"><code>05b_Cycles_and_Loops.ipynb</code></a></p>
+<p class="lesson-of">Lesson 9.5: Retry policies and bounded cycles. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/05a_Retries.ipynb" target="_blank" rel="noopener"><code>05a_Retries.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/05b_Cycles_and_Loops.ipynb" target="_blank" rel="noopener"><code>05b_Cycles_and_Loops.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1533,7 +1533,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>Anything a router writes to <code>state</code> is discarded: the counter never grows and the cap is never reached. The node must count (<code>generate</code> returns <code>iteration + 1</code>) and the router only reads it, checking success first, then the cap. Pass an explicit <code>recursion_limit</code> as the backstop, since the default of 10,007 steps is far too high to protect a model budget.</p>
 </details>
 <h2 id="paid-twice-notified-twice">Paid twice, notified twice</h2>
-<p class="lesson-of">Lesson 9.6: State management in practice. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/06a_LangGraph_State_Management.ipynb" target="_blank" rel="noopener"><code>06a_LangGraph_State_Management.ipynb</code></a></p>
+<p class="lesson-of">Lesson 9.6: State management in practice. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/06a_LangGraph_State_Management.ipynb" target="_blank" rel="noopener"><code>06a_LangGraph_State_Management.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>

@@ -231,7 +231,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <header class="bar">
   <div class="container bar__in">
     <a class="wordmark" href="#top" aria-label="M13 theory, back to the top">RAG &amp; Agents Engineering</a>
-    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
+    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
   </div>
 </header>
 <main id="top">
@@ -243,7 +243,7 @@ th:last-child, td:last-child { padding-right: 0; }
       <p class="module__lede">An embedding model turns each chunk into a fixed-length list of numbers, and retrieval ranks chunks by how close those lists are to the question&rsquo;s. The model therefore decides what &ldquo;similar&rdquo; means for your corpus, and changing it later means re-embedding every chunk. The M13 notebooks build on four ideas: how to compare two vectors, what the number of dimensions costs, how to stop paying twice for the same vector, and how to tell whether a model fits your documents.</p>
     </div>
     <dl class="module__meta">
-      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m13_embeddings/README.md" target="_blank" rel="noopener">M13 on GitHub</a></dd></div>
+      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m13_embeddings/README.md" target="_blank" rel="noopener">M13 on GitHub</a></dd></div>
       <div><dt>Part IV</dt><dd>RAG Foundations: Ingestion &amp; Indexing</dd></div>
       <div><dt>Cosine, dot and Euclidean</dt><dd><a class="btn btn--quiet" href="01_embedding_fundamentals_similarity_metrics_and_model_selection/interactive/similarity-metrics-lab.html">Open the lab</a></dd></div>
     </dl>
@@ -358,7 +358,7 @@ th:last-child, td:last-child { padding-right: 0; }
 </figure>
 <p>A chunk becomes a vector once, at index time, and the cache makes sure it stays once. A question becomes a vector on every request, and it has to come from the same model with the same dimensions as the stored vectors; otherwise the scores compare two unrelated coordinate systems. Recording the model name and dimensions beside the vectors is how a query service can check that before it searches.</p>
 <h2 id="cosine-similarity">Cosine similarity</h2>
-<p class="lesson-of">Lesson 13.1: Embedding fundamentals, similarity metrics and model selection. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m13_embeddings/mandatory/notebook/01a_embeddings_and_model_selection.ipynb" target="_blank" rel="noopener"><code>01a_embeddings_and_model_selection.ipynb</code></a></p>
+<p class="lesson-of">Lesson 13.1: Embedding fundamentals, similarity metrics and model selection. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m13_embeddings/mandatory/notebook/01a_embeddings_and_model_selection.ipynb" target="_blank" rel="noopener"><code>01a_embeddings_and_model_selection.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -532,7 +532,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>A model mismatch: chunks and questions embedded by different models, such as <code>text-embedding-3-small</code> and <code>text-embedding-3-large</code> truncated to 1536, give vectors of the same shape from unrelated coordinate systems. Write the model name and dimensions into the index metadata when you build it. Have the query service compare them with its own configuration before it serves a request.</p>
 </details>
 <h2 id="vector-dimensionality">Vector dimensionality</h2>
-<p class="lesson-of">Lesson 13.2: Hosted embeddings: OpenAI models and dimensions. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m13_embeddings/mandatory/notebook/02a_openai_embeddings.ipynb" target="_blank" rel="noopener"><code>02a_openai_embeddings.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m13_embeddings/optional/notebook/02b_openai_embeddings_tutorial.ipynb" target="_blank" rel="noopener"><code>02b_openai_embeddings_tutorial.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 13.2: Hosted embeddings: OpenAI models and dimensions. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m13_embeddings/mandatory/notebook/02a_openai_embeddings.ipynb" target="_blank" rel="noopener"><code>02a_openai_embeddings.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m13_embeddings/optional/notebook/02b_openai_embeddings_tutorial.ipynb" target="_blank" rel="noopener"><code>02b_openai_embeddings_tutorial.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -709,7 +709,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>No. Recall@1 saturates on an easy set of well-separated documents and then says nothing more. The margin keeps shrinking as dimensions fall, and a shrinking margin is where recall breaks on a large corpus with near-duplicates such as <code>refund-window</code> and <code>refund-timing</code>. Run the comparison on the M10 golden set, and treat the choice as permanent, since changing it means re-embedding every chunk.</p>
 </details>
 <h2 id="domain-fit">Domain fit</h2>
-<p class="lesson-of">Lesson 13.3: Open-source embeddings with Hugging Face. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m13_embeddings/mandatory/notebook/03a_huggingface_embeddings.ipynb" target="_blank" rel="noopener"><code>03a_huggingface_embeddings.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m13_embeddings/optional/notebook/03b_huggingface_embeddings_tutorial.ipynb" target="_blank" rel="noopener"><code>03b_huggingface_embeddings_tutorial.ipynb</code></a> (optional), <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m13_embeddings/optional/notebook/03c_embedding_models.ipynb" target="_blank" rel="noopener"><code>03c_embedding_models.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 13.3: Open-source embeddings with Hugging Face. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m13_embeddings/mandatory/notebook/03a_huggingface_embeddings.ipynb" target="_blank" rel="noopener"><code>03a_huggingface_embeddings.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m13_embeddings/optional/notebook/03b_huggingface_embeddings_tutorial.ipynb" target="_blank" rel="noopener"><code>03b_huggingface_embeddings_tutorial.ipynb</code></a> (optional), <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m13_embeddings/optional/notebook/03c_embedding_models.ipynb" target="_blank" rel="noopener"><code>03c_embedding_models.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -866,7 +866,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>Normalisation is off by default in the Hugging Face wrapper, so the vectors do not have length 1 and dot product rewards longer vectors. Turn normalisation on in the encode settings, or score with cosine.</p>
 </details>
 <h2 id="embedding-cache">Embedding cache</h2>
-<p class="lesson-of">Lesson 13.4: Production concerns: batching, caching and similarity behaviour. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m13_embeddings/mandatory/notebook/04a_embeddings_deep_dive.ipynb" target="_blank" rel="noopener"><code>04a_embeddings_deep_dive.ipynb</code></a></p>
+<p class="lesson-of">Lesson 13.4: Production concerns: batching, caching and similarity behaviour. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m13_embeddings/mandatory/notebook/04a_embeddings_deep_dive.ipynb" target="_blank" rel="noopener"><code>04a_embeddings_deep_dive.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1100,7 +1100,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>Both models share the cache&rsquo;s default empty namespace, so the cache returns the first model&rsquo;s vectors for the second model&rsquo;s requests. The index now mixes two vector spaces, with no error. Put the model name and its dimensions setting in the namespace.</p>
 </details>
 <h2 id="the-project-an-embedding-model-bake-off-on-databricks">The project: an embedding model bake-off on Databricks</h2>
-<p class="lesson-of">Lesson 13.5: Benchmarking embedding models with MLflow (Databricks). Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m13_embeddings/optional/notebook/05a_compare_embedding_models_databricks.ipynb" target="_blank" rel="noopener"><code>05a_compare_embedding_models_databricks.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 13.5: Benchmarking embedding models with MLflow (Databricks). Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m13_embeddings/optional/notebook/05a_compare_embedding_models_databricks.ipynb" target="_blank" rel="noopener"><code>05a_compare_embedding_models_databricks.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll build</strong></p>
 <ul>

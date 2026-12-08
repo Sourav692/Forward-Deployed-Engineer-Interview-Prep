@@ -18,6 +18,9 @@ from curriculum_lib import ROOT, THEORY_INDEX, items, lesson_pages, load, module
 
 GH = "https://github.com/Sourav692"
 COURSE_REPO = "rag-agents-engineering"
+# The course lives in this folder of the site repository; its former repository is archived.
+REPO_URL = f"{GH}/Forward-Deployed-Engineer-Interview-Prep"
+COURSE_PATH = "courses/rag-agents-engineering"
 SITE = ROOT / "scripts/site"
 
 CUR = load()
@@ -54,7 +57,7 @@ def rel_link(it, from_dir):
 def parse_ref(it):
     kind = "tree" if not os.path.splitext(it.file)[1] else "blob"
     return {"repo": it.repo, "mod": it.folder, "name": os.path.splitext(it.file)[0], "file": it.file,
-            "url": f"{GH}/{COURSE_REPO}/{kind}/main/{it.dest}", "optional": it.optional,
+            "url": f"{REPO_URL}/{kind}/main/{COURSE_PATH}/{it.dest}", "optional": it.optional,
             "reason": None if not it.optional else it.tier, "path": it.source_path, "item": it}
 
 
@@ -409,8 +412,8 @@ def module_card(m):
     out.append('</ul><h4>Key concepts</h4><ul class="chips">')
     t = theory_of(m)
     if t:
-        url = f"{GH}/{COURSE_REPO}/blob/main/{t['readme']}"
-        out += [f'<li><a href="{GH}/{COURSE_REPO}/blob/main/{concept_page(t, c)}" target="_blank" rel="noopener">{E(c)}</a></li>'
+        url = f"{REPO_URL}/blob/main/{COURSE_PATH}/{t['readme']}"
+        out += [f'<li><a href="{REPO_URL}/blob/main/{COURSE_PATH}/{concept_page(t, c)}" target="_blank" rel="noopener">{E(c)}</a></li>'
                 for c in m["concepts"]]
         out.append(f'</ul><h4>Theory</h4><ul class="theory"><li><a href="{url}" target="_blank" rel="noopener">Theory page</a></li>')
         # the site is opened from docs/site/, so labs are linked relative to it and run locally

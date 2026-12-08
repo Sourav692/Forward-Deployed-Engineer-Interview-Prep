@@ -23,9 +23,9 @@
  *    `learn.mjs` turns into /learn URLs; a heading anchor becomes the site's `lesson-…` id
  *    of its `## ` section. Labs link to /labs/rag/<module>/, SVG figures to
  *    /learn-assets/rag/<module>/ (both copied into public/), anything else in the course
- *    folder to GitHub, in this repository. A link to the old course repository
- *    (github.com/Sourav692/rag-agents-engineering/blob|tree/main/<path>, or its Colab form) is read as <path> in
- *    the course folder. A link that resolves to nothing fails the import;
+ *    folder to GitHub, in this repository. A GitHub or Colab link to the course folder, in this repository
+ *    or in the old course repository (github.com/Sourav692/rag-agents-engineering/blob|tree/main/<path>), is read
+ *    as <path> in the course folder. A link that resolves to nothing fails the import;
  *  - `<!-- lab: … -->` becomes a ```lab fence (src and title lines); a Mermaid diagram followed
  *    by `<!-- animated: … -->` becomes an ```animated fence holding that SVG figure (FE-12),
  *    which shows its finished frame without script, so the Mermaid version is not kept;
@@ -64,9 +64,9 @@ import { namesVendor, siteText } from './site-text-edits.mjs'
 import { RAG_COURSE, RAG_THEORY } from '../src/lib/repo-paths.ts'
 
 const REPO = 'Sourav692/Forward-Deployed-Engineer-Interview-Prep'
-// The course's folder in REPO, and its former repository, whose links are read as course paths.
+// The course's folder in REPO. GitHub and Colab links to it, in REPO or in its former repository, are read as course paths.
 const COURSE_DIR = RAG_COURSE
-const OLD_COURSE_URL = /^https:\/\/(?:github\.com|colab\.research\.google\.com\/github)\/Sourav692\/rag-agents-engineering\/(?:blob|tree)\/main\/([^?#]*)(#.*)?$/
+const OLD_COURSE_URL = /^https:\/\/(?:github\.com|colab\.research\.google\.com\/github)\/Sourav692\/(?:rag-agents-engineering\/(?:blob|tree)\/main|Forward-Deployed-Engineer-Interview-Prep\/(?:blob|tree)\/main\/courses\/rag-agents-engineering)\/([^?#]*)(#.*)?$/
 const SITE = resolve(import.meta.dirname, '..')
 const OUT = join(SITE, '..', RAG_THEORY)
 const ASSETS = join(SITE, 'public', 'learn-assets', 'rag')

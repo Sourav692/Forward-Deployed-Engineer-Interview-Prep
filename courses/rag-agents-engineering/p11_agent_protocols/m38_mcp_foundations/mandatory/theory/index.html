@@ -231,7 +231,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <header class="bar">
   <div class="container bar__in">
     <a class="wordmark" href="#top" aria-label="M38 theory, back to the top">RAG &amp; Agents Engineering</a>
-    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
+    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
   </div>
 </header>
 <main id="top">
@@ -243,7 +243,7 @@ th:last-child, td:last-child { padding-right: 0; }
       <p class="module__lede">Larkspur wants its handbook search reused by several hosts without copying tool definitions into each one. You will move the tools behind an MCP server, inspect discovery and call messages and compare local subprocesses with remote sessions. The tutorials cover server-client roles, tools, resources, prompts, reference servers and remote transport.</p>
     </div>
     <dl class="module__meta">
-      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m38_mcp_foundations/README.md" target="_blank" rel="noopener">M38 on GitHub</a></dd></div>
+      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m38_mcp_foundations/README.md" target="_blank" rel="noopener">M38 on GitHub</a></dd></div>
       <div><dt>Part XI</dt><dd>Agent Protocols: MCP &amp; A2A</dd></div>
       <div><dt>Server config lab</dt><dd><a class="btn btn--quiet" href="04_connecting_to_reference_servers/interactive/server-config-lab.html">Open the lab</a></dd></div>
     </dl>
@@ -307,7 +307,7 @@ th:last-child, td:last-child { padding-right: 0; }
 </figure>
 <p>The client and the server agree on a protocol version and capabilities once, then the client lists what the server offers. The model sees only the tool definitions; it never talks to the server. When it asks for a tool, the chatbot hands the call to the session that owns that tool, and the result goes back to the model as a tool result. Swap the server for another and the chatbot code does not change.</p>
 <h2 id="start-with-a-tool-copied-into-two-hosts">Start with a tool copied into two hosts</h2>
-<p class="lesson-of">Lesson 38.1: From a tool-calling chatbot to MCP. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m38_mcp_foundations/mandatory/notebook/01a_chatbot_example.ipynb" target="_blank" rel="noopener"><code>01a_chatbot_example.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m38_mcp_foundations/optional/notebook/01b_chatbot_example_openai_walkthrough.ipynb" target="_blank" rel="noopener"><code>01b_chatbot_example_openai_walkthrough.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 38.1: From a tool-calling chatbot to MCP. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m38_mcp_foundations/mandatory/notebook/01a_chatbot_example.ipynb" target="_blank" rel="noopener"><code>01a_chatbot_example.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m38_mcp_foundations/optional/notebook/01b_chatbot_example_openai_walkthrough.ipynb" target="_blank" rel="noopener"><code>01b_chatbot_example_openai_walkthrough.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -486,7 +486,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>Only the wrapper. In 01b each schema sits inside <code>{"type": "function", "function": {...}}</code> with <code>parameters</code> in place of <code>input_schema</code>, and the arguments arrive as a JSON string the code must parse with <code>json.loads</code>. The JSON Schema inside is the same, which is why one MCP server can serve either provider.</p>
 </details>
 <h2 id="start-with-a-search-function-no-client-can-see">Start with a search function no client can see</h2>
-<p class="lesson-of">Lesson 38.2: Building an MCP server. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m38_mcp_foundations/mandatory/notebook/02a_creating_an_mcp_server.ipynb" target="_blank" rel="noopener"><code>02a_creating_an_mcp_server.ipynb</code></a></p>
+<p class="lesson-of">Lesson 38.2: Building an MCP server. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m38_mcp_foundations/mandatory/notebook/02a_creating_an_mcp_server.ipynb" target="_blank" rel="noopener"><code>02a_creating_an_mcp_server.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -628,7 +628,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>In the client. The Inspector launches the server the way a client would and calls the tool directly, so a pass there shows the server and the tool work. A client that reads only the first content block of a list result is one such fault.</p>
 </details>
 <h2 id="start-with-a-client-that-has-never-seen-the-tool">Start with a client that has never seen the tool</h2>
-<p class="lesson-of">Lesson 38.3: Building an MCP client. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m38_mcp_foundations/mandatory/notebook/03a_creating_an_mcp_client.ipynb" target="_blank" rel="noopener"><code>03a_creating_an_mcp_client.ipynb</code></a></p>
+<p class="lesson-of">Lesson 38.3: Building an MCP client. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m38_mcp_foundations/mandatory/notebook/03a_creating_an_mcp_client.ipynb" target="_blank" rel="noopener"><code>03a_creating_an_mcp_client.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -761,7 +761,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>In the client. A list result comes back as one content block per item, and notebook 03a&rsquo;s OpenAI client sends only <code>result.content[0].text</code> to the model. Join every text block, or read <code>structuredContent</code>, before building the <code>tool</code> message.</p>
 </details>
 <h2 id="start-with-three-servers-on-one-host">Start with three servers on one host</h2>
-<p class="lesson-of">Lesson 38.4: Connecting to reference servers. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m38_mcp_foundations/mandatory/notebook/04a_connecting_to_reference_servers.ipynb" target="_blank" rel="noopener"><code>04a_connecting_to_reference_servers.ipynb</code></a></p>
+<p class="lesson-of">Lesson 38.4: Connecting to reference servers. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m38_mcp_foundations/mandatory/notebook/04a_connecting_to_reference_servers.ipynb" target="_blank" rel="noopener"><code>04a_connecting_to_reference_servers.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -921,7 +921,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p><code>tool_to_session</code> is a dict, so the second server&rsquo;s 14 tool names overwrote the first server&rsquo;s routes. With the retriever also connected, the model receives 32 definitions for 18 names, and every filesystem call now reaches the handbook server, where <code>research_server.py</code> does not exist. Tool names must be unique across servers.</p>
 </details>
 <h2 id="start-with-three-ways-into-one-answer">Start with three ways into one answer</h2>
-<p class="lesson-of">Lesson 38.5: Prompts and resources. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m38_mcp_foundations/mandatory/notebook/05a_adding_prompt_and_resource_features.ipynb" target="_blank" rel="noopener"><code>05a_adding_prompt_and_resource_features.ipynb</code></a></p>
+<p class="lesson-of">Lesson 38.5: Prompts and resources. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m38_mcp_foundations/mandatory/notebook/05a_adding_prompt_and_resource_features.ipynb" target="_blank" rel="noopener"><code>05a_adding_prompt_and_resource_features.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1112,7 +1112,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p><code>connect_to_server</code> calls <code>list_resources()</code>, which returns static resources but not templates, so <code>papers://{topic}</code> never enters the table. <code>get_resource</code> works around it: for an unknown <code>papers://</code> URI it uses any session that has a <code>papers://</code> resource. With two servers using that scheme, it picks the first.</p>
 </details>
 <h2 id="start-with-a-server-that-must-outlive-the-laptop">Start with a server that must outlive the laptop</h2>
-<p class="lesson-of">Lesson 38.6: Remote servers and deployment. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m38_mcp_foundations/mandatory/notebook/06a_creating_and_deploying_remote_servers.ipynb" target="_blank" rel="noopener"><code>06a_creating_and_deploying_remote_servers.ipynb</code></a></p>
+<p class="lesson-of">Lesson 38.6: Remote servers and deployment. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m38_mcp_foundations/mandatory/notebook/06a_creating_and_deploying_remote_servers.ipynb" target="_blank" rel="noopener"><code>06a_creating_and_deploying_remote_servers.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>

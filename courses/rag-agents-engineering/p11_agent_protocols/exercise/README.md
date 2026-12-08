@@ -153,7 +153,7 @@ The query, because only the host knows the question. Chunking, ranking and usual
 
 ## Worked solution
 
-The worked solution is [solution/p11_exercise_solution.ipynb](solution/p11_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/exercise/solution/p11_exercise_solution.ipynb)), with the server in [solution/handbook_server.py](solution/handbook_server.py). Locally, open it from `exercise/solution/` so `../data/` resolves, start Ollama, and run it top to bottom with the default environment. In Colab, clone the repository first and install Ollama in the runtime, because the notebook reads the corpus and `src/lab_kit.py` from the repository and calls a local model.
+The worked solution is [solution/p11_exercise_solution.ipynb](solution/p11_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/exercise/solution/p11_exercise_solution.ipynb)), with the server in [solution/handbook_server.py](solution/handbook_server.py). Locally, open it from `exercise/solution/` so `../data/` resolves, start Ollama, and run it top to bottom with the default environment. In Colab, clone the repository first and install Ollama in the runtime, because the notebook reads the corpus and `src/lab_kit.py` from the repository and calls a local model.
 
 Our run, 28 November 2026, qwen2.5:3b and llama3.2:3b through Ollama 0.40.6, mcp 1.30.0, langchain-mcp-adapters 0.3.2, langchain 1.4.7, langchain-ollama 1.1.0 and scikit-learn 1.9.1, offline.
 

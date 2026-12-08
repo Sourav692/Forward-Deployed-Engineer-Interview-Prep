@@ -231,7 +231,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <header class="bar">
   <div class="container bar__in">
     <a class="wordmark" href="#top" aria-label="M15 theory, back to the top">RAG &amp; Agents Engineering</a>
-    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
+    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
   </div>
 </header>
 <main id="top">
@@ -243,7 +243,7 @@ th:last-child, td:last-child { padding-right: 0; }
       <p class="module__lede">Plain RAG embeds a chunk, matches the question against it and sends that same chunk to the model. M15 separates the two jobs: the text that gets embedded and matched, and the text the model reads, joined by an id. The M15 notebooks build on four ideas: the search key and the payload, the docstore that holds payloads, hypothetical questions as search keys (HyPE), and context written into each chunk before it is embedded (contextual retrieval).</p>
     </div>
     <dl class="module__meta">
-      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m15_advanced_indexing/README.md" target="_blank" rel="noopener">M15 on GitHub</a></dd></div>
+      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m15_advanced_indexing/README.md" target="_blank" rel="noopener">M15 on GitHub</a></dd></div>
       <div><dt>Part IV</dt><dd>RAG Foundations: Ingestion &amp; Indexing</dd></div>
       <div><dt>Search small, return large</dt><dd><a class="btn btn--quiet" href="02_parent_document_retrieval_in_memory_and_on_postgres/interactive/search-small-return-large-lab.html">Open the lab</a></dd></div>
     </dl>
@@ -349,7 +349,7 @@ th:last-child, td:last-child { padding-right: 0; }
 </figure>
 <p>At index time the document is written twice: once as payloads into the docstore and once as search keys into the vector index, each key carrying its payload&rsquo;s id. At query time the question meets only the keys, and the model meets only the payloads. Every technique in M15 is a choice of key, a choice of payload, or both; the retrieval code in between stays the same.</p>
 <h2 id="search-key-vs-payload">Search key vs payload</h2>
-<p class="lesson-of">Lesson 15.1: Multi-representation indexing: search summaries, return documents. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m15_advanced_indexing/mandatory/notebook/01a_multi_representation_indexing.ipynb" target="_blank" rel="noopener"><code>01a_multi_representation_indexing.ipynb</code></a></p>
+<p class="lesson-of">Lesson 15.1: Multi-representation indexing: search summaries, return documents. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m15_advanced_indexing/mandatory/notebook/01a_multi_representation_indexing.ipynb" target="_blank" rel="noopener"><code>01a_multi_representation_indexing.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -534,7 +534,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>The summariser left the detail out. If the summary covers only monthly plans and cancelling, nothing about annual refunds is left to match, even though the payload holds the answer. Check a summary key on questions about details as well as questions about topics.</p>
 </details>
 <h2 id="docstore">Docstore</h2>
-<p class="lesson-of">Lesson 15.2: Parent-document retrieval, in memory and on Postgres. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m15_advanced_indexing/mandatory/notebook/02a_parent_document_retrieval.ipynb" target="_blank" rel="noopener"><code>02a_parent_document_retrieval.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m15_advanced_indexing/optional/notebook/02b_parent_document_retriever_postgres.ipynb" target="_blank" rel="noopener"><code>02b_parent_document_retriever_postgres.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 15.2: Parent-document retrieval, in memory and on Postgres. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m15_advanced_indexing/mandatory/notebook/02a_parent_document_retrieval.ipynb" target="_blank" rel="noopener"><code>02a_parent_document_retrieval.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m15_advanced_indexing/optional/notebook/02b_parent_document_retriever_postgres.ipynb" target="_blank" rel="noopener"><code>02b_parent_document_retriever_postgres.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -694,7 +694,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>The docstore was an <code>InMemoryStore</code>, which disappears when the process stops, while the vector store persisted the children. <code>invoke</code> drops parent ids the docstore does not return, so every hit vanishes silently. Persist both halves, as notebook 02b does with <code>PGVector</code> and a Postgres docstore, after checking its <code>mget</code> order, error handling and ids.</p>
 </details>
 <h2 id="top-down-search">Top-down search</h2>
-<p class="lesson-of">Lesson 15.3: Hierarchical indices: summary tier and detail tier. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m15_advanced_indexing/mandatory/notebook/03a_hierarchical_indices.ipynb" target="_blank" rel="noopener"><code>03a_hierarchical_indices.ipynb</code></a></p>
+<p class="lesson-of">Lesson 15.3: Hierarchical indices: summary tier and detail tier. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m15_advanced_indexing/mandatory/notebook/03a_hierarchical_indices.ipynb" target="_blank" rel="noopener"><code>03a_hierarchical_indices.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -913,7 +913,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>The summary tier. If the right page is not in the top 3 summaries, its chunks are never searched, however well they would score. Log which pages the summary tier chose; then a miss can be traced to the tier that caused it.</p>
 </details>
 <h2 id="hype">HyPE</h2>
-<p class="lesson-of">Lesson 15.4: Question-side indexing: HyPE and document augmentation. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m15_advanced_indexing/mandatory/notebook/04a_hypothetical_prompt_embeddings.ipynb" target="_blank" rel="noopener"><code>04a_hypothetical_prompt_embeddings.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m15_advanced_indexing/optional/notebook/04b_document_augmentation.ipynb" target="_blank" rel="noopener"><code>04b_document_augmentation.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 15.4: Question-side indexing: HyPE and document augmentation. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m15_advanced_indexing/mandatory/notebook/04a_hypothetical_prompt_embeddings.ipynb" target="_blank" rel="noopener"><code>04a_hypothetical_prompt_embeddings.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m15_advanced_indexing/optional/notebook/04b_document_augmentation.ipynb" target="_blank" rel="noopener"><code>04b_document_augmentation.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1066,7 +1066,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>Document augmentation (04b), which keeps the original fragments searchable beside the generated questions in one index. A question the LLM did not foresee can still match a fragment. It pays with a larger index and a document of up to 4,000 words as context for every answer.</p>
 </details>
 <h2 id="contextual-chunk-headers">Contextual chunk headers</h2>
-<p class="lesson-of">Lesson 15.5: Context-aware chunks: contextual headers and contextual retrieval. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m15_advanced_indexing/mandatory/notebook/05a_contextual_chunk_headers.ipynb" target="_blank" rel="noopener"><code>05a_contextual_chunk_headers.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m15_advanced_indexing/mandatory/notebook/05b_contextual_retrieval_rag_system.ipynb" target="_blank" rel="noopener"><code>05b_contextual_retrieval_rag_system.ipynb</code></a></p>
+<p class="lesson-of">Lesson 15.5: Context-aware chunks: contextual headers and contextual retrieval. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m15_advanced_indexing/mandatory/notebook/05a_contextual_chunk_headers.ipynb" target="_blank" rel="noopener"><code>05a_contextual_chunk_headers.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m15_advanced_indexing/mandatory/notebook/05b_contextual_retrieval_rag_system.ipynb" target="_blank" rel="noopener"><code>05b_contextual_retrieval_rag_system.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>

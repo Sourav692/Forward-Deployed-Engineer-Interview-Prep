@@ -231,7 +231,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <header class="bar">
   <div class="container bar__in">
     <a class="wordmark" href="#top" aria-label="M41 theory, back to the top">RAG &amp; Agents Engineering</a>
-    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
+    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
   </div>
 </header>
 <main id="top">
@@ -243,7 +243,7 @@ th:last-child, td:last-child { padding-right: 0; }
       <p class="module__lede">Larkspur delegates a handbook question to another agent whose tools and framework are private to it. You will discover that agent through its card, read Message and Task replies and extract the answer before passing it to a second hop. The tutorials separate A2A delegation from MCP tool access.</p>
     </div>
     <dl class="module__meta">
-      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m41_a2a_protocol/README.md" target="_blank" rel="noopener">M41 on GitHub</a></dd></div>
+      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m41_a2a_protocol/README.md" target="_blank" rel="noopener">M41 on GitHub</a></dd></div>
       <div><dt>Part XI</dt><dd>Agent Protocols: MCP &amp; A2A</dd></div>
       <div><dt>What comes back over A2A</dt><dd><a class="btn btn--quiet" href="02_a_langgraph_agent_over_a2a/interactive/a2a-exchange-lab.html">Open the lab</a></dd></div>
     </dl>
@@ -335,7 +335,7 @@ th:last-child, td:last-child { padding-right: 0; }
 </figure>
 <p>The caller sees two things: a card and a stream of task events. Everything to the right of the A2A server, the executor and the graph, can be rewritten in another framework without the caller changing a line, as long as the card and the task events stay the same.</p>
 <h2 id="start-with-a-base-url-and-nothing-else">Start with a base URL and nothing else</h2>
-<p class="lesson-of">Lesson 41.1: A2A basics: Agent Cards, tasks, messages. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m41_a2a_protocol/mandatory/notebook/01a_a2a_protocol_basics.ipynb" target="_blank" rel="noopener"><code>01a_a2a_protocol_basics.ipynb</code></a></p>
+<p class="lesson-of">Lesson 41.1: A2A basics: Agent Cards, tasks, messages. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m41_a2a_protocol/mandatory/notebook/01a_a2a_protocol_basics.ipynb" target="_blank" rel="noopener"><code>01a_a2a_protocol_basics.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -524,7 +524,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>Bump <code>version</code>. The card is a contract: a calling agent&rsquo;s model knows the agent only through what the card says, and changing <code>streaming</code>, a skill id or the URL breaks callers that read the old card.</p>
 </details>
 <h2 id="start-with-an-answer-that-may-not-come-at-once">Start with an answer that may not come at once</h2>
-<p class="lesson-of">Lesson 41.2: A LangGraph agent over A2A. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m41_a2a_protocol/mandatory/notebook/02a_langgraph_agent_over_a2a.ipynb" target="_blank" rel="noopener"><code>02a_langgraph_agent_over_a2a.ipynb</code></a></p>
+<p class="lesson-of">Lesson 41.2: A LangGraph agent over A2A. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m41_a2a_protocol/mandatory/notebook/02a_langgraph_agent_over_a2a.ipynb" target="_blank" rel="noopener"><code>02a_langgraph_agent_over_a2a.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -673,7 +673,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>The handbook agent&rsquo;s executor sets the task to <code>failed</code> and then re-raises, which turns the failure into a JSON-RPC error. Set <code>failed</code> and return without re-raising: the caller gets a Task in state <code>failed</code>, handles it like any other result, and the raw exception text stays out of a reply that may go to another team&rsquo;s agent.</p>
 </details>
 <h2 id="start-with-two-agents-from-two-teams">Start with two agents from two teams</h2>
-<p class="lesson-of">Lesson 41.3: Cross-framework agent interop. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m41_a2a_protocol/mandatory/notebook/03a_cross_framework_agent_interop.ipynb" target="_blank" rel="noopener"><code>03a_cross_framework_agent_interop.ipynb</code></a></p>
+<p class="lesson-of">Lesson 41.3: Cross-framework agent interop. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m41_a2a_protocol/mandatory/notebook/03a_cross_framework_agent_interop.ipynb" target="_blank" rel="noopener"><code>03a_cross_framework_agent_interop.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -876,7 +876,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>Picking by skill survives a rename and lets two agents offer the same skill. The registry holds URLs only and capabilities come from each card at run time, so a new agent joins by adding one URL. The registry is also a trust list: only agents on it get your traffic.</p>
 </details>
 <h2 id="start-with-a-host-that-has-two-kinds-of-helper">Start with a host that has two kinds of helper</h2>
-<p class="lesson-of">Lesson 41.4: Capstone: agentic RAG with MCP and A2A. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m41_a2a_protocol/projects/mcp_a2a_agentic_rag/README.md" target="_blank" rel="noopener"><code>mcp_a2a_agentic_rag</code></a> (project)</p>
+<p class="lesson-of">Lesson 41.4: Capstone: agentic RAG with MCP and A2A. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m41_a2a_protocol/projects/mcp_a2a_agentic_rag/README.md" target="_blank" rel="noopener"><code>mcp_a2a_agentic_rag</code></a> (project)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>

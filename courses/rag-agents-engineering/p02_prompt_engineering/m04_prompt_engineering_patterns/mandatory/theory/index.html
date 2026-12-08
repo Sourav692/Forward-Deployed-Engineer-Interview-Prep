@@ -231,7 +231,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <header class="bar">
   <div class="container bar__in">
     <a class="wordmark" href="#top" aria-label="M04 theory, back to the top">RAG &amp; Agents Engineering</a>
-    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
+    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
   </div>
 </header>
 <main id="top">
@@ -243,7 +243,7 @@ th:last-child, td:last-child { padding-right: 0; }
       <p class="module__lede">Every LLM step in a RAG pipeline is a prompt: the query rewrite, the relevance grade, the route and the final answer. A prompt pattern is a reusable way to write one of those steps. The M04 notebooks build on four ideas: showing the model worked examples, asking it to reason before it answers, sampling several reasoning paths and voting, and running a loop of thoughts and tool calls.</p>
     </div>
     <dl class="module__meta">
-      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p02_prompt_engineering/m04_prompt_engineering_patterns/README.md" target="_blank" rel="noopener">M04 on GitHub</a></dd></div>
+      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/README.md" target="_blank" rel="noopener">M04 on GitHub</a></dd></div>
       <div><dt>Part II</dt><dd>Prompt &amp; Context Engineering</dd></div>
       <div><dt>Self-consistency: when a vote helps</dt><dd><a class="btn btn--quiet" href="02_reasoning_prompts_chain_of_thought_self_consistency_least_to_most_react/interactive/self-consistency-vote-lab.html">Open the lab</a></dd></div>
     </dl>
@@ -346,7 +346,7 @@ th:last-child, td:last-child { padding-right: 0; }
 </figure>
 <p>Three of the four steps between the question and the answer are prompts, and each is assembled from the patterns in this module. When the pipeline gives a wrong answer, the fault sits in one of those prompts or in retrieval, and each can be tested on its own against a labelled set.</p>
 <h2 id="a-grader-that-never-saw-a-hard-case">A grader that never saw a hard case</h2>
-<p class="lesson-of">Lesson 4.1: Core prompt patterns. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p02_prompt_engineering/m04_prompt_engineering_patterns/mandatory/notebook/01a_prompt_engineering_patterns.ipynb" target="_blank" rel="noopener"><code>01a_prompt_engineering_patterns.ipynb</code></a></p>
+<p class="lesson-of">Lesson 4.1: Core prompt patterns. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/mandatory/notebook/01a_prompt_engineering_patterns.ipynb" target="_blank" rel="noopener"><code>01a_prompt_engineering_patterns.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -499,7 +499,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p><em>Table 3: Grading examples. Rows 1 and 2 are the failing prompt; rows 3 and 4 are the cases it was missing.</em></p>
 <p>Rows 1 and 2 only teach an easy boundary, because the &ldquo;no&rdquo; passage shares no topic with the question. We call this the <strong>easy-boundary grader</strong>. It passes topical near misses and rejects paraphrased answers, the two mistakes from the opening. Adding rows 3 and 4 puts examples on the real boundary and keeps yes and no balanced at two each.</p>
 <blockquote>
-<p><strong>Pitfall: tuning to one question.</strong> A fix that makes the refund question pass can break another. Measure the grader against your own labelled pairs before and after each change, which is the M04 <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p02_prompt_engineering/m04_prompt_engineering_patterns/lab/README.md" target="_blank" rel="noopener">lab brief</a>: three grading prompts, 30 labelled pairs, agreement for each.</p>
+<p><strong>Pitfall: tuning to one question.</strong> A fix that makes the refund question pass can break another. Measure the grader against your own labelled pairs before and after each change, which is the M04 <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/lab/README.md" target="_blank" rel="noopener">lab brief</a>: three grading prompts, 30 labelled pairs, agreement for each.</p>
 </blockquote>
 <p>Few-shot fixes the label set and the boundary. The next five patterns shape other parts of the reply.</p>
 <h2 id="five-more-patterns">Five more patterns</h2>
@@ -634,7 +634,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>It is the only one of these patterns with state. Each turn sends the whole conversation history for its session id back to the model, and the prompt grows with every question and answer. That is history creep: the cost rises whether or not the old turns still matter.</p>
 </details>
 <h2 id="a-question-that-needs-steps">A question that needs steps</h2>
-<p class="lesson-of">Lesson 4.2: Reasoning prompts: chain-of-thought, self-consistency, least-to-most, ReAct. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p02_prompt_engineering/m04_prompt_engineering_patterns/mandatory/notebook/02a_advanced_prompt_engineering_patterns.ipynb" target="_blank" rel="noopener"><code>02a_advanced_prompt_engineering_patterns.ipynb</code></a></p>
+<p class="lesson-of">Lesson 4.2: Reasoning prompts: chain-of-thought, self-consistency, least-to-most, ReAct. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/mandatory/notebook/02a_advanced_prompt_engineering_patterns.ipynb" target="_blank" rel="noopener"><code>02a_advanced_prompt_engineering_patterns.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1026,7 +1026,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>The action is a structured tool call, not text, and nothing parses an <code>Action:</code> line. <code>AgentExecutor</code> takes a reply with no tool call as the final answer, even if its text says <code>Action:</code>, and ends the run there.</p>
 </details>
 <h2 id="a-model-swap-with-no-test-set">A model swap with no test set</h2>
-<p class="lesson-of">Lesson 4.3: The same tasks across models. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p02_prompt_engineering/m04_prompt_engineering_patterns/mandatory/notebook/03a_openai_gpt_4o_mini.ipynb" target="_blank" rel="noopener"><code>03a_openai_gpt_4o_mini.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p02_prompt_engineering/m04_prompt_engineering_patterns/optional/notebook/03b_google_gemini_1_5_flash.ipynb" target="_blank" rel="noopener"><code>03b_google_gemini_1_5_flash.ipynb</code></a> (optional), <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p02_prompt_engineering/m04_prompt_engineering_patterns/optional/notebook/03c_meta_llama_3_2_90b_groq.ipynb" target="_blank" rel="noopener"><code>03c_meta_llama_3_2_90b_groq.ipynb</code></a> (optional), <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p02_prompt_engineering/m04_prompt_engineering_patterns/optional/notebook/03d_meta_llama_3_2_1b_huggingface.ipynb" target="_blank" rel="noopener"><code>03d_meta_llama_3_2_1b_huggingface.ipynb</code></a> (optional)</p>
+<p class="lesson-of">Lesson 4.3: The same tasks across models. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/mandatory/notebook/03a_openai_gpt_4o_mini.ipynb" target="_blank" rel="noopener"><code>03a_openai_gpt_4o_mini.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/optional/notebook/03b_google_gemini_1_5_flash.ipynb" target="_blank" rel="noopener"><code>03b_google_gemini_1_5_flash.ipynb</code></a> (optional), <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/optional/notebook/03c_meta_llama_3_2_90b_groq.ipynb" target="_blank" rel="noopener"><code>03c_meta_llama_3_2_90b_groq.ipynb</code></a> (optional), <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/optional/notebook/03d_meta_llama_3_2_1b_huggingface.ipynb" target="_blank" rel="noopener"><code>03d_meta_llama_3_2_1b_huggingface.ipynb</code></a> (optional)</p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1168,7 +1168,7 @@ th:last-child, td:last-child { padding-right: 0; }
 </tbody>
 </table></div>
 <p><em>Table 3: Three ways the sentiment tasks would mislead a scorer.</em></p>
-<p>We call this the <strong>leaky test</strong>: the examples share text with the inputs, and the inputs are too few to separate models. A model comparison needs its own labelled cases, kept apart from any examples in the prompt. That is the M04 <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p02_prompt_engineering/m04_prompt_engineering_patterns/lab/README.md" target="_blank" rel="noopener">lab brief</a> on a small scale: 30 labelled pairs, agreement per prompt.</p>
+<p>We call this the <strong>leaky test</strong>: the examples share text with the inputs, and the inputs are too few to separate models. A model comparison needs its own labelled cases, kept apart from any examples in the prompt. That is the M04 <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/lab/README.md" target="_blank" rel="noopener">lab brief</a> on a small scale: 30 labelled pairs, agreement per prompt.</p>
 <h3>Keep the model id in one place</h3>
 <p>Provider ids are retired. Groq shut down <code>llama-3.2-90b-vision-preview</code> on 14 April 2025 and names <code>meta-llama/llama-4-scout-17b-16e-instruct</code> as the replacement (<a href="https://console.groq.com/docs/deprecations" target="_blank" rel="noopener">Groq deprecations</a>, checked 9 November 2026). Notebook 03c and the Llama half of notebook 04a call that id and fail until it is changed. We call this <strong>id rot</strong>. Notebook 03c keeps the id only as the default of <code>get_completion</code>, so its fix is one line. Notebook 04a writes the Llama id 12 times, and 03a and 03b repeat their ids in every call, which turns the same fix into a search through the notebook.</p>
 <p>Access can also change. The 1B model in 03d is gated: the notebook asks you to request access from Meta on Hugging Face before the first call works.</p>
@@ -1259,7 +1259,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>The model id was retired: Groq shut down <code>llama-3.2-90b-vision-preview</code> on 14 April 2025 and names <code>meta-llama/llama-4-scout-17b-16e-instruct</code> as the replacement. Keep the model id in one place, inside the <code>get_completion</code> wrapper, and the fix is a one-line change.</p>
 </details>
 <h2 id="a-ticket-reply-nobody-parsed">A ticket reply nobody parsed</h2>
-<p class="lesson-of">Lesson 4.4: Applied prompting on business tasks. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p02_prompt_engineering/m04_prompt_engineering_patterns/mandatory/notebook/04a_gpt_4o_and_llama_3_2_real_world_tasks.ipynb" target="_blank" rel="noopener"><code>04a_gpt_4o_and_llama_3_2_real_world_tasks.ipynb</code></a></p>
+<p class="lesson-of">Lesson 4.4: Applied prompting on business tasks. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/mandatory/notebook/04a_gpt_4o_and_llama_3_2_real_world_tasks.ipynb" target="_blank" rel="noopener"><code>04a_gpt_4o_and_llama_3_2_real_world_tasks.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>

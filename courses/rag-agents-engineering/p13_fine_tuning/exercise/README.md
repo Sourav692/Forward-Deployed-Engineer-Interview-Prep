@@ -155,7 +155,7 @@ Policy is a fact that changes, so it goes in the index and is cited. Fine-tuning
 
 ## Worked solution
 
-The worked solution is [solution/p13_exercise_solution.ipynb](solution/p13_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p13_fine_tuning/exercise/solution/p13_exercise_solution.ipynb)). Locally, open it from `exercise/solution/` so `../data/` resolves, and run it top to bottom with the default environment and Ollama running. In Colab, clone the repository first, because the notebook reads the corpus and `src/lab_kit.py` from it, and install Ollama there or swap the judge for another chat model.
+The worked solution is [solution/p13_exercise_solution.ipynb](solution/p13_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p13_fine_tuning/exercise/solution/p13_exercise_solution.ipynb)). Locally, open it from `exercise/solution/` so `../data/` resolves, and run it top to bottom with the default environment and Ollama running. In Colab, clone the repository first, because the notebook reads the corpus and `src/lab_kit.py` from it, and install Ollama there or swap the judge for another chat model.
 
 Our run, 28 November 2026, Qwen2.5-0.5B-Instruct with a LoRA adapter on Apple MPS, judge qwen2.5:3b through Ollama, torch 2.14.1, transformers 5.17.0, peft 0.20.0, scikit-learn 1.9.1 and langchain-ollama 1.1.0, offline.
 

@@ -135,7 +135,7 @@ Fix the contract, a labelled set and a strict parser. Run each candidate prompt 
 
 ## Worked solution
 
-The worked solution is [solution/p02_exercise_solution.ipynb](solution/p02_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p02_prompt_engineering/exercise/solution/p02_exercise_solution.ipynb)). Locally, open it from `exercise/solution/` so `../data/` resolves, start Ollama, pull both models and run the notebook top to bottom. In Colab, clone the repository first, because the notebook reads its data and `src/lab_kit.py` from it, and install and start Ollama in the runtime.
+The worked solution is [solution/p02_exercise_solution.ipynb](solution/p02_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/exercise/solution/p02_exercise_solution.ipynb)). Locally, open it from `exercise/solution/` so `../data/` resolves, start Ollama, pull both models and run the notebook top to bottom. In Colab, clone the repository first, because the notebook reads its data and `src/lab_kit.py` from it, and install and start Ollama in the runtime.
 
 Our run, 28 November 2026, qwen2.5:3b and llama3.2:3b through Ollama 0.40.6, langchain-ollama 1.1.0, offline.
 

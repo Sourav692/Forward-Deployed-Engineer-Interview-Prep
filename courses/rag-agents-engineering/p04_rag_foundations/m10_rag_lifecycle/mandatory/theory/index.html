@@ -231,7 +231,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <header class="bar">
   <div class="container bar__in">
     <a class="wordmark" href="#top" aria-label="M10 theory, back to the top">RAG &amp; Agents Engineering</a>
-    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
+    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
   </div>
 </header>
 <main id="top">
@@ -243,7 +243,7 @@ th:last-child, td:last-child { padding-right: 0; }
       <p class="module__lede">A language model answers from what it memorised during training. RAG adds a second source: passages retrieved from your own documents at the moment the question arrives. The M10 notebooks build on four ideas: where knowledge lives, the stages of the pipeline, how many chunks to retrieve, and why you measure a baseline before you optimise anything.</p>
     </div>
     <dl class="module__meta">
-      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m10_rag_lifecycle/README.md" target="_blank" rel="noopener">M10 on GitHub</a></dd></div>
+      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m10_rag_lifecycle/README.md" target="_blank" rel="noopener">M10 on GitHub</a></dd></div>
       <div><dt>Part IV</dt><dd>RAG Foundations: Ingestion &amp; Indexing</dd></div>
       <div><dt>Top-k and the baseline</dt><dd><a class="btn btn--quiet" href="02_indexing_from_scratch_with_tf_idf_and_nearest_neighbours/interactive/top-k-retrieval-lab.html">Open the lab</a></dd></div>
     </dl>
@@ -542,7 +542,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>Combine them: fine-tune for tone and format, retrieve for facts. Fine-tuning alone gives no citations and goes wrong when facts change after training, while RAG cites per chunk and picks up a change with a re-index. M45 covers when fine-tuning is worth it.</p>
 </details>
 <h2 id="top-k">Top-k</h2>
-<p class="lesson-of">Lesson 10.2: Indexing from scratch with TF-IDF and nearest neighbours. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m10_rag_lifecycle/mandatory/notebook/02a_indexing_from_scratch.ipynb" target="_blank" rel="noopener"><code>02a_indexing_from_scratch.ipynb</code></a></p>
+<p class="lesson-of">Lesson 10.2: Indexing from scratch with TF-IDF and nearest neighbours. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m10_rag_lifecycle/mandatory/notebook/02a_indexing_from_scratch.ipynb" target="_blank" rel="noopener"><code>02a_indexing_from_scratch.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -726,7 +726,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>Retrieve generously when a reranker (M18) will trim the list afterwards. Retrieve tightly when the chunks go straight to the model, because every extra chunk adds latency and text the model can misread, and models use information in the middle of a long context less reliably than at its start and end.</p>
 </details>
 <h2 id="embedding-similarity">Embedding similarity</h2>
-<p class="lesson-of">Lesson 10.3: Semantic retrieval with embedding similarity. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m10_rag_lifecycle/mandatory/notebook/03a_retrieval_strategies.ipynb" target="_blank" rel="noopener"><code>03a_retrieval_strategies.ipynb</code></a></p>
+<p class="lesson-of">Lesson 10.3: Semantic retrieval with embedding similarity. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m10_rag_lifecycle/mandatory/notebook/03a_retrieval_strategies.ipynb" target="_blank" rel="noopener"><code>03a_retrieval_strategies.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -909,7 +909,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>It reaches the model with no context at all, because its best match, <code>reboot</code>, scores 0.394. The scores are not probabilities: the best export match scores 0.817 on the same model. Set any threshold per corpus and model from the golden set, and re-check it when the model changes.</p>
 </details>
 <h2 id="what-langchain-replaces">What LangChain replaces</h2>
-<p class="lesson-of">Lesson 10.4: Your first LangChain RAG with Chroma. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m10_rag_lifecycle/mandatory/notebook/04a_langchain_rag_quickstart.ipynb" target="_blank" rel="noopener"><code>04a_langchain_rag_quickstart.ipynb</code></a></p>
+<p class="lesson-of">Lesson 10.4: Your first LangChain RAG with Chroma. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m10_rag_lifecycle/mandatory/notebook/04a_langchain_rag_quickstart.ipynb" target="_blank" rel="noopener"><code>04a_langchain_rag_quickstart.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1115,7 +1115,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>The relevance score converts L2 distance with 1 - distance / √2, which assumes a range the distances do not keep to: <code>reboot</code> gets 0.143 and the <code>sla</code> evidence chunk -0.051. Create the collection with its HNSW space set to cosine, so the relevance score is the cosine itself and the same threshold returns <code>reboot</code>, <code>incidents</code> and <code>sla</code>. The metric is fixed at creation, which means a new collection (M14).</p>
 </details>
 <h2 id="indexing-vs-retrieval-vs-generation">Indexing vs retrieval vs generation</h2>
-<p class="lesson-of">Lesson 10.5: The RAG lifecycle and a measured baseline. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m10_rag_lifecycle/mandatory/notebook/05a_rag_lifecycle_and_baseline.ipynb" target="_blank" rel="noopener"><code>05a_rag_lifecycle_and_baseline.ipynb</code></a></p>
+<p class="lesson-of">Lesson 10.5: The RAG lifecycle and a measured baseline. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m10_rag_lifecycle/mandatory/notebook/05a_rag_lifecycle_and_baseline.ipynb" target="_blank" rel="noopener"><code>05a_rag_lifecycle_and_baseline.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>

@@ -231,7 +231,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <header class="bar">
   <div class="container bar__in">
     <a class="wordmark" href="#top" aria-label="M08 theory, back to the top">RAG &amp; Agents Engineering</a>
-    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
+    <nav aria-label="Theory"><ul><li><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/THEORY.md" target="_blank" rel="noopener">All theory pages</a></li></ul></nav>
   </div>
 </header>
 <main id="top">
@@ -243,7 +243,7 @@ th:last-child, td:last-child { padding-right: 0; }
       <p class="module__lede">A LangGraph application is a state object and the functions that update it. Nodes read the state and return a partial update, a reducer per key decides how that update merges, and edges, fixed or conditional, decide which node runs next. Agentic RAG, memory and multi-agent systems later in the course are all built from these parts. The M08 notebooks build on four ideas: the graph and its state, the reducers that merge updates, conditional edges that route on state, and <code>Command</code>, which updates and routes in one return.</p>
     </div>
     <dl class="module__meta">
-      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m08_langgraph_core/README.md" target="_blank" rel="noopener">M08 on GitHub</a></dd></div>
+      <div><dt>Module</dt><dd><a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m08_langgraph_core/README.md" target="_blank" rel="noopener">M08 on GitHub</a></dd></div>
       <div><dt>Part III</dt><dd>LLM Application Frameworks: LangChain &amp; LangGraph</dd></div>
       <div><dt>Reducers and the message list</dt><dd><a class="btn btn--quiet" href="01_state_graphs_and_reducers/interactive/reducer-lab.html">Open the lab</a></dd></div>
     </dl>
@@ -321,7 +321,7 @@ th:last-child, td:last-child { padding-right: 0; }
 </figure>
 <p>Every node gets the whole state and returns only the keys it changes. Between nodes the graph merges each returned key with that key&rsquo;s reducer, so a node never sees another node&rsquo;s raw return value, only the merged state. The three-way choice after <code>classify</code> is a conditional edge: a plain function reads <code>route</code> and names the next node.</p>
 <h2 id="the-question-that-vanished">The question that vanished</h2>
-<p class="lesson-of">Lesson 8.1: State, graphs and reducers. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/01a_State_and_Graph_Basics.ipynb" target="_blank" rel="noopener"><code>01a_State_and_Graph_Basics.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/01b_MessagesState.ipynb" target="_blank" rel="noopener"><code>01b_MessagesState.ipynb</code></a></p>
+<p class="lesson-of">Lesson 8.1: State, graphs and reducers. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/01a_State_and_Graph_Basics.ipynb" target="_blank" rel="noopener"><code>01a_State_and_Graph_Basics.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/01b_MessagesState.ipynb" target="_blank" rel="noopener"><code>01b_MessagesState.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -555,7 +555,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>The nodes return the whole list plus their message, and <code>operator.add</code> concatenates that copy onto the current list: 1, then 3, then 7 messages. This is the doubling history. Either have each node return only its new message, or use <code>add_messages</code>, which gives 3 either way because the copied messages carry ids and replace themselves.</p>
 </details>
 <h2 id="a-router-with-a-blind-spot">A router with a blind spot</h2>
-<p class="lesson-of">Lesson 8.2: Conditional edges and LLM nodes. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/02a_Conditional_Routing.ipynb" target="_blank" rel="noopener"><code>02a_Conditional_Routing.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/02b_LLM_Powered_Chatbot.ipynb" target="_blank" rel="noopener"><code>02b_LLM_Powered_Chatbot.ipynb</code></a></p>
+<p class="lesson-of">Lesson 8.2: Conditional edges and LLM nodes. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/02a_Conditional_Routing.ipynb" target="_blank" rel="noopener"><code>02a_Conditional_Routing.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/02b_LLM_Powered_Chatbot.ipynb" target="_blank" rel="noopener"><code>02b_LLM_Powered_Chatbot.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -852,7 +852,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>LangGraph 1.2.18 logged &ldquo;wrote to unknown channel branch:to:humid, ignoring it&rdquo; and ended the run: a silent dead end. The drawn graph also shows no branches. With the destination list passed, the same route fails loudly with <code>KeyError: 'humid'</code>. Pass the list, and add a fallback route such as <code>human</code> so a router gap becomes a handoff.</p>
 </details>
 <h2 id="a-number-where-a-question-goes">A number where a question goes</h2>
-<p class="lesson-of">Lesson 8.3: State schemas and validation. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/03a_Different_Graph_States.ipynb" target="_blank" rel="noopener"><code>03a_Different_Graph_States.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/03b_Pydantic_State_Validation.ipynb" target="_blank" rel="noopener"><code>03b_Pydantic_State_Validation.ipynb</code></a></p>
+<p class="lesson-of">Lesson 8.3: State schemas and validation. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/03a_Different_Graph_States.ipynb" target="_blank" rel="noopener"><code>03a_Different_Graph_States.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/03b_Pydantic_State_Validation.ipynb" target="_blank" rel="noopener"><code>03b_Pydantic_State_Validation.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1088,7 +1088,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>Validate it in the node. Pydantic checks what comes in at <code>invoke</code>, not what nodes write, and the final state simply holds 5: an unchecked write. A node whose output matters builds its answer as a Pydantic model before returning it, and a bad answer then fails in the node that made it.</p>
 </details>
 <h2 id="a-route-with-no-reason">A route with no reason</h2>
-<p class="lesson-of">Lesson 8.4: Nodes, runtime context and Command. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/04a_Node_Patterns.ipynb" target="_blank" rel="noopener"><code>04a_Node_Patterns.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/04b_Runtime_Context.ipynb" target="_blank" rel="noopener"><code>04b_Runtime_Context.ipynb</code></a>, <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/04c_Command_Objects.ipynb" target="_blank" rel="noopener"><code>04c_Command_Objects.ipynb</code></a></p>
+<p class="lesson-of">Lesson 8.4: Nodes, runtime context and Command. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/04a_Node_Patterns.ipynb" target="_blank" rel="noopener"><code>04a_Node_Patterns.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/04b_Runtime_Context.ipynb" target="_blank" rel="noopener"><code>04b_Runtime_Context.ipynb</code></a>, <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/04c_Command_Objects.ipynb" target="_blank" rel="noopener"><code>04c_Command_Objects.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
@@ -1321,7 +1321,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <p>The graph was invoked with no <code>context</code>, and <code>runtime.context</code> was <code>None</code>. On LangGraph 1.2.18 absent context fails when a node reads it, not when the graph starts. Pass it in the <code>context</code> argument and include <code>user_agent</code>, which has no default; an empty context raises <code>TypeError</code> for it.</p>
 </details>
 <h2 id="every-caller-sees-the-counter">Every caller sees the counter</h2>
-<p class="lesson-of">Lesson 8.5: Input/output schemas and configuration. Notebooks: <a href="https://github.com/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/05a_Advanced_State.ipynb" target="_blank" rel="noopener"><code>05a_Advanced_State.ipynb</code></a></p>
+<p class="lesson-of">Lesson 8.5: Input/output schemas and configuration. Notebooks: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/05a_Advanced_State.ipynb" target="_blank" rel="noopener"><code>05a_Advanced_State.ipynb</code></a></p>
 <blockquote>
 <p><strong>What you&rsquo;ll learn</strong></p>
 <ul>
