@@ -1,0 +1,40 @@
+{
+  "source_path": "crash_courses/Docker_AI_Engineer_Days_1-4.md",
+  "coverage": [
+    {
+      "source_item": "DS-004 to DS-008: image/container/engine/registry, kernel/Desktop, setup and process lifecycle",
+      "output_anchor": "follow-the-engine-and-process-lifecycle",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The explanation separates template/instance/engine and Desktop kernel boundaries; the lab executes Python/REPL/filesystem and Nginx lifecycle with observed exit/name state."
+    },
+    {
+      "source_item": "DS-009: fact-per-line CLI, stopwords/overlap/tie/no-match and mounted edits",
+      "output_anchor": "mount-the-code-and-facts-for-development",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The supplied assistant retains source token matching and CLI outputs; the lab mounts it read-only, checks Compose/Redis answers and restores a unique live-edit probe."
+    },
+    {
+      "source_item": "DS-010: bounded HTTP body, routes, question validation and missing document",
+      "output_anchor": "trace-one-question-through-validation-and-matching",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "The original 4096-byte and health/ask behavior remains; top-level object validation fixes the source null/array bug with valid-size/UTF-8/type/boundary checks."
+    },
+    {
+      "source_item": "DS-011 to DS-012: normal exit, allocated port/name, missing mount, wrong interface and changed host port",
+      "output_anchor": "diagnose-before-restarting",
+      "status": "expanded",
+      "reviewed": true,
+      "review_note": "All distinct source failures remain in the lab/theory. Runtime verifies them without stopping unrelated listeners; the original 9000 challenge accepts a documented alternate when busy."
+    }
+  ],
+  "required_figures": [
+    "figure-1",
+    "figure-2",
+    "figure-3"
+  ],
+  "required_components": [],
+  "protected_images": []
+}

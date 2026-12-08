@@ -1,0 +1,60 @@
+name: cc05-d04
+services:
+  api:
+    build:
+      context: ../../../../..
+      dockerfile: courses/docker-for-ai-engineers/capstone/solution/Dockerfile
+    image: fde-cc05-d04:lab
+    labels: {fde.lab: cc05-d04}
+    ports: ["127.0.0.1:${CC05_PORT:-18804}:8000"]
+    env_file: [.env.example]
+    environment:
+      LAB_VARIANT: ${CC05_VARIANT:-starter}
+      PGHOST: postgres
+      CACHE_HOST: redis
+      CACHE_TTL_SECONDS: ${CC05_TTL:-60}
+    volumes: ["./fixtures:/data:ro"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready',timeout=3)"]
+      interval: 2s
+      timeout: 4s
+      retries: 10
+      start_period: 5s
+    stop_grace_period: 10s
+    restart: unless-stopped
+  postgres:
+    image: postgres:17
+    labels: {fde.lab: cc05-d04}
+    env_file: [.env.example]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+  redis:
+    image: redis:7-alpine
+    labels: {fde.lab: cc05-d04}
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 2s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+  resource-probe:
+    image: python:3.12-slim
+    labels: {fde.lab: cc05-d04}
+    profiles: [diagnostics]
+    mem_limit: 64m
+    memswap_limit: 64m
+    cpus: 0.5
+    restart: "no"
+    command: [python, -u, -c, "import time; print('allocating 512 MiB after 3 seconds',flush=True); time.sleep(3); x=bytearray(512*1024*1024); print(len(x))"]
+volumes:
+  pgdata:
+    external: true
+    name: ${CC05_VOLUME:-cc03-d03-pgdata}

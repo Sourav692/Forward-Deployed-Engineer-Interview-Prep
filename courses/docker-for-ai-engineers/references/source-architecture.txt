@@ -1,0 +1,15 @@
+Client / curl / Swagger UI
+          |
+          | localhost:8000 (host-published)
+          v
+     FastAPI service  ------------------+
+          |                            |
+          | postgres:5432              | redis:6379
+          v                            v
+       PostgreSQL                    Redis
+       query history                 answer cache (60s)
+          |
+          v
+    Named volume: ai-day3-pgdata
+
+Host ./data/knowledge.txt --read-only bind mount--> FastAPI /app/data

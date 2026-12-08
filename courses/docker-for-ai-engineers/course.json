@@ -13,39 +13,47 @@
     {
       "id": "D01",
       "path": "sessions/01-containers",
-      "status": "planned",
+      "status": "authored",
       "objectives": [
         "D01-A",
         "D01-B"
-      ]
+      ],
+      "learner_review": "pending-owner-measurements"
     },
     {
       "id": "D02",
       "path": "sessions/02-images",
-      "status": "planned",
+      "status": "authored",
       "objectives": [
         "D02-A",
         "D02-B"
-      ]
+      ],
+      "learner_review": "pending-owner-measurements"
     },
     {
       "id": "D03",
       "path": "sessions/03-networking-storage",
-      "status": "authored-pilot",
+      "status": "authored",
       "objectives": [
         "D03-A",
         "D03-B"
       ],
-      "learner_review": "pending-CC-04"
+      "learner_review": "pending-owner-measurements"
     },
     {
       "id": "D04",
       "path": "sessions/04-compose-operations",
-      "status": "planned",
+      "status": "authored",
       "objectives": [
         "D04-A",
         "D04-B"
-      ]
+      ],
+      "learner_review": "pending-owner-measurements"
     }
-  ]
+  ],
+  "capstone": {
+    "path": "capstone",
+    "status": "authored",
+    "learner_review": "pending-owner-measurements"
+  }
 }
