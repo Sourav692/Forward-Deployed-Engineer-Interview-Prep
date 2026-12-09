@@ -6,4 +6,4 @@ Copy [the blank CSV](practice/timing-template.csv) into `.crash-course-artifacts
 
 Record hints, supplied code, reference notebooks and answer-key exposure. Assisted work can teach the mechanism but cannot count as a fresh independent attempt. Retain the first failure, repair, changed input and evidence path. A later unaided transfer attempt is a separate record.
 
-Once actual numbers exist, add them to the private task evidence and reconsider the provisional budgets. One learner's result and agent checks do not calibrate population interview readiness. The cumulative mock and scoring work remain separate course-packaging tasks.
+Once actual numbers exist, add them to the private task evidence and reconsider the provisional budgets. One learner's result and agent checks do not calibrate population interview readiness.

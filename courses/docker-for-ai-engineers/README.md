@@ -1,6 +1,6 @@
 # Docker for AI Engineers
 
-Four sessions and an independent capstone are authored in this repository. They combine theory, executable notebooks, Python/configuration work, failure diagnosis and 24 session interview cards. Human completion times and readiness remain unvalidated. The cumulative mock, rubric and remediation are authored. Final audit, learner calibration and packaging remain. The course is not part of the site.
+Four sessions and an independent capstone are authored in this repository. They combine theory, executable notebooks, Python/configuration work, failure diagnosis and 24 session interview cards. Human completion times and readiness remain unvalidated. The cumulative mock, rubric and remediation are authored. Learner calibration remains. The course is not part of the site.
 
 Start with [setup](SETUP.md). Follow the sessions in order, or use each supplied checkpoint independently. The assistant evolves from a standard-library HTTP server to FastAPI, PostgreSQL/Redis and Compose. Retrieval remains deterministic keyword matching with fictional facts. No external AI key is needed.
 

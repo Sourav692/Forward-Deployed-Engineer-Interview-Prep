@@ -1,0 +1,48 @@
+name: Crash courses
+
+# The three crash courses and the combined project share the root pyproject.toml and uv.lock.
+# Docker labs, capstones and notebooks need a local runtime and are checked by hand (see
+# courses/crash-course-kit/RELEASE.md); this job covers the Python tests and the release archive.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'courses/crash-course-kit/**'
+      - 'courses/docker-for-ai-engineers/**'
+      - 'courses/resilient-api-integrations/**'
+      - 'courses/messy-data-ingestion/**'
+      - 'courses/combined-project/**'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - '.github/workflows/crash-courses.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: crash-courses-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  crash-courses:
+    name: Crash course tests and release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked --group docker --group integrations
+      - run: uv run --locked --no-sync crash-course doctor
+      - name: Shared kit and notebook hygiene
+        run: |
+          uv run --locked --no-sync pytest -q
+          uv run --locked --no-sync crash-course check-notebooks
+      - name: Reference solutions pass and starters import
+        run: |
+          for course in docker-for-ai-engineers resilient-api-integrations messy-data-ingestion; do
+            uv run --locked --no-sync pytest -q --import-mode=importlib courses/$course/sessions/*/lab/tests --variant solution
+            uv run --locked --no-sync pytest -q --import-mode=importlib courses/$course/sessions/*/lab/tests --variant starter -m smoke
+          done
+          uv run --locked --no-sync pytest -q courses/combined-project/lab/tests --variant solution
+      - name: Release archive builds and verifies
+        run: |
+          uv run --locked --no-sync python courses/crash-course-kit/release.py build
+          uv run --locked --no-sync python courses/crash-course-kit/release.py verify .crash-course-artifacts/release/*.tar.gz

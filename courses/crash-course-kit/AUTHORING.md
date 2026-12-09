@@ -61,4 +61,4 @@ Use [the capstone brief](templates/capstone.md) to define independent requiremen
 
 Run helper tests, explicit starter smoke checks, explicit reference behavior checks, and fresh-kernel checks for both notebooks. Verify the untouched starter's expected exercise failures once, then verify a completed learner variant without changing test expectations. Check manifests and local links, inspect offline HTML at mobile/desktop in light/dark with scripting disabled, and record actual results under `.website_spec/`.
 
-Run staged notebook hygiene after staging relevant notebooks. Broader CI wiring belongs to course packaging and site integration. Until then, the task evidence must include the commands and results. A completed setup example does not satisfy any whole-course readiness threshold.
+Run staged notebook hygiene after staging relevant notebooks. The `Crash courses` workflow runs the Python tests and the release check on pull requests. Docker, notebook and browser checks are not in CI, so the task evidence must include their commands and results. A completed setup example does not satisfy any whole-course readiness threshold.
