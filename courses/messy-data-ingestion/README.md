@@ -1,6 +1,6 @@
 # Messy Data Ingestion for AI Applications
 
-Build a Python CLI that turns mixed fictional exports into traceable documents and reproducible chunks. Preserve meaning, identity, timestamps and access scope. All six sessions have authored materials. Final course packaging and cumulative interview assessment remain separate tasks, and personal timing is deferred. These files have no site routes or imports.
+Build a Python CLI that turns mixed fictional exports into traceable documents and reproducible chunks. Preserve meaning, identity, timestamps and access scope. All six sessions have authored materials. Personal timing is deferred. These files have no site routes or imports.
 
 Start with [setup commands](SETUP.md) and follow I01 through I06. Basic Python, files and JSON are prerequisites. Each provisional 90-minute block combines theory, guided observation, independent implementation/debugging and spoken practice. Record actual time later using [the measurement instructions](MEASUREMENTS.md).
 

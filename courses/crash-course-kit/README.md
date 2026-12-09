@@ -1,6 +1,6 @@
 # Engineering crash course setup
 
-This kit supplies the file structure, execution tools, and authoring examples for Docker for AI Engineers, Resilient API Integrations, and Messy Data Ingestion. The course sessions are still being authored. The included record-validation example checks the workflow and does not count as a completed course session.
+This kit supplies the file structure, execution tools, and authoring examples for Docker for AI Engineers, Resilient API Integrations, and Messy Data Ingestion. All three courses are authored. The [release guide](RELEASE.md) describes the offline archive and how to check it. The included record-validation example checks the workflow and does not count as a completed course session.
 
 ## Set up the shared environment
 
