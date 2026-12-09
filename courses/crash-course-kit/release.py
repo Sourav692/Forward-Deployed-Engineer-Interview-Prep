@@ -89,7 +89,7 @@ def build(out: Path) -> Path:
     if problems := broken_links(files):
         sys.exit("Links that leave the archive:\n  " + "\n  ".join(problems))
 
-    info = json.dumps({"name": name, "version": version, "commit": commit, "files": len(files) + 1}, indent=2) + "\n"
+    info = json.dumps({"name": name, "version": version, "commit": commit, "files": len(files) + 2}, indent=2) + "\n"
     sums = "".join(f"{hashlib.sha256(data).hexdigest()}  {path}\n" for path, data in sorted(files.items()))
     extra = {"README.md": files["README.md"].decode(), "BUILD-INFO.json": info, "SHA256SUMS": sums}
     virtual = [f"--add-virtual-file={name}/{path}:{text}" for path, text in extra.items()]
