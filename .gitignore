@@ -9,11 +9,8 @@ coverage/
 *.log
 .playwright-cli/
 
-# Raw client stories and unredacted originals stay local.
-_private/
-
-# Study plans index a purchased third-party library; kept local.
-09_Study_Plans/
+# Local-only top-level folders (client stories, third-party study material, audits, plans, screenshots)
+gitignored/
 
 # Personal Claude Code instructions
 CLAUDE.local.md
@@ -23,17 +20,8 @@ CLAUDE.local.md
 
 # Local implementation plans and task cards (not published)
 .plan/
-website_audit
 # Local system-design content reviews and improvement plans
 /.system_design_review/
-linkedin_post
-screenshot_linkedin
-
-# Local notes comparing third-party courses with the site
-educative_sync/
-
-# Local cram summaries of fdehandbook.com Learn pages (third-party, personal study only)
-fdehandbook_learn/
 
 # Local mapping of fdehandbook.com courses against the site
 /FDE_Handbook/
