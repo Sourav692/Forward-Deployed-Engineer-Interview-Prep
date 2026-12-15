@@ -18,7 +18,7 @@ site/content/ + site/src/        next build                        ->  Vercel de
 ## Stages
 
 1. **Course imports.** The two courses are edited in `courses/`. Their imports copy lesson pages into `learn/` and labs, figures and interview guides into `site/public/`. Both are deterministic: an unchanged course gives no diff. Commit the course change first, because the import and the sync date pages from git.
-2. **Sync.** `npm run sync` (runs before `dev` and `build`) deletes and rewrites `site/content/` from the root sources. `learn.mjs` reads only the files `curriculum.ts` lists, from an allow-list of root folders that never includes `archive/` or `09_Study_Plans/`. It rewrites repo links, strips scripts, iframes, styles and `on*=` attributes, and draws Mermaid fences to static SVG with Playwright Chromium.
+2. **Sync.** `npm run sync` (runs before `dev` and `build`) deletes and rewrites `site/content/` from the root sources. `learn.mjs` reads only the files `curriculum.ts` lists, from an allow-list of root folders that never includes `archive/` or `gitignored/`. It rewrites repo links, strips scripts, iframes, styles and `on*=` attributes, and draws Mermaid fences to static SVG with Playwright Chromium.
 3. **Build.** Next.js 16 builds the site from `site/content/` and `site/src/`; most pages are prerendered. Client code imports `curriculum-index.ts`, never `curriculum.ts`, to stay inside the bundle budgets.
 4. **Deploy.** Vercel builds `main` for production and every other branch for a preview. Vercel clones shallowly, so it uses the committed snapshot instead of syncing again.
 

@@ -19,7 +19,7 @@ Moved in December 2026: the numbered `00_` to `10_` and `99_` folders were reorg
 | `casebook/` | The 33 five-section casebooks shown at /design, one folder per case, with its interview view in `interview-view/` |
 | `practice/` | Fill-in worksheets with answer keys: customer discovery (`discovery/`), system design (`system-design/`), and the behavioural worksheets and story bank (`behavioural/`) |
 | `interview/` | Mock interviews with scorecards and client simulations (`mock-interviews/`), and the final-week review: eighteen rapid-review modules, memory cards and the interview execution framework (`final-week/`) |
-| `09_Study_Plans/` | Study-plan spreadsheets and coverage maps (local only, gitignored) |
+| `gitignored/` | Company prep, client stories, study plans and site audits (local only, never committed) |
 | `courses/rag-agents-engineering/` | RAG & Agents Engineering course: 14 parts, 46 modules and their notebooks; published on the site as the AI Engineering topic |
 | `courses/staff-ai-system-design/` | Staff AI System Design course: one enterprise AI platform grown from an MVP to a multi-region, staff-level architecture in 13 stages, with guides, browser labs, Python labs and ADRs (site track T18) |
 | `archive/` | Files no site page uses, under their old paths: the AI-assisted coding-round kit, the OpenAI packs and retired lesson sources |
@@ -55,6 +55,5 @@ assessment model, and delivery site are ready for paid learners.
 
 ## Privacy
 
-This is a private course repository. Raw client stories, unredacted source material,
-local credentials, and ignored purchased binaries are not committed automatically.
-Private visibility does not replace deliberate data minimization.
+This is a public repository. Raw client stories, unredacted source material,
+local credentials, and ignored purchased binaries must never be committed. Keep them in `gitignored/`.

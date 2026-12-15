@@ -10,6 +10,6 @@ Files no site page uses, kept under their old paths. The repo-wide rules are in 
 
 ## Rules
 
-- Nothing here is synced: `learn.mjs` never reads `archive/`. Some files reference the purchased library in `09_Study_Plans/` (`LIBRARY_MAP.md`, `ROADMAP_7_DAY.md`, the condensed-plan spreadsheet); strip those references before wiring any of them into the public site.
+- Nothing here is synced: `learn.mjs` never reads `archive/`. Some files reference the purchased library in `gitignored/Study_Plans/` (`LIBRARY_MAP.md`, `ROADMAP_7_DAY.md`, the condensed-plan spreadsheet); strip those references before wiring any of them into the public site.
 - Do not add third-party PDFs or other material the repo has no right to share: the repo is public.
 - Before deleting a file, `git grep` for its path outside `archive/` and run `check:content`, `check:curriculum` and `repo:layout -- --check` from `site/`.
