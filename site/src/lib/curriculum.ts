@@ -8125,7 +8125,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'interview-centric-guide',
     title: 'OpenAI and Anthropic: interview-centric guide (shared pack)',
-    source: 'archive/08_Company_Specific_Prep/OpenAI_Anthropic_Pack/INTERVIEW_CENTRIC_GUIDE.md',
+    source: 'gitignored/company-prep/OpenAI_Anthropic_Pack/INTERVIEW_CENTRIC_GUIDE.md',
     home: 'company-loops',
     kind: 'sync',
     publish: 'own',
@@ -8133,7 +8133,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'openai-applied-ai-engineer-coverage-gap-analysis',
     title: 'OpenAI Applied AI Engineer — Decomp Round: Coverage & Gap Analysis',
-    source: 'archive/08_Company_Specific_Prep/OpenAI_Applied/OpenAI_Applied_AI_Engineer_Coverage_Gap_Analysis.md',
+    source: 'gitignored/company-prep/OpenAI_Applied/OpenAI_Applied_AI_Engineer_Coverage_Gap_Analysis.md',
     home: 'company-loops',
     kind: 'sync',
     publish: 'own',

@@ -6,7 +6,7 @@ How to read the paths:
 
 - **Casebooks** are the 33 worked designs shown at forwarddeployedprep.com/design, one folder per case under `casebook/`; the table points at each `casebook.md`.
 - **Worksheets** have a matching answer key in the sibling `answer_keys/` folder (`<name>_answer_key.md`).
-- **Decomposition prompts** (last section) live in one question bank file. `archive/08_Company_Specific_Prep/OpenAI_Applied/Sample_Questions/OpenAI Applied_Engineer_Problem_Decomposition_Questions.md` mirrors the same 23 prompts.
+- **Decomposition prompts** (last section) live in one question bank file.
 
 Folder prefixes used below: `02_SD` = `02_System_Design_Case_Studies`, `03_PW` = `03_Practice_Worksheets_and_Keys`, `01_CT` = `01_Concept_Tutorials`.
 

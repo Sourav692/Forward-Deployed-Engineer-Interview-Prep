@@ -1150,16 +1150,8 @@ The repository was reorganised to mirror the site in December 2026. Each table l
 | `06_Coding_Round_Prep/AI_Assisted_Coding_Round/ledger_drill/ledger.py` | `archive/06_Coding_Round_Prep/AI_Assisted_Coding_Round/ledger_drill/ledger.py` |
 | `06_Coding_Round_Prep/AI_Assisted_Coding_Round/ledger_drill/solution/ledger.py` | `archive/06_Coding_Round_Prep/AI_Assisted_Coding_Round/ledger_drill/solution/ledger.py` |
 | `06_Coding_Round_Prep/AI_Assisted_Coding_Round/ledger_drill/test_ledger.py` | `archive/06_Coding_Round_Prep/AI_Assisted_Coding_Round/ledger_drill/test_ledger.py` |
-| `08_Company_Specific_Prep/OpenAI_Applied/OpenAI_Applied_AI_Engineer_Coverage_Gap_Analysis.html` | `archive/08_Company_Specific_Prep/OpenAI_Applied/OpenAI_Applied_AI_Engineer_Coverage_Gap_Analysis.html` |
-| `08_Company_Specific_Prep/OpenAI_Applied/OpenAI_Applied_AI_Engineer_Coverage_Gap_Analysis.md` | `archive/08_Company_Specific_Prep/OpenAI_Applied/OpenAI_Applied_AI_Engineer_Coverage_Gap_Analysis.md` |
-| `08_Company_Specific_Prep/OpenAI_Applied/Sample_Questions/OpenAI Applied_Engineer_Problem_Decomposition_Questions.html` | `archive/08_Company_Specific_Prep/OpenAI_Applied/Sample_Questions/OpenAI Applied_Engineer_Problem_Decomposition_Questions.html` |
-| `08_Company_Specific_Prep/OpenAI_Applied/Sample_Questions/OpenAI Applied_Engineer_Problem_Decomposition_Questions.md` | `archive/08_Company_Specific_Prep/OpenAI_Applied/Sample_Questions/OpenAI Applied_Engineer_Problem_Decomposition_Questions.md` |
-| `08_Company_Specific_Prep/OpenAI_Applied/Sample_Questions/openai_decomposition_interview_prep.html` | `archive/08_Company_Specific_Prep/OpenAI_Applied/Sample_Questions/openai_decomposition_interview_prep.html` |
-| `08_Company_Specific_Prep/OpenAI_Anthropic_Pack/INTERVIEW_CENTRIC_GUIDE.md` | `archive/08_Company_Specific_Prep/OpenAI_Anthropic_Pack/INTERVIEW_CENTRIC_GUIDE.md` |
-| `08_Company_Specific_Prep/OpenAI_Anthropic_Pack/OpenAI_Anthropic_Condensed_Plan.xlsx` | `archive/08_Company_Specific_Prep/OpenAI_Anthropic_Pack/OpenAI_Anthropic_Condensed_Plan.xlsx` |
-| `08_Company_Specific_Prep/OpenAI_Anthropic_Pack/README.md` | `archive/08_Company_Specific_Prep/OpenAI_Anthropic_Pack/README.md` |
-| `08_Company_Specific_Prep/OpenAI_Anthropic_Pack/worked_solutions/solutions.py` | `archive/08_Company_Specific_Prep/OpenAI_Anthropic_Pack/worked_solutions/solutions.py` |
-| `08_Company_Specific_Prep/OpenAI_Anthropic_Pack/worked_solutions/test_solutions.py` | `archive/08_Company_Specific_Prep/OpenAI_Anthropic_Pack/worked_solutions/test_solutions.py` |
+| `08_Company_Specific_Prep/OpenAI_Applied/`, then `archive/08_Company_Specific_Prep/OpenAI_Applied/` | `gitignored/company-prep/OpenAI_Applied/` (local only since December 2026) |
+| `08_Company_Specific_Prep/OpenAI_Anthropic_Pack/`, then `archive/08_Company_Specific_Prep/OpenAI_Anthropic_Pack/` | `gitignored/company-prep/OpenAI_Anthropic_Pack/` (local only since December 2026) |
 | `ai-system-design/12_stages_system_design.md` | `archive/ai-system-design/12_stages_system_design.md` |
 | `ai-system-design/INSTALL-CLAUDE-CODE.md` | `archive/ai-system-design/INSTALL-CLAUDE-CODE.md` |
 | `ai-system-design/INSTALL-CODEX.md` | `archive/ai-system-design/INSTALL-CODEX.md` |

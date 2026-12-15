@@ -242,7 +242,8 @@ export function buildTable(files = trackedFiles()) {
   claimTree(`${OLD_BEHAVIOURAL}/story_bank.md`, 'practice/behavioural/story_bank.md', 'practice', 'story bank')
   // Company prep, then the archive list of decision 5.
   claimTree(`${OLD_COMPANY_PREP}/Blitzy`, 'gitignored/company-prep/blitzy', 'company-prep', 'company pack')
-  for (const dir of [REFERENCE_LIBRARY, '06_Coding_Round_Prep', `${OLD_COMPANY_PREP}/OpenAI_Applied`, `${OLD_COMPANY_PREP}/OpenAI_Anthropic_Pack`, 'ai-system-design', 'test.md']) {
+  for (const pack of ['OpenAI_Applied', 'OpenAI_Anthropic_Pack']) claimTree(`${OLD_COMPANY_PREP}/${pack}`, `gitignored/company-prep/${pack}`, 'company-prep', 'company pack')
+  for (const dir of [REFERENCE_LIBRARY, '06_Coding_Round_Prep', 'ai-system-design', 'test.md']) {
     claimTree(dir, `archive/${dir}`, 'company-prep', 'archive (decision 5)')
   }
 
