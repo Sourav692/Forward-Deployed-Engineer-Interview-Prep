@@ -12,7 +12,7 @@ This file holds the rules that apply everywhere. Each area has its own `AGENTS.m
 
 ## Layout
 
-- Root folders mirror the site. `MOVED_PATHS.md` maps every old numbered `00_`–`10_` and `99_` path to its new one; only the gitignored `09_Study_Plans/` remains. Put new material in the folder matching its kind, not its source. Leave `CASE_STUDY_INDEX.md` and `rag-exercise-restructured.html` at the root as they are.
+- Root folders mirror the site. `MOVED_PATHS.md` maps every old numbered `00_`–`10_` and `99_` path to its new one; `09_Study_Plans/` is now the local-only `gitignored/Study_Plans/`. Put new material in the folder matching its kind, not its source. Leave `CASE_STUDY_INDEX.md` and `rag-exercise-restructured.html` at the root as they are.
 
 | Folder | What it holds | Area file |
 |---|---|---|
@@ -44,7 +44,7 @@ This file holds the rules that apply everywhere. Each area has its own `AGENTS.m
 - **Generated output is committed.** Builds in a shallow clone (Vercel, CI's e2e job) use the committed snapshot, because sync dates each page from git history. Commit a source change before syncing, or its page gets today's date.
 - **Ids never change.** Track, tab, scenario and lesson slug ids back URLs and the `fd:v1:*` localStorage progress keys. Labels may change. Track ids are unique site-wide.
 - **Company prep is private.** Company packs live only in `gitignored/company-prep/`, which is gitignored. Never commit one, sync one to the site or add the folder to `ALLOWED_ROOTS` in `site/src/lib/repo-paths.ts`. Some clones do not have the folder; do not create a substitute.
-- **Third-party and company content needs the owner's yes.** Synced output is committed and deployed publicly. If content is company-specific, references the purchased library in `09_Study_Plans/` (`LIBRARY_MAP.md`, `ROADMAP_7_DAY.md`, the condensed-plan spreadsheet) or derives from third-party material, stop and confirm with the user before wiring it in.
+- **Third-party and company content needs the owner's yes.** Synced output is committed and deployed publicly. If content is company-specific, references the purchased library in `gitignored/Study_Plans/` (`LIBRARY_MAP.md`, `ROADMAP_7_DAY.md`, the condensed-plan spreadsheet) or derives from third-party material, stop and confirm with the user before wiring it in.
 - **A moved or renamed source needs the matching path change** in `site/scripts/*.mjs` or `site/src/lib/curriculum.ts` in the same change. Move files with `repo-layout.mjs` (see [learn/AGENTS.md](learn/AGENTS.md)).
 - **All-caps tokens:** one used on 3+ pages goes in `GLOSSARY` or `NOT_ACRONYMS` in `site/src/lib/glossary.ts`, or `check:content` fails.
 - **Prose:** content follows the `no-ai-slop` rules and the style guide `.website_spec/reference/2026-09-27-content-architecture-and-editorial-style.md` (local only).
