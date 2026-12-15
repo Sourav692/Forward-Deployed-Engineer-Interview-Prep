@@ -21,7 +21,6 @@ This guide explains what each folder contributes to Forward-Deployed Engineer an
 | `05_FDE_Delivery_and_Scoping/` | Delivery and scoping questions | Scoping guide, delivery framework with a 60-minute interview script, cross-team delivery, the senior FDE day to day |
 | `archive/06_Coding_Round_Prep/` | AI-assisted coding round | 7-day roadmap, agent-loop mock and ledger drill with tests, rubric, prompt playbook |
 | `interview/final-week/` | Rapid recall before the interview | 18 review modules with memory cards, the roadmap, a rapid revision guide, a trigger-to-concept cheat sheet |
-| `company-prep/` | Company loops | The Blitzy pack (the OpenAI Applied and OpenAI / Anthropic packs are in `archive/08_Company_Specific_Prep/`) |
 | `09_Study_Plans/` | Study planning (local only) | Rankings of an external purchased library; gitignored |
 | `archive/99_Reference_Library/` | Background reading | External PDFs, sketchnotes and references |
 
