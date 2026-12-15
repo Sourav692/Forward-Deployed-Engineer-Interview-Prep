@@ -24,7 +24,8 @@
 export const PRACTICE_AREA = 'practice'
 export const INTERVIEW = 'interview'
 export const LEARN = 'learn'
-export const COMPANY_PREP = 'company-prep'
+/** Private: local only (gitignored), never synced to the site. Keep it out of ALLOWED_ROOTS. */
+export const COMPANY_PREP = 'gitignored/company-prep'
 export const STUDY_PLANS = '09_Study_Plans'
 export const SD_COURSE = 'courses/staff-ai-system-design'
 export const REFERENCE_LIBRARY = '99_Reference_Library'
@@ -60,7 +61,6 @@ export const ALLOWED_ROOTS = [
   `${CASEBOOK}/`,
   `${PRACTICE_AREA}/`,
   `${INTERVIEW}/`,
-  `${COMPANY_PREP}/`,
 ]
 
 /** Folders whose presence means the Learn sources are available. */

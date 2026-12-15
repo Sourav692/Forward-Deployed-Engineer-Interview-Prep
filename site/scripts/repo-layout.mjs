@@ -3,7 +3,8 @@
  * The repository layout move (plan .website_spec/status/in-progress/implementation_plan_repo-mirrors-site.md,
  * task RMS-04). Computes, from the curriculum and the sync data, where every content file
  * belongs in the site-shaped tree (learn/<group>/<track>/<module>/, casebook/<slug>/,
- * practice/, interview/<module>/, company-prep/, courses/, archive/), one area at a time.
+ * practice/, interview/<module>/, courses/, archive/), one area at a time. Company packs are
+ * private and live in the gitignored gitignored/company-prep/.
  *
  *   node scripts/repo-layout.mjs                      summary: counts per area, unplaced files, file counts
  *   node scripts/repo-layout.mjs --area <area>        the area's move table (old path → new path)
@@ -60,7 +61,7 @@ const CONTENT_ROOTS = [
   '08_Company_Specific_Prep', '10_AI_System_Design', '99_Reference_Library', 'ai-system-design', 'test.md',
 ]
 /** Folders of the new tree. A file already under one is never moved again. */
-const NEW_ROOTS = ['learn/', 'casebook/', 'practice/', 'interview/', 'company-prep/', 'archive/', 'courses/staff-ai-system-design/']
+const NEW_ROOTS = ['learn/', 'casebook/', 'practice/', 'interview/', 'gitignored/company-prep/', 'archive/', 'courses/staff-ai-system-design/']
 const RETIRED = 'archive/retired-sources'
 const STAFF_TRACK = 'staff-ai-system-design'
 
@@ -72,7 +73,7 @@ const AREAS = [
 ]
 /** The folder whose presence means an area has moved (`--check` enforces it from then on). */
 const AREA_ROOT = (area) =>
-  ({ casebook: 'casebook', practice: 'practice', 'company-prep': 'company-prep', interview: 'interview', [STAFF_TRACK]: `courses/${STAFF_TRACK}` })[area] ??
+  ({ casebook: 'casebook', practice: 'practice', 'company-prep': 'archive', interview: 'interview', [STAFF_TRACK]: `courses/${STAFF_TRACK}` })[area] ??
   `learn/${area}`
 /** Areas whose sources come from an import script: steps 16 and 17 move them by re-running it. */
 const IMPORTED = new Set(['ai-engineering', STAFF_TRACK])
@@ -240,7 +241,7 @@ export function buildTable(files = trackedFiles()) {
   claimTree(`${OLD_BEHAVIOURAL}/fde_competencies`, 'practice/behavioural', 'practice', 'worksheet')
   claimTree(`${OLD_BEHAVIOURAL}/story_bank.md`, 'practice/behavioural/story_bank.md', 'practice', 'story bank')
   // Company prep, then the archive list of decision 5.
-  claimTree(`${OLD_COMPANY_PREP}/Blitzy`, 'company-prep/blitzy', 'company-prep', 'company pack')
+  claimTree(`${OLD_COMPANY_PREP}/Blitzy`, 'gitignored/company-prep/blitzy', 'company-prep', 'company pack')
   for (const dir of [REFERENCE_LIBRARY, '06_Coding_Round_Prep', `${OLD_COMPANY_PREP}/OpenAI_Applied`, `${OLD_COMPANY_PREP}/OpenAI_Anthropic_Pack`, 'ai-system-design', 'test.md']) {
     claimTree(dir, `archive/${dir}`, 'company-prep', 'archive (decision 5)')
   }

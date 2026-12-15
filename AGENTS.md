@@ -21,7 +21,6 @@ This file holds the rules that apply everywhere. Each area has its own `AGENTS.m
 | `casebook/` | The 33 casebooks at `/design/<slug>` | [casebook/AGENTS.md](casebook/AGENTS.md) |
 | `practice/` | Worksheets, answer keys and the story bank | [practice/AGENTS.md](practice/AGENTS.md) |
 | `interview/` | Mock interviews and the final-week review | [interview/AGENTS.md](interview/AGENTS.md) |
-| `company-prep/` | Company packs (Blitzy, unpublished) | [company-prep/AGENTS.md](company-prep/AGENTS.md) |
 | `courses/rag-agents-engineering/` | The RAG & Agents Engineering course, published as the AI Engineering topic | [courses/rag-agents-engineering/AGENTS.md](courses/rag-agents-engineering/AGENTS.md) |
 | `courses/staff-ai-system-design/` | The Staff AI System Design course (Learn track T18) | [courses/staff-ai-system-design/AGENTS.md](courses/staff-ai-system-design/AGENTS.md) |
 | `archive/` | Files no page uses, and retired lesson sources | [archive/AGENTS.md](archive/AGENTS.md) |
@@ -44,6 +43,7 @@ This file holds the rules that apply everywhere. Each area has its own `AGENTS.m
 - **Generated files are never edited by hand.** `site/content/`, `site/public/fde-last-day-prep/`, `site/public/guides/rag/`, `site/public/diagrams/`, `learn/ai-engineering/`, `learn/ai-system-design/staff-ai-system-design/` and `site/src/lib/curriculum-index.ts` are written by scripts. Edit the source, then run the script. [ARCHITECTURE.md](ARCHITECTURE.md) lists which script writes which.
 - **Generated output is committed.** Builds in a shallow clone (Vercel, CI's e2e job) use the committed snapshot, because sync dates each page from git history. Commit a source change before syncing, or its page gets today's date.
 - **Ids never change.** Track, tab, scenario and lesson slug ids back URLs and the `fd:v1:*` localStorage progress keys. Labels may change. Track ids are unique site-wide.
+- **Company prep is private.** Company packs live only in `gitignored/company-prep/`, which is gitignored. Never commit one, sync one to the site or add the folder to `ALLOWED_ROOTS` in `site/src/lib/repo-paths.ts`. Some clones do not have the folder; do not create a substitute.
 - **Third-party and company content needs the owner's yes.** Synced output is committed and deployed publicly. If content is company-specific, references the purchased library in `09_Study_Plans/` (`LIBRARY_MAP.md`, `ROADMAP_7_DAY.md`, the condensed-plan spreadsheet) or derives from third-party material, stop and confirm with the user before wiring it in.
 - **A moved or renamed source needs the matching path change** in `site/scripts/*.mjs` or `site/src/lib/curriculum.ts` in the same change. Move files with `repo-layout.mjs` (see [learn/AGENTS.md](learn/AGENTS.md)).
 - **All-caps tokens:** one used on 3+ pages goes in `GLOSSARY` or `NOT_ACRONYMS` in `site/src/lib/glossary.ts`, or `check:content` fails.

@@ -9,7 +9,7 @@ design, delivery planning, production trade-offs, leadership, and interview exec
 
 ## What is included
 
-Folders mirror the site's areas: Learn, the casebook, practice, the interview area and company prep, plus the courses and an archive.
+Folders mirror the site's areas: Learn, the casebook, practice, and the interview area, plus the courses and an archive.
 
 Moved in December 2026: the numbered `00_` to `10_` and `99_` folders were reorganised into this layout and then deleted. [`MOVED_PATHS.md`](MOVED_PATHS.md) lists every old path and its new one, and `git log --follow <new path>` shows a file's history from before the move.
 
@@ -19,7 +19,6 @@ Moved in December 2026: the numbered `00_` to `10_` and `99_` folders were reorg
 | `casebook/` | The 33 five-section casebooks shown at /design, one folder per case, with its interview view in `interview-view/` |
 | `practice/` | Fill-in worksheets with answer keys: customer discovery (`discovery/`), system design (`system-design/`), and the behavioural worksheets and story bank (`behavioural/`) |
 | `interview/` | Mock interviews with scorecards and client simulations (`mock-interviews/`), and the final-week review: eighteen rapid-review modules, memory cards and the interview execution framework (`final-week/`) |
-| `company-prep/` | Company loops: the Blitzy pack in `blitzy/` |
 | `09_Study_Plans/` | Study-plan spreadsheets and coverage maps (local only, gitignored) |
 | `courses/rag-agents-engineering/` | RAG & Agents Engineering course: 14 parts, 46 modules and their notebooks; published on the site as the AI Engineering topic |
 | `courses/staff-ai-system-design/` | Staff AI System Design course: one enterprise AI platform grown from an MVP to a multi-region, staff-level architecture in 13 stages, with guides, browser labs, Python labs and ADRs (site track T18) |
@@ -44,8 +43,8 @@ npm run check:content
 npm run dev
 ```
 
-The site syncs its source material from `casebook/`, `practice/`, `learn/`,
-`interview/` and, when present locally, `company-prep/blitzy/`. Generated content under `site/content/` is committed because the
+The site syncs its source material from `casebook/`, `practice/`, `learn/`
+and `interview/`. Generated content under `site/content/` is committed because the
 Vercel project is rooted at `site/`.
 
 ## Versioning

@@ -667,7 +667,7 @@ export const MODULES: CurriculumModule[] = [
     interviewProbe: 'Live coding, refactor under tests',
     commonMistakes: ['No tests', 'blocking I/O in async code'],
     lessons: [],
-    holdNote: 'Company-specific prep is on hold. The only source is the Blitzy code-review drills in company-prep/blitzy; build later or mark Coming soon.',
+    holdNote: 'Company-specific prep is on hold. The only source is the Blitzy code-review drills in gitignored/company-prep/blitzy (local only); build later or mark Coming soon.',
     seeAlso: ['code-review-bug-drills'],
   },
   {
@@ -3283,7 +3283,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'code-review-bug-drills',
     title: 'Code Review Bug Drills (Round 1)',
-    source: 'company-prep/blitzy/01_Code_Review_Bug_Drills.md',
+    source: 'gitignored/company-prep/blitzy/01_Code_Review_Bug_Drills.md',
     home: 'company-loops',
     kind: 'live',
     publish: 'own',
@@ -8061,7 +8061,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'coverage-and-gaps',
     title: 'Blitzy FDE Prep — Repo Coverage vs. Gaps',
-    source: 'company-prep/blitzy/00_Coverage_And_Gaps.md',
+    source: 'gitignored/company-prep/blitzy/00_Coverage_And_Gaps.md',
     home: 'company-loops',
     kind: 'live',
     publish: 'own',
@@ -8069,7 +8069,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'blitzy-product-and-demo-brief',
     title: 'Blitzy Product, Autonomous Codegen & Demo Brief',
-    source: 'company-prep/blitzy/02_Blitzy_Product_And_Demo_Brief.md',
+    source: 'gitignored/company-prep/blitzy/02_Blitzy_Product_And_Demo_Brief.md',
     home: 'company-loops',
     kind: 'live',
     publish: 'own',
@@ -8077,7 +8077,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'questions-to-ask-interviewer',
     title: 'Questions to Ask the Blitzy Interviewer',
-    source: 'company-prep/blitzy/03_Questions_To_Ask_Interviewer.md',
+    source: 'gitignored/company-prep/blitzy/03_Questions_To_Ask_Interviewer.md',
     home: 'company-loops',
     kind: 'live',
     publish: 'own',
@@ -8085,7 +8085,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'incident-triage-and-customer-comms',
     title: 'Intermittent Failure Triage + Customer Comms (Round 1, P1)',
-    source: 'company-prep/blitzy/04_Incident_Triage_And_Customer_Comms.md',
+    source: 'gitignored/company-prep/blitzy/04_Incident_Triage_And_Customer_Comms.md',
     home: 'company-loops',
     kind: 'live',
     publish: 'own',
@@ -8093,7 +8093,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'cto-trust-and-vision-to-roadmap',
     title: 'CTO Trust + Exec Vision → Engineering Roadmap (Round 2, P1)',
-    source: 'company-prep/blitzy/05_CTO_Trust_And_Vision_To_Roadmap.md',
+    source: 'gitignored/company-prep/blitzy/05_CTO_Trust_And_Vision_To_Roadmap.md',
     home: 'company-loops',
     kind: 'live',
     publish: 'own',
@@ -8101,7 +8101,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'brownfield-integration-and-testing',
     title: 'Integrating a New Service into an Existing Stack + Testing Strategy (Round 1, P2)',
-    source: 'company-prep/blitzy/06_Brownfield_Integration_And_Testing.md',
+    source: 'gitignored/company-prep/blitzy/06_Brownfield_Integration_And_Testing.md',
     home: 'company-loops',
     kind: 'live',
     publish: 'own',
@@ -8109,7 +8109,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'enterprise-sdlc-agile-crossfunctional',
     title: 'Enterprise SDLC, Agile/Scrum & Cross-Functional Delivery (Round 2, P2)',
-    source: 'company-prep/blitzy/07_Enterprise_SDLC_Agile_CrossFunctional.md',
+    source: 'gitignored/company-prep/blitzy/07_Enterprise_SDLC_Agile_CrossFunctional.md',
     home: 'company-loops',
     kind: 'live',
     publish: 'own',
@@ -8117,7 +8117,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'scaling-spikes-and-graceful-degradation',
     title: 'Traffic Spikes & Graceful Degradation: One-Pager (Round 1)',
-    source: 'company-prep/blitzy/08_Scaling_Spikes_And_Graceful_Degradation.md',
+    source: 'gitignored/company-prep/blitzy/08_Scaling_Spikes_And_Graceful_Degradation.md',
     home: 'company-loops',
     kind: 'live',
     publish: 'own',
