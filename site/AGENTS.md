@@ -55,7 +55,7 @@ The site is meant to be the single place for AI Engineering and Forward Deployed
 ## Interview and Company Prep areas
 
 - The interview practice track (`interview-practice`: worksheets, mock interviews, final week) is not listed under `/learn`. Its pages live at `/interview/<module>/<lesson>`; `src/lib/curriculum-href.ts` (`AREA_TRACKS`) decides the URL and `next.config.ts` 308s the old `/learn/interview-practice/*` URLs. Track id and progress keys are unchanged.
-- Company Prep lives at `/company-prep`, currently an empty "coming soon" page. It is left out of the nav, the homepage and the sitemap until it has packs; the route stays so old module 16 URLs keep redirecting to it (see [company-prep/AGENTS.md](../company-prep/AGENTS.md)).
+- Company Prep lives at `/company-prep`, currently an empty "coming soon" page. It is left out of the nav, the homepage and the sitemap; the route stays so old module 16 URLs keep redirecting to it. The packs are private, in the gitignored `gitignored/company-prep/`: keep `COMPANY_PREP_PUBLISHED = false` in `scripts/sync-content.mjs`.
 
 ## Page layout (whole site)
 

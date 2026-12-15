@@ -150,16 +150,9 @@ Folder prefixes used below: `02_SD` = `02_System_Design_Case_Studies`, `03_PW` =
 | Enterprise RAG: 15–20 Minute Deep Dive | Timed project deep dive: hook, STAR narrative, governance, deployment, honest limits. | Project deep dive | `01_CT/FDE_Handbook/11_Telling_The_Story/stories/Enterprise_RAG_DeepDive_15-20min.md` |
 | Enterprise RAG: Conversational Guide | The same project as reusable story beats for an open-ended conversation. | Project deep dive | `01_CT/FDE_Handbook/11_Telling_The_Story/stories/Enterprise_RAG_Conversational_Guide.md` |
 
-## 11. Company-specific scenarios (Blitzy)
+## 11. Company-specific scenarios
 
-| Case study | One-line summary | Format | File path |
-|---|---|---|---|
-| Intermittent Failure Triage + Customer Comms | Triage an intermittent production failure and keep the customer informed. | Round 1 scenario | `company-prep/blitzy/04_Incident_Triage_And_Customer_Comms.md` |
-| CTO Trust + Exec Vision to Engineering Roadmap | Earn a customer CTO's trust and turn an executive vision into a roadmap. | Round 2 scenario | `company-prep/blitzy/05_CTO_Trust_And_Vision_To_Roadmap.md` |
-| Integrating a New Service into an Existing Stack | Brownfield integration of a new service plus its testing strategy. | Round 1 scenario | `company-prep/blitzy/06_Brownfield_Integration_And_Testing.md` |
-| Enterprise SDLC, Agile and Cross-Functional Delivery | Deliver inside a customer's enterprise SDLC with cross-functional teams. | Round 2 scenario | `company-prep/blitzy/07_Enterprise_SDLC_Agile_CrossFunctional.md` |
-| Traffic Spikes and Graceful Degradation | One-pager on surviving traffic spikes by degrading gracefully. | Round 1 scenario | `company-prep/blitzy/08_Scaling_Spikes_And_Graceful_Degradation.md` |
-| Final Round Mock Interview | Full final-round mock with scorecard. | Mock interview | `company-prep/blitzy/Final_Round/04_Final_Round_Mock_Interview.md` |
+Company packs are private and are not in this repository. The owner keeps them locally in `gitignored/company-prep/`.
 
 ## 12. Problem decomposition prompts
 

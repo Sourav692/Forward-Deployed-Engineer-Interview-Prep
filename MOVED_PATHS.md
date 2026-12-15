@@ -1079,28 +1079,7 @@ The repository was reorganised to mirror the site in December 2026. Each table l
 
 | Old path | New path |
 |---|---|
-| `08_Company_Specific_Prep/Blitzy/00_Coverage_And_Gaps.md` | `company-prep/blitzy/00_Coverage_And_Gaps.md` |
-| `08_Company_Specific_Prep/Blitzy/01_Code_Review_Bug_Drills.ipynb` | `company-prep/blitzy/01_Code_Review_Bug_Drills.ipynb` |
-| `08_Company_Specific_Prep/Blitzy/01_Code_Review_Bug_Drills.md` | `company-prep/blitzy/01_Code_Review_Bug_Drills.md` |
-| `08_Company_Specific_Prep/Blitzy/02_Blitzy_Product_And_Demo_Brief.md` | `company-prep/blitzy/02_Blitzy_Product_And_Demo_Brief.md` |
-| `08_Company_Specific_Prep/Blitzy/03_Questions_To_Ask_Interviewer.md` | `company-prep/blitzy/03_Questions_To_Ask_Interviewer.md` |
-| `08_Company_Specific_Prep/Blitzy/04_Incident_Triage_And_Customer_Comms.md` | `company-prep/blitzy/04_Incident_Triage_And_Customer_Comms.md` |
-| `08_Company_Specific_Prep/Blitzy/05_CTO_Trust_And_Vision_To_Roadmap.md` | `company-prep/blitzy/05_CTO_Trust_And_Vision_To_Roadmap.md` |
-| `08_Company_Specific_Prep/Blitzy/06_Brownfield_Integration_And_Testing.md` | `company-prep/blitzy/06_Brownfield_Integration_And_Testing.md` |
-| `08_Company_Specific_Prep/Blitzy/07_Enterprise_SDLC_Agile_CrossFunctional.md` | `company-prep/blitzy/07_Enterprise_SDLC_Agile_CrossFunctional.md` |
-| `08_Company_Specific_Prep/Blitzy/08_Scaling_Spikes_And_Graceful_Degradation.md` | `company-prep/blitzy/08_Scaling_Spikes_And_Graceful_Degradation.md` |
-| `08_Company_Specific_Prep/Blitzy/Final_Round/00_Final_Round_Runbook.md` | `company-prep/blitzy/Final_Round/00_Final_Round_Runbook.md` |
-| `08_Company_Specific_Prep/Blitzy/Final_Round/01_Engineering_Fit_And_Technical_Aptitude.md` | `company-prep/blitzy/Final_Round/01_Engineering_Fit_And_Technical_Aptitude.md` |
-| `08_Company_Specific_Prep/Blitzy/Final_Round/02_Ownership_Story_Workbook.md` | `company-prep/blitzy/Final_Round/02_Ownership_Story_Workbook.md` |
-| `08_Company_Specific_Prep/Blitzy/Final_Round/03_Executive_Communication_And_Scope.md` | `company-prep/blitzy/Final_Round/03_Executive_Communication_And_Scope.md` |
-| `08_Company_Specific_Prep/Blitzy/Final_Round/04_Final_Round_Mock_Interview.md` | `company-prep/blitzy/Final_Round/04_Final_Round_Mock_Interview.md` |
-| `08_Company_Specific_Prep/Blitzy/Final_Round/05_Blitzy_Migration_Evaluation_Quick_Reference.md` | `company-prep/blitzy/Final_Round/05_Blitzy_Migration_Evaluation_Quick_Reference.md` |
-| `08_Company_Specific_Prep/Blitzy/Final_Round/06_Technical_Aptitude_Mock_QA.md` | `company-prep/blitzy/Final_Round/06_Technical_Aptitude_Mock_QA.md` |
-| `08_Company_Specific_Prep/Blitzy/Final_Round/07_Blitzy_Video_Talking_Points.md` | `company-prep/blitzy/Final_Round/07_Blitzy_Video_Talking_Points.md` |
-| `08_Company_Specific_Prep/Blitzy/Final_Round/08_Ownership_Mock_QA.md` | `company-prep/blitzy/Final_Round/08_Ownership_Mock_QA.md` |
-| `08_Company_Specific_Prep/Blitzy/Final_Round/Mail.md` | `company-prep/blitzy/Final_Round/Mail.md` |
-| `08_Company_Specific_Prep/Blitzy/README.md` | `company-prep/blitzy/README.md` |
-| `08_Company_Specific_Prep/Blitzy/drills_verify.py` | `company-prep/blitzy/drills_verify.py` |
+| `08_Company_Specific_Prep/Blitzy/`, then `company-prep/blitzy/` | `gitignored/company-prep/blitzy/` (local only since December 2026) |
 | `99_Reference_Library/Callbacks/Callbacks in AI Agents — LangGraph + OpenAI Tutorial.pdf` | `archive/99_Reference_Library/Callbacks/Callbacks in AI Agents — LangGraph + OpenAI Tutorial.pdf` |
 | `99_Reference_Library/FDE_Interview_Book/3. GenAI_Architecture_Pattern.md` | `archive/99_Reference_Library/FDE_Interview_Book/3. GenAI_Architecture_Pattern.md` |
 | `99_Reference_Library/FDE_Interview_Book/Link.md` | `archive/99_Reference_Library/FDE_Interview_Book/Link.md` |

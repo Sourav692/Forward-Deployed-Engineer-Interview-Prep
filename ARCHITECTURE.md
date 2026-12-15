@@ -10,7 +10,7 @@ courses/rag-agents-engineering/  import:rag-theory, export script  ->  learn/ai-
 courses/staff-ai-system-design/  import:sd-course                  ->  learn/ai-system-design/staff-ai-system-design/,
                                                                        public/labs/system-design/
 learn/, practice/, interview/,   sync (sync-content.mjs, learn.mjs, -> site/content/ (+ manifest.json),
-casebook/, company-prep/         casebook and company-prep syncs)      public/diagrams/, public/fde-last-day-prep/
+casebook/                        casebook sync)                        public/diagrams/, public/fde-last-day-prep/
 site/src/lib/curriculum.ts       curriculum-index.ts (prebuild)    ->  site/src/lib/curriculum-index.ts
 site/content/ + site/src/        next build                        ->  Vercel deployment
 ```

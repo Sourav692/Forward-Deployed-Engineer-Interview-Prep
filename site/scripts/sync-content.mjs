@@ -41,9 +41,8 @@ const REPO_ROOT = resolve(SITE_DIR, '..')
 const SOURCE_ROOT = join(REPO_ROOT, PRACTICE_AREA)
 const OUT_DIR = join(SITE_DIR, 'content')
 const COMPANY_PREP_SNAPSHOT_DIR = join(SITE_DIR, '.company-prep-snapshot')
-// Company-oriented prep (module 16) is unpublished while its packs are reworked for the
-// Company Prep area (/company-prep). To publish it again, set this to true and the
-// module's `status` in src/lib/registry.ts back to 'live'.
+// Company packs (module 16) are private: their source is the gitignored gitignored/company-prep/.
+// Keep this false. Setting it to true copies them into site/content/, which is committed and public.
 const COMPANY_PREP_PUBLISHED = false
 const LEARN_SNAPSHOT_DIR = learnSnapshotDir(SITE_DIR)
 
