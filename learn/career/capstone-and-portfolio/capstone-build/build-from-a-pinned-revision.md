@@ -4,12 +4,12 @@
 
 ◷ 3 min
 
-A link to a branch is a promise that the code behind it will not change; branches break that promise. Build from the verified revision recorded below, and use the legacy revision only to trace where a lesson came from.
+A link to a branch is a promise that the code behind it will not change; branches break that promise. Build from the verified revision recorded below, and use the mapping table to translate any older path a lesson cites.
 
 > **What you'll learn**
 >
 > - Name the verified revision and why work starts from it.
-> - Tell the current implementation links from the legacy provenance links.
+> - Translate a legacy path into its current home.
 > - Update the pinned revision deliberately when the code is revalidated.
 
 ---
@@ -20,37 +20,35 @@ The companion repository is pinned to one verified revision: [`db71e98600bf98c14
 
 A claim can only be checked against code that holds still. When a lesson says a function and a test exist, they exist at this revision. Fork or check out the capstone at this revision, then record any later move.
 
-## Separate Current Links From Legacy Provenance
+## Translate Legacy Paths
 
-The projects were split out of a former monorepo on 29 September 2026. Links to the old `05_Projects/` and `06_Interview_Prep/` paths on `main` no longer work.
+The projects were split out of a former monorepo on 29 September 2026. That monorepo is now private, so you cannot open its `05_Projects/` and `06_Interview_Prep/` paths. Some lessons still cite them to record where their material came from.
 
-Some lessons were extracted from that monorepo at a frozen revision, [`d3cd0e5ea2c5f3c7609bc6d9b767bdff5bd19071`](https://github.com/Sourav692/AI-ENGINEERING-DEMYSTIFIED/tree/d3cd0e5ea2c5f3c7609bc6d9b767bdff5bd19071), dated 28 September 2026. Those paths are valid only at that revision.
-
-| Use | Revision | Example path |
+| Path you see | What it is | What to do |
 |---|---|---|
-| Building and learner-facing links | `db71e98` in the split repository | `projects/03_enterprise_realtime_capstones/01_enterprise_rag_platform/` |
-| Tracing where a lesson came from | `d3cd0e5` in the legacy monorepo | `05_Projects/Enterprise_RAG_Platform/` |
+| `projects/03_enterprise_realtime_capstones/01_enterprise_rag_platform/` | A current path in the companion repository | Open it at `db71e98` and build from it |
+| `05_Projects/Enterprise_RAG_Platform/` | The same project's old path in the private monorepo | Find its current path in [Choose a Capstone Project](choose-a-capstone-project.md) |
 
-Build only from the first row. Use the second only to verify historical source material.
+Build only from the first kind of path.
 
 ## Move the Pin Deliberately
 
-The FDE repository must not copy the companion projects into its own tree. When the companion code is revalidated, update the verified revision and the current links together, on purpose. Keep the legacy revision unchanged for traceability.
+The FDE repository must not copy the companion projects into its own tree. When the companion code is revalidated, update the verified revision and the current links together, on purpose.
 
-> **Warning: never build on a legacy path.** The legacy paths are valid only at the frozen revision. A capstone built on them inherits code that is no longer maintained.
+> **Warning: never build on a legacy path.** An old copy of that code is no longer maintained, and an interviewer cannot open the link to check your work.
 
-## Worked Example: Following an Old Link
+## Worked Example: Following an Old Path
 
-A candidate finds a lesson that cites `06_Interview_Prep/Handbook/01_LLM_Systems_Foundations/project/` and opens it on `main`. The link is dead.
+A candidate finds a lesson that cites `06_Interview_Prep/Handbook/01_LLM_Systems_Foundations/project/` and looks for it in the companion repository. The path is not there.
 
-They check the provenance table: that legacy path maps to tool-calling foundations and robust agents. The current home is `projects/01_foundational_projects/01_agent_tool_calling_foundations/` at the verified revision. They build from that path and keep the legacy one only as a citation. The pin turned a broken link into a two-step lookup.
+The legacy path covered tool-calling foundations and robust agents. The current home is `projects/01_foundational_projects/01_agent_tool_calling_foundations/` at the verified revision. They build from that path and cite it in their write-up.
 
 ---
 
 ## Key Takeaways
 
 - Build from the verified revision `db71e98`, verified on 3 October 2026, because claims are only checkable against code that holds still.
-- The split happened on 29 September 2026; legacy paths are valid only at `d3cd0e5`, for provenance.
+- Legacy `05_Projects/` and `06_Interview_Prep/` paths belong to a private monorepo. Translate them to a current path before you build.
 - Do not copy the projects into this repository; move the pin and the links together when the code is revalidated.
 
 ## Check Yourself
@@ -59,10 +57,10 @@ They check the provenance table: that legacy path maps to tool-calling foundatio
    A claim that a function and test exist is only verifiable against code that does not move.
 
 2. **A lesson cites `05_Projects/AI_Powered_Customer_Support/`. Where do you build from?**
-   `projects/02_retrieval_agent_projects/05_ai_powered_customer_support/` at the verified revision. The legacy path is for provenance only.
+   `projects/02_retrieval_agent_projects/05_ai_powered_customer_support/` at the verified revision. The legacy path points to a private repository.
 
 3. **What changes when the companion code is revalidated, and what stays?**
-   The verified revision and the current links are updated together. The legacy provenance revision stays unchanged.
+   The verified revision and the current links are updated together. The rule stays the same: build from one recorded revision.
 
 ## References
 

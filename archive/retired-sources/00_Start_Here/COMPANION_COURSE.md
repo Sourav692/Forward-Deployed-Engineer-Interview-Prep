@@ -26,7 +26,7 @@ old `05_Projects/` and `06_Interview_Prep/` paths on `main` no longer work.
 ## Frozen source provenance
 
 Some FDE lessons were extracted from the legacy monorepo at the immutable source
-revision [`d3cd0e5ea2c5f3c7609bc6d9b767bdff5bd19071`](https://github.com/Sourav692/AI-ENGINEERING-DEMYSTIFIED/tree/d3cd0e5ea2c5f3c7609bc6d9b767bdff5bd19071), dated 2026-09-28. These paths are valid
+revision `d3cd0e5ea2c5f3c7609bc6d9b767bdff5bd19071` (private repository), dated 2026-09-28. These paths are valid
 only at that revision and should be used to verify historical source material—not as
 the active implementation locations.
 
