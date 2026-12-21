@@ -55,7 +55,7 @@
 ## 01_mvp/04_think_like_a_staff_engineer.md
 
 - Each signal points at a boundary. A `401` with no row means identity, a `503` after a provider call with a `processing` row means final storage, and fast server timing with a slow client points at DNS, connection or TLS.
-- Record request ID, outcome, elapsed time, provider and database durations and usage, but never bearer tokens or raw prompts and answers. Compare provider attempts with completed commits to find gaps.
+- Record request ID, outcome, elapsed time, provider and database durations and usage, but never bearer tokens or raw prompts and answers. To count requests stuck in the external-call gap, subtract completed and failed commits from provider attempts and leave out requests still in flight.
 - Split a role into its own service only when its workload, team ownership or isolation requirement justifies the operational cost. One application keeps the acknowledgement contract easy to inspect, at the price of a shared failure domain.
 - Streaming improves time to first visible text but not total generation and persistence. Tokens sent before the answer commit must be labelled provisional, with a distinct saved-completion event and a history lookup after a disconnect.
 
@@ -109,7 +109,7 @@
 
 ## 03_enterprise_knowledge/02_learn_and_design.md
 
-- Ingestion makes two promises. Preserve immutable source bytes under a tenant, document and version identity, then publish a visible version only once every required passage is ready. A failure between them leaves an orphan object, never a half-built document.
+- Ingestion makes two promises. Preserve immutable source bytes under a tenant, document and version identity, then publish a visible version only once every required passage is ready. A failure between them can leave an orphan object, stored but not yet published, and must never expose a half-built document.
 - A repeated version with the same body is a no-op, and the same identity with different text is a conflict. An older event can never replace a newer published version or tombstone.
 - Lexical full-text search (SQLite FTS5 with BM25 ranking) is the baseline because supplier names, identifiers and explicit policy wording matter. Semantic or hybrid retrieval waits until an authorised relevance set shows which lexical misses matter.
 - Apply tenant, current-version, deleted-state and reader filters before the result limit, so restricted high-scoring hits cannot fill the final context. A prompt is not an access-control mechanism.
@@ -160,7 +160,7 @@
 
 - Stateless means no replica owns the only copy of session, operation or history state. Losing its expendable cache changes cost or latency, never correctness.
 - When p95 rises, find the waiting time before scaling. DB pool waits with low CPU suggest connection contention, provider waits with low CPU suggest dependency capacity, and a miss spike just after scaling may be warmup.
-- A high hit rate is not a safety metric, so also count rejected stale or forbidden cache lookups. If authoritative storage fails, return the established error path rather than promote stale cache contents into authority.
+- A high hit rate is not a safety metric, so also count rejected stale or forbidden cache lookups. If authoritative storage fails, return the established error or refusal rather than promote stale cache contents into authority.
 - Starting each new replica with its own copy of the SQLite file creates independent authorities for history, keys and worker leases. Migrate with a controlled writer cutover and reconciliation, not casual dual writes.
 
 ## 04_application_scaling/05_validate_and_carry_forward.md
@@ -180,7 +180,7 @@
 
 - Keep separate budgets for tenant requests, global requests, model tokens and concurrent provider calls. The guard checks them all and records the reservation in one transaction, and only a fresh `accepted` reservation authorises a provider call.
 - Reserve known input plus an upper bound on output tokens before generation. Release a concurrency slot only when termination is known, because a local timeout does not prove the provider stopped computing or billing.
-- Bound each tenant's queue, expire unstarted work past its deadline and carry one overall deadline through every hop. Retries keep the same operation key and a capped attempt count, with jittered backoff at one controlled layer.
+- Bound each tenant's queue, expire unstarted work past its deadline and carry one overall deadline through every hop. Retries keep the same operation key and a capped attempt count, with jittered backoff at one controlled layer. Never retry automatically after a timeout or other unknown outcome.
 - Weighted round-robin at 2:1:1 gives continuously backlogged tenants 50%, 25% and 25% of dispatches and skips empty queues. Equal job counts are not equal token shares when job sizes vary.
 
 ## 05_overload_fairness/03_observe_and_experiment.md
@@ -209,7 +209,7 @@
 - A tenant claim in a header such as `X-Tenant: A` is caller input, not authority. A gateway that forwards it as scope turns a guessed citation into cross-tenant access, and a model instruction cannot undo text already retrieved.
 - Revocation is a separate failure. A long-lived token or a cached allow can outlive the policy that removed Alice, so freshness has to be decided before any security product is chosen.
 - Returning sensitive text after a failed audit write leaves no durable disclosure record. A security audit is durable metadata about protected source IDs, not a raw prompt dump or an ordinary debug log.
-- Authentication, authorisation, delegated capability, data/control separation and security audit are distinct boundaries. A verified signature says who called, while current membership and resource policy say what that account may do now.
+- Authentication, authorisation, delegated capability, data and control separation and security audit are distinct boundaries. A verified signature says who called, while current membership and resource policy say what that account may do now.
 
 ## 06_enterprise_security/02_learn_and_design.md
 
@@ -222,13 +222,13 @@
 
 - Audit must commit before disclosure. That commitment records the decision and protected source references, but it does not prove the model call ran and is not atomic with it.
 - Revocation delay adds up across steps. With 20 seconds of source polling lag, five seconds of publication and 30 seconds of snapshot reuse, the worst case can approach 55 seconds, not 30.
-- At 100 protected retrievals a second and 400-byte events, raw audit payload is about 3.22 GiB a day and 96.6 GiB over 30 days. Logging full prompts would enlarge both storage and sensitive-data exposure.
+- At 100 protected retrievals a second and 400-byte events, raw audit payload is about 3.22 GiB a day and 96.6 GiB over 30 days. Do not log full prompts for incident visibility: that would enlarge both storage and sensitive-data exposure.
 - Identity and policy are independent gates. At a policy age of 30 seconds the toy policy expires and a valid signature still gets no context, and audit-before-disclosure makes audit availability part of the route's availability.
 
 ## 06_enterprise_security/04_think_like_a_staff_engineer.md
 
-- Measure authentication rejections by bounded reason, retired or unknown key rates, policy observation lag, epoch mismatches, cross-tenant attempts, audit commit failures and denied provider destinations. Protect audit read access so a support operator never inherits a platform-wide dump permission.
-- Internally, separate expired identity, missing membership, revoked document and stale policy as denial reasons. Externally, never confirm that another tenant's document exists.
+- Measure authentication rejections by bounded reason, retired or unknown key rates, policy observation lag, epoch mismatches, cross-tenant attempts, audit commit failures and denied provider destinations. Protect audit read access so a support operator must never inherit a platform-wide dump permission.
+- Internally, separate expired identity, missing membership, revoked document, and unavailable or stale policy as denial reasons. Externally, never confirm that another tenant's document exists.
 - A valid, unexpired signature does not authorise retrieval for a user removed yesterday. Membership, audience, policy epoch and resource access are checked separately, and stale or missing authority denies instead of promoting a cached allow.
 - Private subnets and mTLS do not replace per-resource checks. An allow audit event records a decision at a defined boundary and does not prove the provider processed the request once.
 
@@ -284,7 +284,7 @@
 ## 08_evaluation_releases/02_learn_and_design.md
 
 - A release bundle names the prompt template, retrieval configuration, index generation, model revision, security policy, dataset digest, evaluator and gate-policy version. A mutable alias such as "latest" is not evidence.
-- The teaching gate needs at least 95% case correctness, zero known safety violations, fixture p95 at most 2,000 ms and mean cost at most three units. Missing or duplicate cases and mismatched versions fail closed, and the controller accepts only `teaching-gate-v1`.
+- The teaching gate needs at least 95% case correctness, zero known safety violations, fixture p95 at most 2,000 ms and mean cost at most three units. Missing or duplicate cases, mismatched versions or invalid metrics fail the gate, and the controller accepts only `teaching-gate-v1`.
 - Known access or refusal violations block release even when a relaxed aggregate passes. Zero failures across eight authored cases does not prove zero production risk.
 - Canary assignment hashes `(tenant, user)` so it stays sticky. Promotion is a compare-and-swap on a durable pointer with an expected generation, so a stale command fails instead of overwriting a newer decision.
 
@@ -292,7 +292,7 @@
 
 - One wrong normal answer gives `7/8 × 100 = 87.5%` and fails the 95% gate. One foreign-tenant answer gives the same score but stays blocked at an 80% threshold because its safety count is one.
 - With one 3,000 ms label among seven 1,000 ms labels, nearest-rank p95 is rank `ceil(0.95×8)=8` and reports 3,000 ms. On so small a set p95 is the maximum, not a latency SLO.
-- Splitting 100 live requests a second between canary and stable still makes 100 calls. A 10% independent shadow adds about ten more, giving 110 before retries against the hypothetical 120-RPS provider budget.
+- Splitting 100 live requests a second between canary and stable still makes 100 calls. A 10% independent shadow adds about ten more, giving 110 before retries against a hypothetical provider budget of 120 requests a second.
 - Routing rollback controls future requests only. A committed canary answer keeps its original operation identity and is not erased or rerun with the old model.
 
 ## 08_evaluation_releases/04_think_like_a_staff_engineer.md
@@ -312,7 +312,7 @@
 ## 09_inference_gpu/01_understand_the_problem.md
 
 - A required data path, a reproducible model revision, rising time to first token at an unchanged request rate and long contexts filling memory are different reasons to change architecture. Each needs its own evidence.
-- Prefill reads the input once and decode produces each next token from prior attention state. The KV cache holds that key/value state and is inference state, never an authorisation or content cache.
+- Prefill reads the input once and decode produces each next token from prior attention state. The KV cache holds those cached keys and values and is inference state, never an authorisation or content cache.
 - Time to first token (TTFT) and inter-token latency (ITL) measure different things. Good first-token timing does not prove a saved success, and high aggregate throughput can coexist with poor per-user token latency.
 - The Model Gateway stays responsible for approved routes. An uncertain hosted call is never replaced with an automatic second call because another GPU or endpoint is free.
 
@@ -423,7 +423,7 @@
 
 - Separate a control plane that checks contracts and publishes configuration from regional data planes that serve requests. Choose regional platform services with versioned contracts, and reject one global request service for its blast radius and residency coupling.
 - Hard constraints such as residency and current access remove an option before weighted scoring, and no score rescues it. Route apply against the authority is a command, while showback usage is an event delivered at least once and deduplicated by event ID.
-- Route records live in each region's authority store. A cell verifies a signed generation, rejects unsigned or older ones, checks current eligibility because a signature proves origin and not permission, then applies it by compare-and-set (CAS).
+- Route records live in each region's authority store. A cell verifies a signed generation, rejects unsigned or older ones, checks current eligibility because a signature proves origin and not permission, then applies it by compare-and-swap (CAS).
 - An emergency rollback writes a new local generation N+2 carrying N's route, so a returning control plane's N+1 is refused as older. A manifest never supplies provider credentials, raw datasets or a destination URL, since server policy decides eligibility.
 
 ## 12_staff_platform/03_observe_and_experiment.md
