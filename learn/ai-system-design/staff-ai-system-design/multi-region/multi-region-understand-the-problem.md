@@ -3,11 +3,24 @@
 
 Alice in Tenant A now needs supplier content to stay within approved EU regions. A regional outage must not send her documents to the nearest healthy US endpoint. Tenant B has the same residency constraint. Tenant C has a separate US home. Recovery needs authorised data, current policy, one proven writer, and ready model capacity in the allowed geography.
 
-These are hypothetical customer requirements, not legal advice or cloud guarantees. Every time, rate, and dollar amount is a planning assumption. The local lab computes recovery eligibility, capacity, and usage economics; no regional services run. Estimated integrated study: six to eight hours.
+These are hypothetical customer requirements, not legal advice or cloud guarantees. Every time, rate, and dollar amount is a planning assumption. The local lab computes recovery eligibility, capacity, and usage economics. No regional services run. Estimated integrated study: six to eight hours.
+
+**In this part** you will:
+
+- list what the platform already guarantees before regions are added
+- see why a healthy endpoint in another region is not a safe failover
+- define residency and the two recovery objectives
+- see which modules this stage teaches and which it revisits
 
 ## Carry Forward Model and Data Lineage
 
-Read [T18.11](../fine-tuning/fine-tuning-understand-the-problem.md) and [its snapshot](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/staff-ai-system-design/stages/10-fine-tuning/architecture-after.md) before designing the change. Dataset versions, training jobs, checkpoints, candidate registry, evaluation, and approval now exist as architecture roles. The executable lifecycle fixture checks metadata only. T18.10's runtime still requires current source access, mandatory audit, approved model/route, finite budgets, and commit-before-saved-success. Durable jobs, tombstones, immutable caches, and unknown external outcomes remain intact.
+**What you need from earlier stages.** [T18.11](../fine-tuning/fine-tuning-understand-the-problem.md) and [its snapshot](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/staff-ai-system-design/stages/10-fine-tuning/architecture-after.md) add dataset versions, training jobs, checkpoints, a candidate registry, evaluation, and approval. Earlier guarantees still hold:
+
+- current source access and mandatory audit ([T18.7](../enterprise-security/enterprise-security-learn-and-design.md#lesson-make-current-policy-and-freshness-explicit))
+- approved, ready model routes ([T18.10](../inference-gpu/inference-gpu-learn-and-design.md#lesson-container-and-serving-lifecycle-at-design-depth))
+- finite request, token and slot budgets ([T18.6](../overload-fairness/overload-fairness-learn-and-design.md#lesson-token-buckets-and-slots-use-different-units))
+- commit-before-saved-success, durable jobs, and unknown external outcomes ([T18.3](../distributed-execution/distributed-execution-learn-and-design.md#lesson-claim-lease-and-completion))
+- tombstones and immutable caches ([T18.4](../enterprise-knowledge/enterprise-knowledge-learn-and-design.md#lesson-ingestion-has-two-different-promises))
 
 ```mermaid
 flowchart TD
@@ -21,11 +34,18 @@ Before diagram. One logical region has no demonstrated cross-region recovery. It
 
 ## Walk the Failure Before Adding Regions
 
-Suppose EU-primary stops responding after accepting Alice's operation. A global load balancer selects US because it is healthy. The request may violate placement policy, lack the exact approved adapter, read stale permission, or generate a second answer for an already charged operation. A health check cannot decide those questions.
+Suppose EU-primary stops responding after accepting Alice's operation. A global load balancer picks US because it is healthy. The request may break placement policy, lack the exact approved adapter, read stale permission, or generate a second answer for an already charged operation. A health check cannot decide those questions.
 
-Data residency means an approved placement constraint on specified data classes and processing. Here A/B content, source bodies, embeddings/indexes, prompts, outputs, training snapshots, adapters, and protected logs/backups stay in EU-primary or EU-secondary. A global directory contains opaque tenant handles and placement revisions only; authentication and access checks remain regional. Location of an HTTP endpoint does not establish the location of provider processing, logs, backups, or support access.
+**Data residency** is an approved placement constraint on named data classes and processing. For Tenants A and B, these stay in EU-primary or EU-secondary: content, source bodies, embeddings and indexes, prompts, outputs, training snapshots, adapters, and protected logs and backups. A global directory holds only opaque tenant handles and placement revisions. Authentication and access checks stay regional. An HTTP endpoint's location does not establish where a provider processes, logs, backs up, or gives support access.
 
-Two questions decide every recovery. How much recently saved work may Alice lose, and how long may she wait? As in [T18.8](../reliability-consistency/reliability-consistency-observe-and-experiment.md#lesson-worked-latency-and-reliability-budgets), the recovery point objective (RPO) bounds the first: the maximum acceptable data-loss window. The recovery time objective (RTO) bounds the second: the maximum time from incident start to validated customer success. Disaster recovery (DR) is the plan that meets both after a regional loss. Assume asynchronous result/source replication targets RPO ≤60 seconds and the RTO is 600 seconds. [AWS's recovery guidance](https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html) describes DR strategy trade-offs; our timings are independent illustrative budgets.
+**Two recovery objectives** decide every recovery, as in [T18.8](../reliability-consistency/reliability-consistency-observe-and-experiment.md#lesson-worked-latency-and-reliability-budgets):
+
+- The recovery point objective (RPO) bounds how much recently saved work Alice may lose.
+- The recovery time objective (RTO) bounds how long she may wait, from incident start to validated customer success.
+
+Disaster recovery (DR) is the plan that meets both after a regional loss. Assume asynchronous result and source replication targets RPO ≤60 seconds, and the RTO is 600 seconds. [AWS's recovery guidance](https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html) describes DR strategy trade-offs.
+
+**Go deeper:** [Residency, retention and deletion](/learn/fde-deploying-in-the-estate/security-reviews-and-compliance/residency-retention-and-deletion) builds the inventory of every copy that residency must cover. [Backups, RTO, RPO and restore drills](/learn/fde-deploying-in-the-estate/releases-cutover-and-recovery/backups-rto-rpo-and-restore-drills) chooses a recovery design from the two objectives.
 
 | Module | Treatment | Depth, evidence, and boundary |
 | --- | --- | --- |

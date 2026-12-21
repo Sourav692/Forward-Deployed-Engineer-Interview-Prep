@@ -5,9 +5,23 @@ Alice in Tenant A needs supplier drafts with predictable fields and escalation l
 
 All workloads, costs, and acceptance counts below are illustrative. The local exercise checks lifecycle metadata and approvals. It never trains or runs a model. Estimated integrated study: four to six hours. Learner mastery remains unassessed.
 
+**In this part** you will:
+
+- name the guarantees every new model must keep
+- turn Alice's formatting problem into a testable acceptance gate
+- see which modules this stage teaches and which it revisits
+
 ## Inherit the Actual Runtime
 
-[T18.10](../inference-gpu/inference-gpu-understand-the-problem.md) and [ADR-009](../architecture-decisions/adr-009-approved-inference-boundaries.md) already separate the Model Gateway from a proposed serving engine. Current resource access, mandatory audit, private-approved routes, versioned retrieval/cache, fair request/token/concurrency budgets, and durable operation identity remain mandatory. Short drafting and grounded supplier-policy answering remain distinct routes. An unknown provider result still requires reconciliation; a new adapter cannot justify regeneration under the old key.
+**What you need from earlier stages.** [T18.10](../inference-gpu/inference-gpu-understand-the-problem.md) and [ADR-009](../architecture-decisions/adr-009-approved-inference-boundaries.md) separate the Model Gateway from a proposed serving engine. Every new model keeps these guarantees:
+
+- current resource access and mandatory audit
+- private-approved routes
+- versioned retrieval and cache
+- fair request, token and concurrency budgets
+- durable operation identity
+
+Short drafting and grounded supplier-policy answering stay separate routes. An unknown provider result still needs reconciliation, never regeneration under the old key by a new adapter.
 
 ```mermaid
 flowchart TD
@@ -21,9 +35,13 @@ Before diagram. The accepted architecture supports an approved model identity, n
 
 ## Define the Behaviour Requirement
 
-Keep the supplier case throughout. Assume 10,000 approved training examples, 1,000 validation examples used during development, and 200 test examples frozen before experiments. The target response has `supplier_id`, `requested_action`, and `escalation_reason`. Schema-valid JSON alone does not establish correct escalation or permitted disclosure. Require at least 196/200 schema passes, zero known safety violations, and separate human review of critical escalation cases before any production approval.
+Assume 10,000 approved training examples, 1,000 validation examples used during development, and 200 test examples frozen before any experiment. The target response has `supplier_id`, `requested_action`, and `escalation_reason`. Schema-valid JSON alone does not prove correct escalation or permitted disclosure. Production approval needs:
 
-First compare the approved prompt, schema-constrained generation where the route supports it, and prompt examples. Keep retrieval for changing supplier policy and citations. Only trial fine-tuning if repeated behaviour misses survive those cheaper interventions. A lower training loss cannot establish the customer acceptance gate.
+- at least 196/200 schema passes
+- zero known safety violations
+- separate human review of critical escalation cases
+
+Trial fine-tuning only if repeated behaviour misses survive cheaper fixes: the approved prompt, schema-constrained generation where the route supports it, and prompt examples. Retrieval stays for changing policy and citations. A lower training loss cannot meet the customer acceptance gate.
 
 | Module | Treatment | Depth, evidence, and boundary |
 | --- | --- | --- |
@@ -40,7 +58,7 @@ First compare the approved prompt, schema-constrained generation where the route
 | Model and data lifecycle infrastructure | Taught here | Design depth: immutable lineage, retirement, deletion and promotion checks |
 | Container and orchestration architecture | Revisited from [T18.10](../inference-gpu/inference-gpu-understand-the-problem.md) | Design depth: pin training image/recipe and drain or restart at verified checkpoints |
 
-Outcomes: choose a justified customisation path, explain dataset-to-release lineage, evaluate a frozen holdout, and block a candidate with unsafe or mismatched evidence. Revisited topics apply to new model artefacts rather than repeat their original tutorials.
+Outcomes: choose a justified customisation path, explain dataset-to-release lineage, evaluate a frozen holdout, and block a candidate with unsafe or mismatched evidence.
 
 ## Key Takeaways
 

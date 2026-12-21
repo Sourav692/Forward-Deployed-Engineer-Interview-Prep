@@ -5897,9 +5897,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/ai-system-design/staff-ai-system-design/enterprise-overview/enterprise-overview-understand-the-problem.md",
-      "estMinutes": 7,
+      "estMinutes": 9,
       "href": "/learn/staff-ai-system-design/enterprise-overview/enterprise-overview-understand-the-problem",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "enterprise-overview-learn-and-design",
@@ -5911,7 +5911,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/enterprise-overview/enterprise-overview-learn-and-design.md",
       "estMinutes": 5,
       "href": "/learn/staff-ai-system-design/enterprise-overview/enterprise-overview-learn-and-design",
-      "updated": "2026-11-04"
+      "updated": "2026-12-21"
     },
     {
       "slug": "enterprise-overview-observe-and-experiment",
@@ -5921,9 +5921,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/ai-system-design/staff-ai-system-design/enterprise-overview/enterprise-overview-observe-and-experiment.md",
-      "estMinutes": 6,
+      "estMinutes": 7,
       "href": "/learn/staff-ai-system-design/enterprise-overview/enterprise-overview-observe-and-experiment",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "enterprise-overview-think-like-a-staff-engineer",
@@ -5933,9 +5933,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/ai-system-design/staff-ai-system-design/enterprise-overview/enterprise-overview-think-like-a-staff-engineer.md",
-      "estMinutes": 3,
+      "estMinutes": 4,
       "href": "/learn/staff-ai-system-design/enterprise-overview/enterprise-overview-think-like-a-staff-engineer",
-      "updated": "2026-11-04"
+      "updated": "2026-12-21"
     },
     {
       "slug": "enterprise-overview-validate-and-carry-forward",
@@ -5947,7 +5947,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/enterprise-overview/enterprise-overview-validate-and-carry-forward.md",
       "estMinutes": 4,
       "href": "/learn/staff-ai-system-design/enterprise-overview/enterprise-overview-validate-and-carry-forward",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "mvp-understand-the-problem",
@@ -5969,7 +5969,7 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/ai-system-design/staff-ai-system-design/mvp/mvp-learn-and-design.md",
-      "estMinutes": 11,
+      "estMinutes": 13,
       "href": "/learn/staff-ai-system-design/mvp/mvp-learn-and-design",
       "updated": "2026-12-21"
     },
@@ -5981,7 +5981,7 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/ai-system-design/staff-ai-system-design/mvp/mvp-observe-and-experiment.md",
-      "estMinutes": 10,
+      "estMinutes": 11,
       "href": "/learn/staff-ai-system-design/mvp/mvp-observe-and-experiment",
       "updated": "2026-12-21"
     },
@@ -6017,9 +6017,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/ai-system-design/staff-ai-system-design/distributed-execution/distributed-execution-understand-the-problem.md",
-      "estMinutes": 4,
+      "estMinutes": 5,
       "href": "/learn/staff-ai-system-design/distributed-execution/distributed-execution-understand-the-problem",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "distributed-execution-learn-and-design",
@@ -6029,9 +6029,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/ai-system-design/staff-ai-system-design/distributed-execution/distributed-execution-learn-and-design.md",
-      "estMinutes": 7,
+      "estMinutes": 8,
       "href": "/learn/staff-ai-system-design/distributed-execution/distributed-execution-learn-and-design",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "distributed-execution-observe-and-experiment",
@@ -6043,7 +6043,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/distributed-execution/distributed-execution-observe-and-experiment.md",
       "estMinutes": 6,
       "href": "/learn/staff-ai-system-design/distributed-execution/distributed-execution-observe-and-experiment",
-      "updated": "2026-11-04"
+      "updated": "2026-12-21"
     },
     {
       "slug": "distributed-execution-think-like-a-staff-engineer",
@@ -6055,7 +6055,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/distributed-execution/distributed-execution-think-like-a-staff-engineer.md",
       "estMinutes": 5,
       "href": "/learn/staff-ai-system-design/distributed-execution/distributed-execution-think-like-a-staff-engineer",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "distributed-execution-validate-and-carry-forward",
@@ -6067,7 +6067,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/distributed-execution/distributed-execution-validate-and-carry-forward.md",
       "estMinutes": 3,
       "href": "/learn/staff-ai-system-design/distributed-execution/distributed-execution-validate-and-carry-forward",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "enterprise-knowledge-understand-the-problem",
@@ -6077,9 +6077,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/ai-system-design/staff-ai-system-design/enterprise-knowledge/enterprise-knowledge-understand-the-problem.md",
-      "estMinutes": 4,
+      "estMinutes": 5,
       "href": "/learn/staff-ai-system-design/enterprise-knowledge/enterprise-knowledge-understand-the-problem",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "enterprise-knowledge-learn-and-design",
@@ -6089,9 +6089,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/ai-system-design/staff-ai-system-design/enterprise-knowledge/enterprise-knowledge-learn-and-design.md",
-      "estMinutes": 6,
+      "estMinutes": 7,
       "href": "/learn/staff-ai-system-design/enterprise-knowledge/enterprise-knowledge-learn-and-design",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "enterprise-knowledge-observe-and-experiment",
@@ -6103,7 +6103,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/enterprise-knowledge/enterprise-knowledge-observe-and-experiment.md",
       "estMinutes": 7,
       "href": "/learn/staff-ai-system-design/enterprise-knowledge/enterprise-knowledge-observe-and-experiment",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "enterprise-knowledge-think-like-a-staff-engineer",
@@ -6115,7 +6115,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/enterprise-knowledge/enterprise-knowledge-think-like-a-staff-engineer.md",
       "estMinutes": 5,
       "href": "/learn/staff-ai-system-design/enterprise-knowledge/enterprise-knowledge-think-like-a-staff-engineer",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "enterprise-knowledge-validate-and-carry-forward",
@@ -6127,7 +6127,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/enterprise-knowledge/enterprise-knowledge-validate-and-carry-forward.md",
       "estMinutes": 3,
       "href": "/learn/staff-ai-system-design/enterprise-knowledge/enterprise-knowledge-validate-and-carry-forward",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "application-scaling-understand-the-problem",
@@ -6137,9 +6137,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/ai-system-design/staff-ai-system-design/application-scaling/application-scaling-understand-the-problem.md",
-      "estMinutes": 4,
+      "estMinutes": 5,
       "href": "/learn/staff-ai-system-design/application-scaling/application-scaling-understand-the-problem",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "application-scaling-learn-and-design",
@@ -6151,7 +6151,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/application-scaling/application-scaling-learn-and-design.md",
       "estMinutes": 7,
       "href": "/learn/staff-ai-system-design/application-scaling/application-scaling-learn-and-design",
-      "updated": "2026-11-04"
+      "updated": "2026-12-21"
     },
     {
       "slug": "application-scaling-observe-and-experiment",
@@ -6163,7 +6163,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/application-scaling/application-scaling-observe-and-experiment.md",
       "estMinutes": 7,
       "href": "/learn/staff-ai-system-design/application-scaling/application-scaling-observe-and-experiment",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "application-scaling-think-like-a-staff-engineer",
@@ -6175,7 +6175,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/application-scaling/application-scaling-think-like-a-staff-engineer.md",
       "estMinutes": 5,
       "href": "/learn/staff-ai-system-design/application-scaling/application-scaling-think-like-a-staff-engineer",
-      "updated": "2026-11-04"
+      "updated": "2026-12-21"
     },
     {
       "slug": "application-scaling-validate-and-carry-forward",
@@ -6187,7 +6187,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/application-scaling/application-scaling-validate-and-carry-forward.md",
       "estMinutes": 3,
       "href": "/learn/staff-ai-system-design/application-scaling/application-scaling-validate-and-carry-forward",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "overload-fairness-understand-the-problem",
@@ -6197,9 +6197,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/ai-system-design/staff-ai-system-design/overload-fairness/overload-fairness-understand-the-problem.md",
-      "estMinutes": 5,
+      "estMinutes": 6,
       "href": "/learn/staff-ai-system-design/overload-fairness/overload-fairness-understand-the-problem",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "overload-fairness-learn-and-design",
@@ -6209,9 +6209,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/ai-system-design/staff-ai-system-design/overload-fairness/overload-fairness-learn-and-design.md",
-      "estMinutes": 7,
+      "estMinutes": 8,
       "href": "/learn/staff-ai-system-design/overload-fairness/overload-fairness-learn-and-design",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "overload-fairness-observe-and-experiment",
@@ -6223,7 +6223,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/overload-fairness/overload-fairness-observe-and-experiment.md",
       "estMinutes": 8,
       "href": "/learn/staff-ai-system-design/overload-fairness/overload-fairness-observe-and-experiment",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "overload-fairness-think-like-a-staff-engineer",
@@ -6235,7 +6235,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/overload-fairness/overload-fairness-think-like-a-staff-engineer.md",
       "estMinutes": 5,
       "href": "/learn/staff-ai-system-design/overload-fairness/overload-fairness-think-like-a-staff-engineer",
-      "updated": "2026-11-04"
+      "updated": "2026-12-21"
     },
     {
       "slug": "overload-fairness-validate-and-carry-forward",
@@ -6247,7 +6247,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/overload-fairness/overload-fairness-validate-and-carry-forward.md",
       "estMinutes": 3,
       "href": "/learn/staff-ai-system-design/overload-fairness/overload-fairness-validate-and-carry-forward",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "enterprise-security-understand-the-problem",
@@ -6259,7 +6259,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/enterprise-security/enterprise-security-understand-the-problem.md",
       "estMinutes": 5,
       "href": "/learn/staff-ai-system-design/enterprise-security/enterprise-security-understand-the-problem",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "enterprise-security-learn-and-design",
@@ -6269,9 +6269,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/ai-system-design/staff-ai-system-design/enterprise-security/enterprise-security-learn-and-design.md",
-      "estMinutes": 7,
+      "estMinutes": 8,
       "href": "/learn/staff-ai-system-design/enterprise-security/enterprise-security-learn-and-design",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "enterprise-security-observe-and-experiment",
@@ -6283,7 +6283,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/enterprise-security/enterprise-security-observe-and-experiment.md",
       "estMinutes": 6,
       "href": "/learn/staff-ai-system-design/enterprise-security/enterprise-security-observe-and-experiment",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "enterprise-security-think-like-a-staff-engineer",
@@ -6293,9 +6293,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/ai-system-design/staff-ai-system-design/enterprise-security/enterprise-security-think-like-a-staff-engineer.md",
-      "estMinutes": 4,
+      "estMinutes": 5,
       "href": "/learn/staff-ai-system-design/enterprise-security/enterprise-security-think-like-a-staff-engineer",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "enterprise-security-validate-and-carry-forward",
@@ -6307,7 +6307,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/enterprise-security/enterprise-security-validate-and-carry-forward.md",
       "estMinutes": 3,
       "href": "/learn/staff-ai-system-design/enterprise-security/enterprise-security-validate-and-carry-forward",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "reliability-consistency-understand-the-problem",
@@ -6319,7 +6319,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/reliability-consistency/reliability-consistency-understand-the-problem.md",
       "estMinutes": 5,
       "href": "/learn/staff-ai-system-design/reliability-consistency/reliability-consistency-understand-the-problem",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "reliability-consistency-learn-and-design",
@@ -6329,9 +6329,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/ai-system-design/staff-ai-system-design/reliability-consistency/reliability-consistency-learn-and-design.md",
-      "estMinutes": 7,
+      "estMinutes": 8,
       "href": "/learn/staff-ai-system-design/reliability-consistency/reliability-consistency-learn-and-design",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "reliability-consistency-observe-and-experiment",
@@ -6341,9 +6341,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/ai-system-design/staff-ai-system-design/reliability-consistency/reliability-consistency-observe-and-experiment.md",
-      "estMinutes": 6,
+      "estMinutes": 7,
       "href": "/learn/staff-ai-system-design/reliability-consistency/reliability-consistency-observe-and-experiment",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "reliability-consistency-think-like-a-staff-engineer",
@@ -6355,7 +6355,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/reliability-consistency/reliability-consistency-think-like-a-staff-engineer.md",
       "estMinutes": 5,
       "href": "/learn/staff-ai-system-design/reliability-consistency/reliability-consistency-think-like-a-staff-engineer",
-      "updated": "2026-11-04"
+      "updated": "2026-12-21"
     },
     {
       "slug": "reliability-consistency-validate-and-carry-forward",
@@ -6367,7 +6367,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/reliability-consistency/reliability-consistency-validate-and-carry-forward.md",
       "estMinutes": 3,
       "href": "/learn/staff-ai-system-design/reliability-consistency/reliability-consistency-validate-and-carry-forward",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "evaluation-releases-understand-the-problem",
@@ -6377,9 +6377,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/ai-system-design/staff-ai-system-design/evaluation-releases/evaluation-releases-understand-the-problem.md",
-      "estMinutes": 4,
+      "estMinutes": 5,
       "href": "/learn/staff-ai-system-design/evaluation-releases/evaluation-releases-understand-the-problem",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "evaluation-releases-learn-and-design",
@@ -6389,9 +6389,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/ai-system-design/staff-ai-system-design/evaluation-releases/evaluation-releases-learn-and-design.md",
-      "estMinutes": 7,
+      "estMinutes": 8,
       "href": "/learn/staff-ai-system-design/evaluation-releases/evaluation-releases-learn-and-design",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "evaluation-releases-observe-and-experiment",
@@ -6403,7 +6403,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/evaluation-releases/evaluation-releases-observe-and-experiment.md",
       "estMinutes": 6,
       "href": "/learn/staff-ai-system-design/evaluation-releases/evaluation-releases-observe-and-experiment",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "evaluation-releases-think-like-a-staff-engineer",
@@ -6415,7 +6415,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/evaluation-releases/evaluation-releases-think-like-a-staff-engineer.md",
       "estMinutes": 5,
       "href": "/learn/staff-ai-system-design/evaluation-releases/evaluation-releases-think-like-a-staff-engineer",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "evaluation-releases-validate-and-carry-forward",
@@ -6427,7 +6427,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/evaluation-releases/evaluation-releases-validate-and-carry-forward.md",
       "estMinutes": 3,
       "href": "/learn/staff-ai-system-design/evaluation-releases/evaluation-releases-validate-and-carry-forward",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "inference-gpu-understand-the-problem",
@@ -6439,7 +6439,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/inference-gpu/inference-gpu-understand-the-problem.md",
       "estMinutes": 5,
       "href": "/learn/staff-ai-system-design/inference-gpu/inference-gpu-understand-the-problem",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "inference-gpu-learn-and-design",
@@ -6449,9 +6449,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/ai-system-design/staff-ai-system-design/inference-gpu/inference-gpu-learn-and-design.md",
-      "estMinutes": 8,
+      "estMinutes": 9,
       "href": "/learn/staff-ai-system-design/inference-gpu/inference-gpu-learn-and-design",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "inference-gpu-observe-and-experiment",
@@ -6461,9 +6461,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/ai-system-design/staff-ai-system-design/inference-gpu/inference-gpu-observe-and-experiment.md",
-      "estMinutes": 7,
+      "estMinutes": 8,
       "href": "/learn/staff-ai-system-design/inference-gpu/inference-gpu-observe-and-experiment",
-      "updated": "2026-11-04"
+      "updated": "2026-12-21"
     },
     {
       "slug": "inference-gpu-think-like-a-staff-engineer",
@@ -6475,7 +6475,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/inference-gpu/inference-gpu-think-like-a-staff-engineer.md",
       "estMinutes": 5,
       "href": "/learn/staff-ai-system-design/inference-gpu/inference-gpu-think-like-a-staff-engineer",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "inference-gpu-validate-and-carry-forward",
@@ -6487,7 +6487,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/inference-gpu/inference-gpu-validate-and-carry-forward.md",
       "estMinutes": 3,
       "href": "/learn/staff-ai-system-design/inference-gpu/inference-gpu-validate-and-carry-forward",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "fine-tuning-understand-the-problem",
@@ -6499,7 +6499,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/fine-tuning/fine-tuning-understand-the-problem.md",
       "estMinutes": 4,
       "href": "/learn/staff-ai-system-design/fine-tuning/fine-tuning-understand-the-problem",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "fine-tuning-learn-and-design",
@@ -6509,9 +6509,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/ai-system-design/staff-ai-system-design/fine-tuning/fine-tuning-learn-and-design.md",
-      "estMinutes": 6,
+      "estMinutes": 7,
       "href": "/learn/staff-ai-system-design/fine-tuning/fine-tuning-learn-and-design",
-      "updated": "2026-11-04"
+      "updated": "2026-12-21"
     },
     {
       "slug": "fine-tuning-observe-and-experiment",
@@ -6523,7 +6523,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/fine-tuning/fine-tuning-observe-and-experiment.md",
       "estMinutes": 6,
       "href": "/learn/staff-ai-system-design/fine-tuning/fine-tuning-observe-and-experiment",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "fine-tuning-think-like-a-staff-engineer",
@@ -6533,9 +6533,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/ai-system-design/staff-ai-system-design/fine-tuning/fine-tuning-think-like-a-staff-engineer.md",
-      "estMinutes": 4,
+      "estMinutes": 5,
       "href": "/learn/staff-ai-system-design/fine-tuning/fine-tuning-think-like-a-staff-engineer",
-      "updated": "2026-11-04"
+      "updated": "2026-12-21"
     },
     {
       "slug": "fine-tuning-validate-and-carry-forward",
@@ -6547,7 +6547,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/fine-tuning/fine-tuning-validate-and-carry-forward.md",
       "estMinutes": 2,
       "href": "/learn/staff-ai-system-design/fine-tuning/fine-tuning-validate-and-carry-forward",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "multi-region-understand-the-problem",
@@ -6559,7 +6559,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/multi-region/multi-region-understand-the-problem.md",
       "estMinutes": 6,
       "href": "/learn/staff-ai-system-design/multi-region/multi-region-understand-the-problem",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "multi-region-learn-and-design",
@@ -6571,7 +6571,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/multi-region/multi-region-learn-and-design.md",
       "estMinutes": 13,
       "href": "/learn/staff-ai-system-design/multi-region/multi-region-learn-and-design",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "multi-region-observe-and-experiment",
@@ -6581,9 +6581,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/ai-system-design/staff-ai-system-design/multi-region/multi-region-observe-and-experiment.md",
-      "estMinutes": 11,
+      "estMinutes": 12,
       "href": "/learn/staff-ai-system-design/multi-region/multi-region-observe-and-experiment",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "multi-region-think-like-a-staff-engineer",
@@ -6593,9 +6593,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/ai-system-design/staff-ai-system-design/multi-region/multi-region-think-like-a-staff-engineer.md",
-      "estMinutes": 8,
+      "estMinutes": 9,
       "href": "/learn/staff-ai-system-design/multi-region/multi-region-think-like-a-staff-engineer",
-      "updated": "2026-11-04"
+      "updated": "2026-12-21"
     },
     {
       "slug": "multi-region-validate-and-carry-forward",
@@ -6607,7 +6607,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/multi-region/multi-region-validate-and-carry-forward.md",
       "estMinutes": 5,
       "href": "/learn/staff-ai-system-design/multi-region/multi-region-validate-and-carry-forward",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "staff-platform-understand-the-problem",
@@ -6619,7 +6619,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/staff-platform/staff-platform-understand-the-problem.md",
       "estMinutes": 6,
       "href": "/learn/staff-ai-system-design/staff-platform/staff-platform-understand-the-problem",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "staff-platform-learn-and-design",
@@ -6631,7 +6631,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/staff-platform/staff-platform-learn-and-design.md",
       "estMinutes": 11,
       "href": "/learn/staff-ai-system-design/staff-platform/staff-platform-learn-and-design",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "staff-platform-observe-and-experiment",
@@ -6643,7 +6643,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/staff-platform/staff-platform-observe-and-experiment.md",
       "estMinutes": 11,
       "href": "/learn/staff-ai-system-design/staff-platform/staff-platform-observe-and-experiment",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "staff-platform-think-like-a-staff-engineer",
@@ -6653,7 +6653,7 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/ai-system-design/staff-ai-system-design/staff-platform/staff-platform-think-like-a-staff-engineer.md",
-      "estMinutes": 19,
+      "estMinutes": 20,
       "href": "/learn/staff-ai-system-design/staff-platform/staff-platform-think-like-a-staff-engineer",
       "updated": "2026-12-21"
     },
@@ -6667,7 +6667,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/staff-platform/staff-platform-validate-and-carry-forward.md",
       "estMinutes": 5,
       "href": "/learn/staff-ai-system-design/staff-platform/staff-platform-validate-and-carry-forward",
-      "updated": "2026-11-04"
+      "updated": "2026-12-21"
     },
     {
       "slug": "adr-001-synchronous-mvp",
