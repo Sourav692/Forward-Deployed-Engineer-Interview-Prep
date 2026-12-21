@@ -37,6 +37,8 @@ Every heading, table row, worked number, diagram, checkpoint, design and sizing 
 
 Executed after the rewrite: `render_stage.py` rebuilt `guide.html`; `check_stage.py` passed (460 teaching blocks, five phases, coverage, links, three SVGs, complete flow data); `audit_stage.py --stage 11` passed its structural checks; the Python suite passed (14 tests) and the JavaScript worksheet passed its seven cases. Every site link was checked against the published lesson list. The stage ZIP was not rebuilt.
 
+An end-of-course review then corrected meaning drift, moved course rules out of Go deeper lines, simplified table cells and aligned shared formats across stages.
+
 ## Unchecked Boundaries
 
 Actual regions, DNS/private routing/provider geography, a real consensus authority store, lease or epoch enforcement in real stores, replication or acknowledged-state durability, measured loss bound at isolation, measured RPO/RTO, reserved GPU/provider capacity, actual usage invoices and production billing reconciliation are not checked. Prior stage integration and deployment limits remain. Trusted fixture metadata and eligibility booleans stand in for production services; successful local checks do not establish their truth in deployment. Load testing, real identity, security review, screen-reader usability, browsers other than Chromium and learner mastery remain unassessed. See the guide and ADR for stopping boundaries and deferred specialisations.

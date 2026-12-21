@@ -38,6 +38,8 @@ Every heading, table row, worked number, Mermaid block, checkpoint, interview pr
 
 Executed after the rewrite: `guide.html` was rebuilt with `tools/render_stage.py`; `tools/check_stage.py` passed; `audit_stage.py --stage 12` passed with structural evidence only; all 14 Python tests and the five deterministic JavaScript lab cases passed. Every site link was checked against the published lesson list. The stage ZIP was not rebuilt.
 
+An end-of-course review then corrected meaning drift, moved course rules out of Go deeper lines, simplified table cells and aligned shared formats across stages.
+
 ## Unchecked Boundaries
 
 Actual identity and ownership delegation, attested and version-bound shadow reports from a real comparison service, signed route distribution with real keys and a real pull loop, the staleness timer, a deployed regional authority store, regional policy and gateway integration, schema and data migration, remote writer fencing, real deployment and rollout, observed adoption and support savings, measured TCO, and customer or SLO outcomes. Prior stage integration and deployment limits remain. Trusted fixture metadata and eligibility booleans stand in for production services; successful local checks do not establish their truth in deployment. Load testing, security review, screen-reader usability with real assistive technology, Firefox and Safari rendering, Python below 3.12, and learner mastery remain unassessed.

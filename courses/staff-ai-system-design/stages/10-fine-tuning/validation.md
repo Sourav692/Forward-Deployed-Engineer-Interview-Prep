@@ -25,6 +25,8 @@ Every heading, table row, worked number, diagram, checkpoint, interview question
 
 Executed after the rewrite: `render_stage.py` rebuilt `guide.html`; `check_stage.py` passed (242 teaching blocks, five phases, coverage, links, three SVGs, complete flow data); `audit_stage.py --stage 10` passed its structural checks; the Python suite passed (8 tests) and the JavaScript worksheet passed its four cases. Every site link was checked against the published lesson list. The stage ZIP was not rebuilt.
 
+An end-of-course review then corrected meaning drift, moved course rules out of Go deeper lines, simplified table cells and aligned shared formats across stages.
+
 ## Unchecked Boundaries
 
 Actual training or inference, checkpoint/optimiser/random-state restore, durable jobs/storage, provider budget enforcement, real approval identity, registry attestation, deletion of learned parameters, and Stage 8/9 runtime integration. Prior stage integration/deployment limits remain. Trusted fixture metadata and eligibility booleans stand in for production services; successful local checks do not establish their truth in deployment. Load testing, real identity, security review, screen-reader usability and learner mastery remain unassessed. See the guide and ADR for stopping boundaries and deferred specialisations.

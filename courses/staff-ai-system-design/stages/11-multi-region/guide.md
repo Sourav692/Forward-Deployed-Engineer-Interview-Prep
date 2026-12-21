@@ -2,26 +2,26 @@
 
 Alice in Tenant A now needs supplier content to stay within approved EU regions. A regional outage must not send her documents to the nearest healthy US endpoint. Tenant B has the same residency constraint. Tenant C has a separate US home. Recovery needs authorised data, current policy, one proven writer, and ready model capacity in the allowed geography.
 
-These are hypothetical customer requirements, not legal advice or cloud guarantees. Every time, rate, and dollar amount is a planning assumption. The local lab computes recovery eligibility, capacity, and usage economics. No regional services run. Estimated integrated study: six to eight hours.
+These are hypothetical customer requirements, not legal advice or cloud guarantees. Every time, rate, and dollar amount is a planning assumption. The local lab computes recovery eligibility, capacity, and usage economics. No regional services run. Estimated study time: six to eight hours.
 
 ## 1. Understand the Problem
 
-**In this part** you will:
+**In this part:**
 
-- list what the platform already guarantees before regions are added
-- see why a healthy endpoint in another region is not a safe failover
-- define residency and the two recovery objectives
-- see which modules this stage teaches and which it revisits
+- List what the platform already guarantees before regions are added.
+- See why a healthy endpoint in another region is not a safe failover.
+- Define residency and the two recovery objectives.
 
 ### Carry Forward Model and Data Lineage
 
-**What you need from earlier stages.** [Stage 10](../10-fine-tuning/guide.md) and [its snapshot](../10-fine-tuning/architecture-after.md) add dataset versions, training jobs, checkpoints, a candidate registry, evaluation, and approval. Earlier guarantees still hold:
+**What you need from earlier stages.** [Stage 10](../10-fine-tuning/guide.html) and [its snapshot](../10-fine-tuning/architecture-after.md) add dataset versions, training jobs, checkpoints, a candidate registry, evaluation, and approval. Earlier guarantees still hold:
 
 - current source access and mandatory audit ([Stage 6](../06-enterprise-security/guide.html#make-current-policy-and-freshness-explicit))
 - approved, ready model routes ([Stage 9](../09-inference-gpu/guide.html#container-and-serving-lifecycle-at-d2))
 - finite request, token and slot budgets ([Stage 5](../05-overload-fairness/guide.html#token-buckets-and-slots-use-different-units))
-- commit-before-saved-success, durable jobs, and unknown external outcomes ([Stage 2](../02-distributed-execution/guide.html#claim-lease-and-completion))
-- tombstones and immutable caches ([Stage 3](../03-enterprise-knowledge/guide.html#ingestion-has-two-different-promises))
+- commit-before-saved-success ([Stage 1](../01-mvp/guide.html#schema-and-transaction-boundaries))
+- durable jobs and unknown external outcomes ([Stage 2](../02-distributed-execution/guide.html#claim-lease-and-completion))
+- tombstones ([Stage 3](../03-enterprise-knowledge/guide.html#ingestion-has-two-different-promises)) and immutable caches ([Stage 4](../04-application-scaling/guide.html#alternatives-for-scaling-and-caching))
 
 ```mermaid
 flowchart TD
@@ -37,9 +37,17 @@ Before diagram. One logical region has no demonstrated cross-region recovery. It
 
 Suppose EU-primary stops responding after accepting Alice's operation. A global load balancer picks US because it is healthy. The request may break placement policy, lack the exact approved adapter, read stale permission, or generate a second answer for an already charged operation. A health check cannot decide those questions.
 
-**Data residency** is an approved placement constraint on named data classes and processing. For Tenants A and B, these stay in EU-primary or EU-secondary: content, source bodies, embeddings and indexes, prompts, outputs, training snapshots, adapters, and protected logs and backups. A global directory holds only opaque tenant handles and placement revisions. Authentication and access checks stay regional. An HTTP endpoint's location does not establish where a provider processes, logs, backs up, or gives support access.
+**Data residency** is an approved placement constraint on named data classes and processing. For Tenants A and B, these stay in EU-primary or EU-secondary:
 
-**Two recovery objectives** decide every recovery, as in [Stage 7](../07-reliability-consistency/guide.md#worked-latency-and-reliability-budgets):
+- content and source bodies
+- embeddings and indexes
+- prompts and outputs
+- training snapshots and adapters
+- protected logs and backups.
+
+A global directory holds only opaque tenant handles and placement revisions. Authentication and access checks stay regional. An HTTP endpoint's location does not establish where a provider processes, logs, backs up, or gives support access.
+
+**Two recovery objectives** decide every recovery, as in [Stage 7](../07-reliability-consistency/guide.html#worked-latency-and-reliability-budgets):
 
 - The recovery point objective (RPO) bounds how much recently saved work Alice may lose.
 - The recovery time objective (RTO) bounds how long she may wait, from incident start to validated customer success.
@@ -50,63 +58,65 @@ Disaster recovery (DR) is the plan that meets both after a regional loss. Assume
 
 | Module | Treatment | Depth, evidence, and boundary |
 | --- | --- | --- |
-| 1.2 Estimation and capacity planning | Revisited from [Stage 1](../01-mvp/guide.md) | D3: separate RPS, tokens/minute, concurrency, and recovery timing |
-| 2.1 Networking fundamentals | Revisited from [Stage 1](../01-mvp/guide.md) | D2: DNS caching, ingress reachability, TLS and private endpoint boundaries |
-| 3.1 Distributed system fundamentals | Revisited from [Stage 7](../07-reliability-consistency/guide.md) | D3: one writer per tenant through a quorum lease and epoch fencing |
-| 5.1 Rate limiting and admission control | Revisited from [Stage 5](../05-overload-fairness/guide.md) | D3: admission follows the surviving regional dependency budget |
-| 5.4 Fair scheduling and workload prioritization | Revisited from [Stage 5](../05-overload-fairness/guide.md) | D2: retain tenant shares under degraded capacity |
-| 5.5 AI workload management | Revisited from [Stage 5](../05-overload-fairness/guide.md) | D3: reserve token and slot capacity, not just app replicas |
-| 7.2 AI gateway and provider management | Revisited from [Stage 9](../09-inference-gpu/guide.md) | D3: route only to eligible regional provider profiles before dispatch |
-| 8.1 Document ingestion and indexing | Revisited from [Stage 3](../03-enterprise-knowledge/guide.md) | D3: rebuild indexes from source copies checked against quorum-held versions and tombstones |
-| 8.3 Enterprise retrieval governance | Revisited from [Stage 6](../06-enterprise-security/guide.md) | D3: current policy authority remains required during recovery |
-| 9.1 LLM execution and inference fundamentals | Revisited from [Stage 9](../09-inference-gpu/guide.md) | D2: token phases and context mix affect regional slots |
-| 9.2 Model serving architecture | Revisited from [Stage 9](../09-inference-gpu/guide.md) | D2: warm model readiness differs from a running VM |
-| 9.3 Inference performance optimization | Revisited from [Stage 9](../09-inference-gpu/guide.md) | D1: optimisation changes require measured local evidence |
-| 10.3 GPU infrastructure and scheduling | Revisited from [Stage 9](../09-inference-gpu/guide.md) | D1: reserve accelerator availability within allowed geography |
-| 12.1 Scaling and traffic engineering | Revisited from [Stage 4](../04-application-scaling/guide.md) | D3: app headroom cannot hide provider bottlenecks |
-| 12.2 Resilience and fault tolerance | Revisited from [Stage 7](../07-reliability-consistency/guide.md) | D3: RPO/RTO runbook and explicit fail-closed cases |
-| 13.2 Enterprise AI security | Revisited from [Stage 6](../06-enterprise-security/guide.md) | D3: datasets, models, telemetry and egress follow residency policy |
-| 13.3 Multi-tenant platform design | Revisited from [Stage 6](../06-enterprise-security/guide.md) | D3: trusted per-tenant home/allowed-region policy |
-| 15.2 SRE and production operations | Revisited from [Stage 7](../07-reliability-consistency/guide.md) | D3: incident roles, promotion evidence and failback |
-| 15.3 Performance and incident diagnosis | Revisited from [Stage 7](../07-reliability-consistency/guide.md) | D3: separate route, authority, replica and model readiness failures |
-| 16.1 Container and orchestration architecture | Revisited from [Stage 9](../09-inference-gpu/guide.md) | D2: regional image/artifact pinning, readiness and drain |
+| 1.2 Estimation and capacity planning | Revisited from [Stage 1](../01-mvp/guide.html) | D3: separate requests per second (RPS), tokens/minute, concurrency, and recovery timing |
+| 2.1 Networking fundamentals | Revisited from [Stage 1](../01-mvp/guide.html) | D2: DNS caching, ingress reachability, TLS and private endpoint boundaries |
+| 3.1 Distributed system fundamentals | Revisited from [Stage 7](../07-reliability-consistency/guide.html) | D3: one writer per tenant through a quorum lease and epoch fencing |
+| 5.1 Rate limiting and admission control | Revisited from [Stage 5](../05-overload-fairness/guide.html) | D3: admission follows the surviving regional dependency budget |
+| 5.4 Fair scheduling and workload prioritization | Revisited from [Stage 5](../05-overload-fairness/guide.html) | D2: retain tenant shares under degraded capacity |
+| 5.5 AI workload management | Revisited from [Stage 5](../05-overload-fairness/guide.html) | D3: reserve token and slot capacity, not just app replicas |
+| 7.2 AI gateway and provider management | Revisited from [Stage 9](../09-inference-gpu/guide.html) | D3: route only to eligible regional provider profiles before dispatch |
+| 8.1 Document ingestion and indexing | Revisited from [Stage 3](../03-enterprise-knowledge/guide.html) | D3: rebuild indexes from source copies checked against quorum-held versions and tombstones |
+| 8.3 Enterprise retrieval governance | Revisited from [Stage 6](../06-enterprise-security/guide.html) | D3: current policy authority remains required during recovery |
+| 9.1 LLM execution and inference fundamentals | Revisited from [Stage 9](../09-inference-gpu/guide.html) | D2: token phases and context mix affect regional slots |
+| 9.2 Model serving architecture | Revisited from [Stage 9](../09-inference-gpu/guide.html) | D2: warm model readiness differs from a running VM |
+| 9.3 Inference performance optimization | Revisited from [Stage 9](../09-inference-gpu/guide.html) | D1: optimisation changes require measured local evidence |
+| 10.3 GPU infrastructure and scheduling | Revisited from [Stage 9](../09-inference-gpu/guide.html) | D1: reserve accelerator availability within allowed geography |
+| 12.1 Scaling and traffic engineering | Revisited from [Stage 4](../04-application-scaling/guide.html) | D3: app headroom cannot hide provider bottlenecks |
+| 12.2 Resilience and fault tolerance | Revisited from [Stage 7](../07-reliability-consistency/guide.html) | D3: RPO and RTO runbook and explicit fail-closed cases |
+| 13.2 Enterprise AI security | Revisited from [Stage 6](../06-enterprise-security/guide.html) | D3: datasets, models, telemetry and egress follow residency policy |
+| 13.3 Multi-tenant platform design | Revisited from [Stage 6](../06-enterprise-security/guide.html) | D3: trusted per-tenant home and allowed-region policy |
+| 15.2 SRE and production operations | Revisited from [Stage 7](../07-reliability-consistency/guide.html) | D3: incident roles, promotion evidence and failback |
+| 15.3 Performance and incident diagnosis | Revisited from [Stage 7](../07-reliability-consistency/guide.html) | D3: separate route, authority, replica and model readiness failures |
+| 16.1 Container and orchestration architecture | Revisited from [Stage 9](../09-inference-gpu/guide.html) | D2: regional image and artifact pinning, readiness and drain |
 | 16.2 Cloud networking and deployment | Taught at mapped depth | D2: residency hostnames, regional ingress, private routes, entry and deployment alternatives, and a request-trace design task |
 | 17.1 AI unit economics | Taught at mapped depth | D3: cost per successful workflow derived from attempts, tokens and rate, before and after a failover retry, with an attempt-keyed usage ledger |
-| 17.2 Infrastructure capacity planning | Taught at mapped depth | D2: regional peak and recovery capacity by app, tokens and slots; sizing alternatives and a quota sizing task |
+| 17.2 Infrastructure capacity planning | Taught at mapped depth | D2: regional peak and recovery capacity by app, tokens and slots. Sizing alternatives and a quota sizing task |
+
+Terms in this table are explained in Part 2.
 
 Outcomes: choose a regional boundary, quantify recovery and cost, diagnose an ineligible failover, and reconcile usage without equating retries to new customer value.
 
 ## 2. Learn and Design
 
-**In this part** you will:
+**In this part:**
 
-- place each tenant in a home region with a same-geography recovery target
-- prove that only one region writes a tenant's data, even during failover
-- trace the network path that keeps EU content in the EU, and choose its entry and deployment
-- decide which data needs the strongly consistent authority store
+- Place each tenant in a home region with a same-geography recovery target.
+- Prove that only one region writes a tenant's data, even during failover.
+- Trace the network path that keeps EU content in the EU, and choose its entry and deployment.
+- Decide which data needs the strongly consistent authority store.
 
 ### Compare Placement and Recovery Options
 
 | Option | Benefit | Cost or failure | Fit for this requirement |
 | --- | --- | --- | --- |
 | One region plus backups | Lowest live duplication | Restore and capacity acquisition may miss recovery target | Baseline if customers accept longer outage |
-| Tenant home region with same-geography warm secondary | Local writes and policy boundary; recovery capacity partly running | Replication lag, reserved capacity and promotion runbook | Choose for EU A/B |
-| Every region writes every tenant | Local writes in more locations | Conflict resolution, global identity/budgets, residency and split-writer risk | Reject without a demonstrated requirement |
-| Synchronous cross-region replication of tenant data | Less acknowledged-state loss when a quorum survives | Write latency on every request, partition availability and permitted-region constraints | Reject for bulk data; apply only to the small authority class below |
+| Tenant home region with same-geography warm secondary | Local writes and policy boundary. Recovery capacity partly running | Replication lag, reserved capacity and promotion runbook | Choose for EU Tenants A and B |
+| Every region writes every tenant | Local writes in more locations | Conflict resolution, global identity and budgets, residency and split-writer risk | Reject without a demonstrated requirement |
+| Synchronous cross-region replication of tenant data | Less acknowledged-state loss when a quorum survives | Write latency on every request, partition availability and permitted-region constraints | Reject for bulk data. Apply only to the small authority class below |
 
 A cell is a regional failure boundary containing enough application and data services to serve its assigned tenants. Tenant home placement chooses one writer region for each tenant. Different tenants can be active in different cells. That is not concurrent global writing of Alice's operation. Add EU-secondary as a warm recovery target with verified artifact and quota reservations. Tenant C stays in US-home. A/B have no permitted US failover under this scenario.
 
 ### Place Writer Authority Where It Survives
 
-Suppose EU-primary is cut off but still running. If EU-secondary also accepts Alice's writes, two regions change the same tenant's records and charge for the same operation. Recovery must prove that the old writer can no longer change anything before the new one starts. That proof is called fencing. Three tools from [Stage 2](../02-distributed-execution/guide.md#claim-lease-and-completion) and [Stage 7](../07-reliability-consistency/guide.md#choose-consistency-by-consequence) make it concrete, now for a tenant, not a job:
+Suppose EU-primary is cut off but still running. If EU-secondary also accepts Alice's writes, two regions change the same tenant's records and charge for the same operation. Recovery must prove that the old writer can no longer change anything before the new one starts. That proof is called fencing. Three tools from [Stage 2](../02-distributed-execution/guide.html#claim-lease-and-completion) and [Stage 7](../07-reliability-consistency/guide.html#choose-consistency-by-consequence) make it concrete, now for a tenant, not a job:
 
 - A lease is time-limited writer ownership. The writer renews it every 5 seconds here and loses it 20 seconds after the last renewal.
 - An epoch is a number that increases with every new lease. It is the fencing token: each write carries it, and a store rejects any write whose epoch is older than the newest it has seen.
 - A quorum is a majority of voters, here 2 of 3. Any two majorities share a voter, so two live leases cannot be granted at once.
 
-[ADR-013](../../architecture/decisions/ADR-013-regional-authority-and-route-generations.md) amends ADR-011's cell design to place this authority:
+[ADR-013](../../architecture/decisions/ADR-013-regional-authority-and-route-generations.md) amends [ADR-011](../../architecture/decisions/ADR-011-residency-aware-regional-cells.md)'s cell design to place this authority:
 
-- Tenant A/B policy, membership, model approval, deletion tombstone, source-version and writer-ownership records sit in an EU-only authority store.
+- Tenant A and B policy, membership, model approval, deletion tombstone, source-version and writer-ownership records sit in an EU-only authority store.
 - The store is consensus-replicated across EU-primary, EU-secondary, and a small EU witness location that holds votes, not content. Losing EU-primary leaves 2 of 3 voters in the EU.
 - Tenant C has the equivalent store in its US-home cell. No authority record leaves its tenant's region, and the global control plane holds only opaque placement.
 
@@ -137,7 +147,7 @@ After diagram. The US cell is a sibling destination for Tenant C, never a replic
 
 ### Specify the Network and Control Boundaries
 
-Alice's request crosses several network edges before a model sees it. Each edge can leak content or deliver it to the wrong region. Five terms name those edges. TLS and mutual TLS return from [Stage 1](../01-mvp/guide.md#networking-on-this-path) and [Stage 6](../06-enterprise-security/guide.md#protect-the-model-and-network-boundary):
+Alice's request crosses several network edges before a model sees it. Each edge can leak content or deliver it to the wrong region. Five terms name those edges. TLS and mutual TLS return from [Stage 1](../01-mvp/guide.html#networking-on-this-path) and [Stage 6](../06-enterprise-security/guide.html#protect-the-model-and-network-boundary):
 
 - Ingress is the regional entry point that accepts client traffic. Egress is any outbound path, such as a call to a model provider.
 - Transport Layer Security (TLS) encrypts a connection and proves the server's identity with a certificate. Where TLS ends is where content is first decrypted. Mutual TLS also proves the client's identity.
@@ -147,7 +157,7 @@ Follow the request in order:
 
 1. After sign-in, the trusted placement directory binds Tenant A to the EU hostname. That host resolves only to EU ingress, and its TLS key exists only there, so Alice reaches the EU wherever she is. The Domain Name System (DNS) then chooses only between EU-primary and EU-secondary ingress. Resolvers cache that answer for its time to live (TTL), so a switch reaches some clients late.
 2. EU ingress terminates TLS and strips caller-supplied identity headers.
-3. Ingress authenticates from the headers and resolves trusted placement before reading the body. A tenant not placed at this ingress is rejected. No body goes into redirects, URLs, or edge logs.
+3. Ingress authenticates the caller from the credential headers that remain and resolves trusted placement before reading the body. A tenant not placed at this ingress is rejected. No body goes into redirects, URLs, or edge logs.
 4. Inside the cell, services call each other over authenticated paths with scoped credentials. Private endpoints, firewall rules, private DNS, routes, and controlled egress must agree. Private connectivity reduces exposure but does not authorise a resource.
 5. Before dispatch, the Model Gateway checks the provider profile's processing and storage geography and the model's approval.
 
@@ -161,15 +171,15 @@ The global control plane publishes placement and approved templates, off each pr
 
 | Decision | Option | When it wins | Cost or failure |
 | --- | --- | --- | --- |
-| Regional entry | Residency hostnames: the EU host resolves only to EU ingress; DNS chooses within the EU | The endpoint enforces residency: the EU key exists only in EU ingress, wherever the user is | Clients must use their host; cached answers delay an EU-primary to EU-secondary switch by up to the TTL |
-| Regional entry | DNS geo-routing on one shared hostname | Lowest latency for users near their home region | Picks by the resolver's location, not the tenant: an A/B user resolving from the US reaches US ingress, where TLS ends. Nothing at entry enforces residency |
-| Regional entry | Anycast load balancer (one address announced from many edges; the network picks a nearby one) with EU-only edges for the EU host | One fixed address per residency and a switch without DNS caching | The provider's edge set and key placement enforce residency, so both need continuous audit; global configuration is a shared failure point |
-| Service exposure | Private endpoints for the Model Gateway, stores and provider | Default for cell-internal and provider paths | Private DNS and routes in every cell; harder to debug |
-| Service exposure | Public endpoint with mutual TLS | A partner that cannot join the private network | Internet-reachable; certificate rotation and allow-lists become the boundary |
-| Regional deployment | Rolling update within a cell | Small, backward-compatible changes | Old and new versions serve together; rollback is gradual |
-| Regional deployment | Blue/green within a cell: the new version runs beside the old, then traffic switches at once | Model Gateway or adapter changes that need a clean cut-over | Double capacity during the switch; the recovery reserve must cover both |
+| Regional entry | Residency hostnames: the EU host resolves only to EU ingress, and DNS chooses within the EU | The endpoint enforces residency: the EU key exists only in EU ingress, wherever the user is | Clients must use their host. Cached answers delay an EU-primary to EU-secondary switch by up to the TTL |
+| Regional entry | DNS geo-routing on one shared hostname | Lowest latency for users near their home region | Picks by the resolver's location, not the tenant: a Tenant A or B user resolving from the US reaches US ingress, where TLS ends. Nothing at entry enforces residency |
+| Regional entry | Anycast load balancer (one address announced from many edges, and the network picks a nearby one) with EU-only edges for the EU host | One fixed address per residency and a switch without DNS caching | The provider's edge set and key placement enforce residency, so both need continuous audit. Global configuration is a shared failure point |
+| Service exposure | Private endpoints for the Model Gateway, stores and provider | Default for cell-internal and provider paths | Private DNS and routes in every cell. Harder to debug |
+| Service exposure | Public endpoint with mutual TLS | A partner that cannot join the private network | Internet-reachable. Certificate rotation and allow-lists become the boundary |
+| Regional deployment | Rolling update within a cell | Small, backward-compatible changes | Old and new versions serve together. Rollback is gradual |
+| Regional deployment | Blue-green within a cell: the new version runs beside the old, then traffic switches at once | Model Gateway or adapter changes that need a clean cut-over | Double capacity during the switch. The recovery reserve must cover both |
 
-Choose residency hostnames, private endpoints, and blue/green for Model Gateway changes, one cell at a time.
+Choose residency hostnames, private endpoints, and blue-green for Model Gateway changes, one cell at a time.
 
 - Anycast with EU-only edges also enforces residency and wins when a customer needs one fixed address. It loses here because residency would rest on a provider's edge configuration.
 - Geo-routing on a shared hostname is rejected, because user location would decide where A/B content is decrypted.
@@ -181,7 +191,7 @@ Choose residency hostnames, private endpoints, and blue/green for Model Gateway 
 
 The EU hostname now resolves to EU-secondary ingress. It never resolves outside the EU. TLS ends there, and edge logs hold metadata only. Authentication and placement run on the headers. A Tenant C user at this ingress, or an A/B client misconfigured to call the US host, is rejected at that ingress before the body is read. The app service calls the Model Gateway over a private endpoint, which dispatches to an EU provider profile. Content is written only to the protected EU operation and audit stores.
 
-For the TTL, 5 seconds of update plus a 20-second TTL leaves 5 seconds of margin inside 30 seconds. A 60-second TTL misses the budget. A 20-second TTL triples DNS lookups compared with 60, and some resolvers ignore it, so measure convergence from client success. Ship the image blue/green inside EU-secondary, keeping the old version until readiness and approval checks pass.
+For the TTL, 5 seconds of update plus a 20-second TTL leaves 5 seconds of margin inside 30 seconds. A 60-second TTL misses the budget. A 20-second TTL triples DNS lookups compared with 60, and some resolvers ignore it, so measure convergence from client success. Ship the image blue-green inside EU-secondary, keeping the old version until readiness and approval checks pass.
 
 </details>
 
@@ -189,17 +199,20 @@ For the TTL, 5 seconds of update plus a 20-second TTL leaves 5 seconds of margin
 
 ### Assign Consistency by Data Class
 
-A replica's watermark is the point up to which it has applied every record, with no gaps ([Stage 7](../07-reliability-consistency/guide.md#checkpoint-1-a-large-sequence-can-hide-a-gap)).
+A replica's watermark is the point up to which it has applied every record, with no gaps ([Stage 7](../07-reliability-consistency/guide.html#checkpoint-1-a-large-sequence-can-hide-a-gap)).
 
 | Data class | Replication and recovery choice | Unsafe shortcut |
 | --- | --- | --- |
-| Policy, membership, writer lease and epoch, budget grants, model approval/withdrawal, release-bundle generation, alias-to-digest bindings, deletion tombstones and current source versions | EU authority store on the 2-of-3 EU quorum; promotion needs a new lease and a refused old epoch | Trusting a lagging copy for revocation, deletion, quota or a withdrawn adapter |
-| Committed result/history and operation keys | Async ordered log; loss bounded at isolation by last renewal + lease − watermark; inspect ambiguous operations | Treating missing post-failover row as proof no remote work happened |
-| Immutable source bodies, datasets, adapters and checkpoints | Copy by digest within geography; verify complete manifest before readiness | Loading a registry alias whose artifact is absent |
-| Index and immutable caches | Rebuild from source copies checked against the quorum's current versions and tombstones; keep live gates | Serving old search hits to bypass unavailable authority |
-| Usage and audit | Protected regional evidence keyed by tenant, operation and attempt; classification-aware aggregates | Counting a redelivered attempt twice or dropping failed-attempt spend |
+| Policy, membership, writer lease and epoch, budget grants, model approval and withdrawal, release-bundle generation, alias-to-digest bindings, deletion tombstones and current source versions | EU authority store on the 2-of-3 EU quorum. Promotion needs a new lease and a refused old epoch | Trusting a lagging copy for revocation, deletion, quota or a withdrawn adapter |
+| Committed result and history and operation keys | Async ordered log. Loss bounded at isolation by last renewal + lease − watermark. Inspect ambiguous operations | Treating missing post-failover row as proof no remote work happened |
+| Immutable source bodies, datasets, adapters and checkpoints | Copy by digest within geography. Verify complete manifest before readiness | Loading a registry alias whose artifact is absent |
+| Index and immutable caches | Rebuild from source copies checked against the quorum's current versions and tombstones. Keep live gates | Serving old search hits to bypass unavailable authority |
+| Usage and audit | Protected regional evidence keyed by tenant, operation and attempt. Classification-aware aggregates | Counting a redelivered attempt twice or dropping failed-attempt spend |
 
-Stage 10's approval and alias records are mutable trusted state. An adapter copied by digest may have been withdrawn since, so restore verifies the current approved generation from the authority store, not only the digest. Because tombstones sit there too, a deletion acknowledged inside the lag window survives promotion. Every delete pays quorum latency.
+Stage 10's approval and alias records are mutable trusted state. Keeping them, and the tombstones, in the authority store has two consequences:
+
+- An adapter copied by digest may have been withdrawn since. Restore verifies the current approved generation (Stage 8's counter that rises with each approval or pointer change) from the authority store, not only the digest.
+- A deletion acknowledged inside the lag window survives promotion. Every delete pays quorum latency.
 
 Async replication can lose acknowledged operation records within RPO, so automatic redispatch after failover is unsafe for the uncertain interval. Keep a recovery hold on affected operations and reconcile provider and external status using original identities. A zero-loss operation journal would need its own synchronous durability design and latency cost. This stage implements neither that journal nor the consensus protocol behind the authority store.
 
@@ -216,13 +229,13 @@ No. With 1 of 3 votes it cannot obtain a lease or read current policy. From EU-s
 
 ## 3. Observe and Experiment
 
-**In this part** you will:
+**In this part:**
 
-- trace promotion and then Alice's request, with three failure branches
-- add up recovery time and bound the data loss at isolation
-- size regional capacity under a token quota
-- work out cost per successful workflow, before and after a failover
-- run the recovery-eligibility lab and break it on purpose
+- Trace promotion and then Alice's request, with three failure branches.
+- Add up recovery time and bound the data loss at isolation.
+- Size regional capacity under a token quota.
+- Work out cost per successful workflow, before and after a failover.
+- Run the recovery-eligibility lab and break it on purpose.
 
 ### Request Walkthrough
 
@@ -264,13 +277,13 @@ Sequence diagram. The incident controller never talks to the client: promotion i
 
 | Step | Responsible component and input | Output and possible failure |
 | --- | --- | --- |
-| Detect | Incident controller receives health, error and probe evidence | Incident start and recovery clock; a false positive must not start a second writer |
-| Place | Trusted placement policy evaluates the proposed destination | EU-secondary for A/B; US-home or the failed EU-primary is rejected |
-| Fence | EU authority quorum grants epoch 8 after epoch 7's lease and drift margin; EU-secondary installs epoch 8 in its stores, then probes epoch 7 | Epoch 7 refused and EU-primary's stores quarantined, or blocked promotion |
+| Detect | Incident controller receives health, error and probe evidence | Incident start and recovery clock. A false positive must not start a second writer |
+| Place | Trusted placement policy evaluates the proposed destination | EU-secondary for A and B. US-home or the failed EU-primary is rejected |
+| Fence | EU authority quorum grants epoch 8 after epoch 7's lease and drift margin. EU-secondary installs epoch 8 in its stores, then probes epoch 7 | Epoch 7 refused and EU-primary's stores quarantined, or blocked promotion |
 | Restore | Regional recovery checks the loss bound at isolation, approval generation, audit and model digests | Ready cell or explicit missing prerequisite |
 | Route | EU ingress, reached through the EU hostname, authenticates Alice, scopes Tenant A and checks current policy | Forward to the epoch 8 writer, or unavailable with no US redirect |
-| Admit | Scheduler checks app, provider tokens, active slots and tenant shares | Bounded service; overload rejects or expires work |
-| Reconcile | Operation store and usage ledger inspect original operation and attempt IDs | Saved replay or recovery hold; no blind uncertain dispatch |
+| Admit | Scheduler checks app, provider tokens, active slots and tenant shares | Bounded service. Overload rejects or expires work |
+| Reconcile | Operation store and usage ledger inspect original operation and attempt IDs | Saved replay or recovery hold. No blind uncertain dispatch |
 
 ### Calculate Recovery and Capacity
 
@@ -281,7 +294,7 @@ Sequence diagram. The incident controller never talks to the client: promotion i
 - If a model takes 600 seconds to load, the plan becomes 780 seconds and misses the RTO. Overlap can reduce elapsed time only if demonstrated safely.
 - Measure incident start through validated customer success, not DNS update time alone.
 
-**Loss bound.** "Now minus last applied" grows during detection and passes 60 seconds by the end of the 60-second detection step. So bound the loss at isolation instead:
+**Loss bound.** The obvious measure, now minus the last applied record, keeps growing while you detect the outage. By the end of the 60-second detection step it is already over 60 seconds, so it cannot test the RPO. Bound the loss at the moment of isolation instead:
 
 1. Each lease renewal, every 5 seconds, is recorded in the authority quorum.
 2. EU-secondary's watermark marks what it has fully applied.
@@ -289,15 +302,15 @@ Sequence diagram. The incident controller never talks to the client: promotion i
 
 The loss bound is therefore last renewal + lease duration − watermark. For example, the last renewal is at 10:00:40 and the watermark is 10:00:25: 40 + 20 − 25 = 35 seconds, inside the 60-second RPO.
 
-- Adding one 5-second renewal interval instead fits only a crashed primary: a 45-second gap would pass at 50 seconds while a live writer could lose 65.
+- Why add the full 20-second lease, not one 5-second renewal interval? A crashed primary stops writing at once, so last renewal plus 5 seconds covers it. A primary that is cut off but still running keeps acknowledging writes until its lease ends. With a 45-second gap, the shorter rule gives 50 seconds and passes, while the real loss could reach 65 seconds and fail.
 - The bound is frozen at isolation, so detection time does not change it. It bounds the loss but does not measure what was lost.
 - An operator may escalate to customer-approved degraded recovery with explicitly revised objectives, but must not claim the original objective passed.
 
-**Capacity.** Assume A/B combined failover peak is 60 requests/second, each using 1,000 total budgeted tokens and a two-second active serving slot. Size three budgets separately:
+**Capacity.** Assume the combined failover peak for Tenants A and B is 60 requests per second (RPS), each using 1,000 total budgeted tokens and a two-second active serving slot. Size three budgets separately:
 
 1. App: a replica rated at an assumed 20 RPS planned at 70% supports 14 RPS, so ceil(60/14)=5 replicas.
 2. Provider: 60 ×1,000×60=3.6 million tokens/minute, plus the applicable request quota.
-3. Slots: Little's law, from [Stage 1](../01-mvp/guide.md#9-work-the-numbers-before-buying-capacity), says average work in progress equals arrival rate times time in the system (L = λW). Here 60×2=120 active slots, excluding queued work and tail headroom.
+3. Slots: Little's law, from [Stage 1](../01-mvp/guide.html#9-work-the-numbers-before-buying-capacity), says average work in progress equals arrival rate times time in the system (L = λW). Here 60×2=120 active slots, excluding queued work and tail headroom.
 
 All of them must fit. As in [Stage 4](../04-application-scaling/guide.html#calculate-three-budgets-in-the-same-units), app scaling cannot repair a 2-million-token/minute provider quota.
 
@@ -310,8 +323,8 @@ Assume EU-secondary's reserved provider quota is 2 million tokens/minute, below 
 | Sizing choice | Recovery behaviour | Cost | When it wins |
 | --- | --- | --- | --- |
 | Warm secondary at full peak | Serves 60 RPS immediately | Idle reserve for 3.6 million tokens/minute, 5 replicas and 120 slots | Strict RTO and no acceptable shedding |
-| Partial warm capacity with shedding | Serves what the quota admits; rejects the rest by tenant share | Lower reserve; customers see rejections | This stage's assumptions |
-| Scale on failover | Starts small and acquires capacity during the incident | Lowest idle cost; acquisition and model load may exceed the RTO | Longer RTO or spare regional supply |
+| Partial warm capacity with shedding | Serves what the quota admits. Rejects the rest by tenant share | Lower reserve. Customers see rejections | This stage's assumptions |
+| Scale on failover | Starts small and acquires capacity during the incident | Lowest idle cost. Acquisition and model load may exceed the RTO | Longer RTO or spare regional supply |
 
 **Sizing task.** With the 2-million-token quota and 1,000 tokens per request, what request rate can EU-secondary admit? How many replicas and active slots does that need? How would you split it if Tenant A's contract share is 60% and Tenant B's is 40%?
 
@@ -403,12 +416,12 @@ Absence after possible replication loss does not prove no call occurred. Hold th
 
 ## 4. Think Like a Staff Engineer
 
-**In this part** you will:
+**In this part:**
 
-- assign who proves each part of a promotion
-- choose the signals that separate route, authority, replica and model failures
-- fail back to EU-primary without two writers
-- defend the design in five interview questions
+- Assign who proves each part of a promotion.
+- Choose the signals that separate route, authority, replica and model failures.
+- Fail back to EU-primary without two writers.
+- Defend the design in five interview questions.
 
 ### Own the Outage and Failback
 
@@ -430,7 +443,7 @@ Before failback:
 
 Do not reverse DNS while both regions accept writes. Rehearse quarterly under the hypothetical plan, and after replication, policy, networking, or model startup changes. Only a timed integrated exercise, not a tabletop pass, establishes RTO.
 
-**Go deeper:** [Failover, graceful degradation, and kill switches](https://forwarddeployedprep.com/learn/production-ai/scaling-and-reliability/failover-graceful-degradation-and-kill-switches) covers backup providers, degrading one layer at a time and rehearsing failure (here, a backup must also be an approved EU provider profile).
+**Go deeper:** [Failover, graceful degradation, and kill switches](https://forwarddeployedprep.com/learn/production-ai/scaling-and-reliability/failover-graceful-degradation-and-kill-switches) covers backup providers, degrading one layer at a time and rehearsing failure (here, a backup must also be an approved EU provider profile, and a call with an unknown outcome is reconciled, never sent to the backup).
 
 ### Interview 1: Why Not Global Active-Active?
 
@@ -438,9 +451,9 @@ Prompt: A/B need recovery and C needs a US home.
 
 Spoken answer: "I would place each tenant in an approved home cell with a same-geography recovery target: EU-primary and EU-secondary for A and B, US-home for C. Different tenants are active in different regions, but each tenant has one writer at a time. A lease and epoch from an EU-only 2-of-3 quorum enforce that. Global concurrent writes for one tenant would add conflict resolution, global policy freshness, shared quota and operation deduplication, and would copy A/B content outside the EU. My design costs recovery delay plus an idle EU reserve of $3,000 a month in our assumptions. I would accept multi-writer only for a measured local-write requirement with clear residency and ownership rules."
 
-Trade-off: one writer per tenant makes ownership provable but adds recovery delay and latency for distant users.
+**Trade-off:** one writer per tenant makes ownership provable but adds recovery delay and latency for distant users.
 
-Follow-up: If Tenant A opens an office in Singapore and its users complain about latency, what changes? Not the writer, and not the endpoint. Singapore users still call the EU hostname, whose TLS ends only in EU ingress, so their location never decides where content is decrypted. Faster service needs a new placement policy agreed with Tenant A. A read cache outside the EU would still be a copy of restricted content.
+**Changed constraint:** If Tenant A opens an office in Singapore and its users complain about latency, what changes? Not the writer, and not the endpoint. Singapore users still call the EU hostname, whose TLS ends only in EU ingress, so their location never decides where content is decrypted. Faster service needs a new placement policy agreed with Tenant A. A read cache outside the EU would still be a copy of restricted content.
 
 ### Interview 2: What Does a 600-Second Recovery Objective Mean?
 
@@ -448,9 +461,9 @@ Prompt: The route switches in thirty seconds but the model loads for ten minutes
 
 Spoken answer: "The RTO runs from incident start to validated customer success, not to the DNS change. Our plan is 60 seconds of detection, 30 of fencing, 180 of restore and model load, 30 of route convergence and 60 of validation. That is 360 seconds against a 600-second objective. The 30-second route switch is one substep. If the model takes ten minutes, the plan becomes 780 seconds and misses the RTO before traffic moves. I would report the missed objective, not relabel it. Then I would fix the binding resource: keep the approved adapter warm in EU-secondary, or agree a longer RTO with the customer. Safety gates still decide promotion, because a late but safe recovery beats a fast one with two writers."
 
-Trade-off: warm readiness costs idle capacity, which sits in the reserve line of the cost per success.
+**Trade-off:** warm readiness costs idle capacity, which sits in the reserve line of the cost per success.
 
-Follow-up: If the customer offers a smaller fallback model that loads in 60 seconds, what changes? The plan fits at 240 seconds. The fallback still needs its own approval, evaluation evidence and EU provider profile. It is a different release, not a faster copy.
+**Changed constraint:** If the customer offers a smaller fallback model that loads in 60 seconds, what changes? The plan fits at 240 seconds. The fallback still needs its own approval, evaluation evidence and EU provider profile.
 
 ### Interview 3: What Is the Cost Denominator?
 
@@ -458,9 +471,9 @@ Prompt: Finance reports cost per API request while customer completion falls.
 
 Spoken answer: "I would keep request and token costs for diagnosis, but the business denominator is successful customer workflows. Here 1,250,000 charged attempts at $0.004 cost $5,000. Add $17,500 of fixed infrastructure, reserve, networking and support, and 800,000 successes cost about $0.028 each. Dividing by the 1,000,000 accepted requests shows $0.0225 and hides that one in five failed. A failover month with 20,000 retried attempts adds $80 and no new successes. The ledger keys usage by tenant, operation and attempt, so a redelivered record counts once and a cross-region retry counts as extra spend. At zero successes, unit cost is undefined, not zero. I would investigate quality and retry amplification before buying more capacity."
 
-Trade-off: workflow attribution needs operation and attempt IDs on every usage record, which is more work than counting HTTP requests.
+**Trade-off:** workflow attribution needs operation and attempt IDs on every usage record, which is more work than counting HTTP requests.
 
-Follow-up: If the provider invoice arrives 30 days late and differs from the ledger, what changes? Record an adjustment against the original attempts with the invoice as evidence. Never silently replace the earlier figure, because the difference may reveal a duplicate or missing attempt.
+**Changed constraint:** If the provider invoice arrives 30 days late and differs from the ledger, what changes? Record an adjustment against the original attempts with the invoice as evidence. Never silently replace the earlier figure, because the difference may reveal a duplicate or missing attempt.
 
 ### Interview 4: How Do You Keep EU Content in EU?
 
@@ -468,9 +481,9 @@ Prompt: The primary region fails and a healthy US endpoint exists.
 
 Spoken answer: "I would enforce allowed processing and storage regions in trusted services: a residency hostname whose TLS ends only in EU ingress, a placement check that rejects other tenants before reading the body, scoped data paths, and approved EU provider profiles at the Model Gateway. Authority records stay in the EU too, on a quorum of EU-primary, EU-secondary and an EU witness. A healthy US endpoint is not a valid target for A or B, and neither is the failed EU-primary. If EU-secondary cannot get a lease from 2 of 3 voters or read current policy, I return unavailable and escalate, even if that misses the 600-second RTO."
 
-Trade-off: strict residency lowers availability during a wide EU outage.
+**Trade-off:** strict residency lowers availability during a wide EU outage.
 
-Follow-up: The customer wants one global address for all its users. What changes? A shared name with DNS geo-routing lets user location pick the ingress, so a traveller's request could be decrypted at US ingress. Decline it. Offer anycast with EU-only edges for the EU host: one fixed address per residency, at the cost of auditing the provider's edge set and key placement. One address for EU and US tenants together would decrypt before placement is known.
+**Changed constraint:** The customer wants one global address for all its users. What changes? A shared name with DNS geo-routing lets user location pick the ingress, so a traveller's request could be decrypted at US ingress. Decline it. Offer anycast with EU-only edges for the EU host: one fixed address per residency, at the cost of auditing the provider's edge set and key placement. One address for EU and US tenants together would decrypt before placement is known.
 
 ### Interview 5: How Much Recovery Capacity Do You Reserve?
 
@@ -478,17 +491,13 @@ Prompt: EU-secondary's provider quota is 2 million tokens/minute, and the A/B pe
 
 Spoken answer: "I would size each budget separately. The peak needs 3.6 million tokens a minute, five app replicas at 14 RPS each, and about 120 active slots by Little's law. A 2-million quota admits only about 33 RPS, so app replicas are not the bottleneck. I would choose partial warm capacity with shedding: admit 33 RPS split by contract share, roughly 20 for A and 13 for B. The other 27 RPS is rejected with a retry-after signal instead of queued. If customers need the full 60 RPS during recovery, I would raise the reserved quota, pay for it in the fixed reserve line, and rerun the cost per success. Scaling on failover is cheapest, but acquisition and model load can exceed the 600-second RTO."
 
-Trade-off: shedding keeps the reserve cost down but turns an outage into partial rejection for both tenants.
+**Trade-off:** shedding keeps the reserve cost down but turns an outage into partial rejection for both tenants.
 
-Follow-up: If Tenant B's contract guarantees full service during recovery, what changes? Reserve B's full share first, 24 RPS (40% of the 60 RPS peak), and give A the remaining 9 RPS of the 33 RPS, or buy more quota. The contract changes the split, not the quota.
+**Changed constraint:** If Tenant B's contract guarantees full service during recovery, what changes? Reserve B's full share first, 24 RPS (40% of the 60 RPS peak), and give A the remaining 9 RPS of the 33 RPS, or buy more quota.
 
 ## 5. Validate and Carry Forward
 
-**In this part** you will:
-
-- answer five recall questions before revealing the answers
-- revise with the 60-second card
-- pass the five exit gates, including the 17.1 build task
+**In this part:** Answer five recall questions, revise with the 60-second card and pass the five exit gates, including the build task.
 
 ### Recall and Exit Gates
 
@@ -524,14 +533,14 @@ Follow-up: If Tenant B's contract guarantees full service during recovery, what 
 
 Exit gates for this stage:
 
-1. Explain, in two minutes without notes, why a healthy US endpoint is ineligible for Tenant A and why 1 of 3 EU voters blocks promotion.
-2. Draw the after-architecture: residency hostnames, the US-home sibling, the EU authority quorum with its witness, async EU replication, the promotion gate and the fail-closed branch.
-3. Defend two alternatives with this stage's numbers: residency hostnames against an anycast load balancer with EU-only edges (16.2), and partial warm capacity against a full-peak reserve under the 2 million tokens/minute quota (17.2).
-4. Diagnose a failed promotion from an observable signal (an accepted epoch 7 probe, a loss bound over 60 seconds, or an approval generation mismatch) and name the mitigation.
-5. Build and debug the 17.1 slice (D3): run `labs/test_regions.py`, then add a test that asserts your 700,000-success prediction with `unit_cost`. Add `Ledger.adjust`, which appends a late-invoice adjustment against an existing attempt without changing its record and raises for an unknown attempt. Test that +500 micro-USD on attempt 2 keeps the original record and raises the total by 500. Explain each ledger result.
+- [ ] Explain, in two minutes without notes, why a healthy US endpoint is ineligible for Tenant A and why 1 of 3 EU voters blocks promotion.
+- [ ] Draw the after-architecture: residency hostnames, the US-home sibling, the EU authority quorum with its witness, async EU replication, the promotion gate and the fail-closed branch.
+- [ ] Defend two alternatives with this stage's numbers: residency hostnames against an anycast load balancer with EU-only edges, and partial warm capacity against a full-peak reserve under the 2 million tokens/minute quota.
+- [ ] Diagnose a failed promotion from an observable signal (an accepted epoch 7 probe, a loss bound over 60 seconds, or an approval generation mismatch) and name the mitigation.
+- [ ] Build and debug the unit-economics slice (D3): run `labs/test_regions.py`, then add a test that asserts your 700,000-success prediction with `unit_cost`. Add `Ledger.adjust`, which appends a late-invoice adjustment against an existing attempt without changing its record and raises for an unknown attempt. Test that +500 micro-USD on attempt 2 keeps the original record and raises the total by 500. Explain each ledger result.
 
 ### Evidence and Carry Forward
 
 The [architecture snapshot](architecture-after.md), [ADR-011](../../architecture/decisions/ADR-011-residency-aware-regional-cells.md) and [ADR-013](../../architecture/decisions/ADR-013-regional-authority-and-route-generations.md) record the change. ADR-013 amends ADR-011 with authority placement, endpoint residency, and fencing order. ADR-011's text is otherwise unchanged. Stage 12 inherits these regional cells, the EU authority quorum, model lineage, recovery gates, and explicit deployment gaps to define shared platform contracts and migration.
 
-Review after about one, seven, and 21 days. Stop when the five gates pass. These learner gates remain unassessed. Production controls described here are proposals unless the validation report records an executed check.
+Review after about one, seven, and 21 days. Stop when the five gates pass. Production controls described here remain proposals.
