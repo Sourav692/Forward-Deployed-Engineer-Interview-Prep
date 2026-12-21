@@ -7,10 +7,49 @@ Read this orientation before T18.2. Estimated study time: 25 to 35 minutes, incl
 
 **In this part:**
 
+- Plan your route through the twelve stages.
 - Name the people the platform serves and what each needs.
 - Tell apart the three paths in Alice's supplier workflow.
 - State the target's functional and non-functional requirements.
-- Plan your route through the twelve stages.
+
+## How to Read This Course
+
+Each stage adds one change that a new customer pressure forces. Read the stages in order, because each starts from the system the previous stage built:
+
+| Stage | The question it answers |
+| --- | --- |
+| [T18.2: Build the MVP](/learn/staff-ai-system-design/mvp/mvp-understand-the-problem) | How does Alice get a saved draft from supplied text that only she can reopen? |
+| [T18.3: Distributed Execution](/learn/staff-ai-system-design/distributed-execution/distributed-execution-understand-the-problem) | How does long work survive a closed browser or a crashed worker? |
+| [T18.4: Enterprise Knowledge](/learn/staff-ai-system-design/enterprise-knowledge/enterprise-knowledge-understand-the-problem) | How does Alice get an answer from current policy she is allowed to read? |
+| [T18.5: Scale the Application](/learn/staff-ai-system-design/application-scaling/application-scaling-understand-the-problem) | What changes when one application instance or data path is no longer enough? |
+| [T18.6: Handle Overload and Fair Scheduling](/learn/staff-ai-system-design/overload-fairness/overload-fairness-understand-the-problem) | How do Tenants A, B and C share finite model capacity fairly? |
+| [T18.7: Enterprise Security](/learn/staff-ai-system-design/enterprise-security/enterprise-security-understand-the-problem) | How are enterprise identity, isolation and data handling enforced on every request? |
+| [T18.8: Reliability and Consistency](/learn/staff-ai-system-design/reliability-consistency/reliability-consistency-understand-the-problem) | What does the platform report when a crash, stale copy or lost response hits mid-request? |
+| [T18.9: Production AI Quality and Releases](/learn/staff-ai-system-design/evaluation-releases/evaluation-releases-understand-the-problem) | How do you change a prompt or model without hurting supplier outcomes? |
+| [T18.10: Inference and GPU Infrastructure](/learn/staff-ai-system-design/inference-gpu/inference-gpu-understand-the-problem) | When is an approved hosted model enough, and when is self-hosting worth comparing? |
+| [T18.11: Fine-Tuning and Model Customisation](/learn/staff-ai-system-design/fine-tuning/fine-tuning-understand-the-problem) | When is a governed tuning trial justified, and how is it controlled? |
+| [T18.12: Global Multi-Region Platform](/learn/staff-ai-system-design/multi-region/multi-region-understand-the-problem) | How does data stay in approved regions while service still recovers from an outage? |
+| [T18.13: Staff-Level Platform Architecture](/learn/staff-ai-system-design/staff-platform/staff-platform-understand-the-problem) | How do several application teams reuse the platform safely? |
+
+Every stage has the same five parts: understand the problem, learn and design, observe and experiment, think like a Staff engineer, then validate and carry forward. Each part opens with an "In this part" list.
+
+**Depth tags.** Each topic has a target depth:
+
+- **Build depth**: explain it, choose between designs, build a representative slice, observe its failure and mitigate it.
+- **Design depth**: explain it, place it in the architecture and complete a small design exercise.
+- **Explain depth**: explain its purpose, its boundary, one example and one limitation.
+- **Awareness depth**: a short orientation, with a link for specialists.
+
+Each stage records its main design choice in an **architecture decision record (ADR)**: a one-page note of a design choice and its reasons.
+
+**"Go deeper" links are optional.** They point to lessons elsewhere on this site, or to official documentation, that cover a topic in more depth. The stage page alone is enough to pass its exit gates.
+
+**What can wait for a second pass:**
+
+- the "Go deeper" links
+- each lab's extension exercise, such as changing a setting and predicting which test fails
+- the "changed constraint" follow-up under each interview question
+- the reminders to review a stage again after a day, a week and three weeks
 
 ## The Customer and the People Using the Platform
 
@@ -90,45 +129,6 @@ The numbers are workload scenarios from different stages, not measurements of on
 A regional switch is complete only when permitted customer work succeeds, not when a route changes.
 
 **Go deeper:** [Define Working With SLIs and SLOs](/learn/production-ai/observability-and-diagnosis/define-working-with-slis-and-slos) shows how a latency target like this p95 is defined and measured.
-
-## How to Read This Course
-
-Each stage adds one change that a new customer pressure forces. Read the stages in order, because each starts from the system the previous stage built:
-
-| Stage | The question it answers |
-| --- | --- |
-| [T18.2: Build the MVP](/learn/staff-ai-system-design/mvp/mvp-understand-the-problem) | How does Alice get a saved draft from supplied text that only she can reopen? |
-| [T18.3: Distributed Execution](/learn/staff-ai-system-design/distributed-execution/distributed-execution-understand-the-problem) | How does long work survive a closed browser or a crashed worker? |
-| [T18.4: Enterprise Knowledge](/learn/staff-ai-system-design/enterprise-knowledge/enterprise-knowledge-understand-the-problem) | How does Alice get an answer from current policy she is allowed to read? |
-| [T18.5: Scale the Application](/learn/staff-ai-system-design/application-scaling/application-scaling-understand-the-problem) | What changes when one application instance or data path is no longer enough? |
-| [T18.6: Handle Overload and Fair Scheduling](/learn/staff-ai-system-design/overload-fairness/overload-fairness-understand-the-problem) | How do Tenants A, B and C share finite model capacity fairly? |
-| [T18.7: Enterprise Security](/learn/staff-ai-system-design/enterprise-security/enterprise-security-understand-the-problem) | How are enterprise identity, isolation and data handling enforced on every request? |
-| [T18.8: Reliability and Consistency](/learn/staff-ai-system-design/reliability-consistency/reliability-consistency-understand-the-problem) | What does the platform report when a crash, stale copy or lost response hits mid-request? |
-| [T18.9: Production AI Quality and Releases](/learn/staff-ai-system-design/evaluation-releases/evaluation-releases-understand-the-problem) | How do you change a prompt or model without hurting supplier outcomes? |
-| [T18.10: Inference and GPU Infrastructure](/learn/staff-ai-system-design/inference-gpu/inference-gpu-understand-the-problem) | When is an approved hosted model enough, and when is self-hosting worth comparing? |
-| [T18.11: Fine-Tuning and Model Customisation](/learn/staff-ai-system-design/fine-tuning/fine-tuning-understand-the-problem) | When is a governed tuning trial justified, and how is it controlled? |
-| [T18.12: Global Multi-Region Platform](/learn/staff-ai-system-design/multi-region/multi-region-understand-the-problem) | How does data stay in approved regions while service still recovers from an outage? |
-| [T18.13: Staff-Level Platform Architecture](/learn/staff-ai-system-design/staff-platform/staff-platform-understand-the-problem) | How do several application teams reuse the platform safely? |
-
-Every stage has the same five parts: understand the problem, learn and design, observe and experiment, think like a Staff engineer, then validate and carry forward. Each part opens with an "In this part" list.
-
-**Depth tags.** Each topic has a target depth:
-
-- **Build depth**: explain it, choose between designs, build a representative slice, observe its failure and mitigate it.
-- **Design depth**: explain it, place it in the architecture and complete a small design exercise.
-- **Explain depth**: explain its purpose, its boundary, one example and one limitation.
-- **Awareness depth**: a short orientation, with a link for specialists.
-
-Each stage records its main design choice in an **architecture decision record (ADR)**: a one-page note of a design choice and its reasons.
-
-**"Go deeper" links are optional.** They point to lessons elsewhere on this site, or to official documentation, that cover a topic in more depth. The stage page alone is enough to pass its exit gates.
-
-**What can wait for a second pass:**
-
-- the "Go deeper" links
-- each lab's extension exercise, such as changing a setting and predicting which test fails
-- the "changed constraint" follow-up under each interview question
-- the reminders to review a stage again after a day, a week and three weeks
 
 ## Key Takeaways
 
