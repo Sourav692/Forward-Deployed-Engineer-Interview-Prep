@@ -131,6 +131,23 @@ export default async function TrackPage({ params }: { params: Promise<Params> })
           </aside>
         )}
 
+        {track.slug === 'staff-ai-system-design' && (
+          <aside aria-label="How to read this course" className="mt-6 max-w-3xl rounded-lg border border-border bg-surface p-4 text-sm sm:p-5">
+            <p className="text-muted">
+              New here? Start with the short reading guide at the top of Stage 0. It shows the route through the
+              twelve stages, the time each takes, how the optional &quot;Go deeper&quot; links work and what can
+              wait for a second pass.
+            </p>
+            <div className="mt-3">
+              <TextLink
+                href={`${learnHref.track(track.slug)}/enterprise-overview/enterprise-overview-understand-the-problem#lesson-how-to-read-this-course`}
+              >
+                How to read this course
+              </TextLink>
+            </div>
+          </aside>
+        )}
+
         <StorageNotice />
 
         {isFlatTrack(track) ? (
