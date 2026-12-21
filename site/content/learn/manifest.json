@@ -6653,21 +6653,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/ai-system-design/staff-ai-system-design/staff-platform/staff-platform-think-like-a-staff-engineer.md",
-      "estMinutes": 11,
+      "estMinutes": 19,
       "href": "/learn/staff-ai-system-design/staff-platform/staff-platform-think-like-a-staff-engineer",
-      "updated": "2026-11-08"
-    },
-    {
-      "slug": "staff-platform-staff-interview-practice",
-      "title": "Staff-level platform architecture: staff interview practice",
-      "track": "staff-ai-system-design",
-      "module": "staff-platform",
-      "kind": "sync",
-      "publish": "own",
-      "source": "learn/ai-system-design/staff-ai-system-design/staff-platform/staff-platform-staff-interview-practice.md",
-      "estMinutes": 9,
-      "href": "/learn/staff-ai-system-design/staff-platform/staff-platform-staff-interview-practice",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "staff-platform-validate-and-carry-forward",

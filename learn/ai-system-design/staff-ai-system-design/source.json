@@ -1,6 +1,6 @@
 {
   "course": "courses/staff-ai-system-design",
-  "commit": "e5b94b2e34ff4053a87d3b0f12034e2c89786221",
+  "commit": "b9e4b70e186d1b1a9b2c371e078b7b0c3c382c92",
   "stages": [
     {
       "dir": "00-enterprise-overview",
@@ -333,10 +333,6 @@
         {
           "file": "staff-platform/staff-platform-think-like-a-staff-engineer.md",
           "title": "Staff-level platform architecture: think like a staff engineer"
-        },
-        {
-          "file": "staff-platform/staff-platform-staff-interview-practice.md",
-          "title": "Staff-level platform architecture: staff interview practice"
         },
         {
           "file": "staff-platform/staff-platform-validate-and-carry-forward.md",
