@@ -29,10 +29,87 @@ code,pre{font-family:var(--font-code)}code{font-size:.87em;overflow-wrap:anywher
 <section class="learning-phase"><h2 id="1-understand-the-problem">1. Understand the Problem</h2>
 <p><strong>In this part:</strong></p>
 <ul>
+<li>Plan your route through the twelve stages.</li>
 <li>Name the people the platform serves and what each needs.</li>
 <li>Tell apart the three paths in Alice's supplier workflow.</li>
 <li>State the target's functional and non-functional requirements.</li>
-<li>Plan your route through the twelve stages.</li>
+</ul>
+<h3 id="how-to-read-this-course">How to Read This Course</h3>
+<p>Each stage adds one change that a new customer pressure forces. Read the stages in order, because each starts from the system the previous stage built:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Overview table"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>The question it answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Stage"><a href="../01-mvp/guide.html">Stage 1: Build the MVP</a></td>
+<td data-label="The question it answers">How does Alice get a saved draft from supplied text that only she can reopen?</td>
+</tr>
+<tr>
+<td data-label="Stage"><a href="../02-distributed-execution/guide.html">Stage 2: Distributed Execution</a></td>
+<td data-label="The question it answers">How does long work survive a closed browser or a crashed worker?</td>
+</tr>
+<tr>
+<td data-label="Stage"><a href="../03-enterprise-knowledge/guide.html">Stage 3: Enterprise Knowledge</a></td>
+<td data-label="The question it answers">How does Alice get an answer from current policy she is allowed to read?</td>
+</tr>
+<tr>
+<td data-label="Stage"><a href="../04-application-scaling/guide.html">Stage 4: Scale the Application</a></td>
+<td data-label="The question it answers">What changes when one application instance or data path is no longer enough?</td>
+</tr>
+<tr>
+<td data-label="Stage"><a href="../05-overload-fairness/guide.html">Stage 5: Handle Overload and Fair Scheduling</a></td>
+<td data-label="The question it answers">How do Tenants A, B and C share finite model capacity fairly?</td>
+</tr>
+<tr>
+<td data-label="Stage"><a href="../06-enterprise-security/guide.html">Stage 6: Enterprise Security</a></td>
+<td data-label="The question it answers">How are enterprise identity, isolation and data handling enforced on every request?</td>
+</tr>
+<tr>
+<td data-label="Stage"><a href="../07-reliability-consistency/guide.html">Stage 7: Reliability and Consistency</a></td>
+<td data-label="The question it answers">What does the platform report when a crash, stale copy or lost response hits mid-request?</td>
+</tr>
+<tr>
+<td data-label="Stage"><a href="../08-evaluation-releases/guide.html">Stage 8: Production AI Quality and Releases</a></td>
+<td data-label="The question it answers">How do you change a prompt or model without hurting supplier outcomes?</td>
+</tr>
+<tr>
+<td data-label="Stage"><a href="../09-inference-gpu/guide.html">Stage 9: Inference and GPU Infrastructure</a></td>
+<td data-label="The question it answers">When is an approved hosted model enough, and when is self-hosting worth comparing?</td>
+</tr>
+<tr>
+<td data-label="Stage"><a href="../10-fine-tuning/guide.html">Stage 10: Fine-Tuning and Model Customization</a></td>
+<td data-label="The question it answers">When is a governed tuning trial justified, and how is it controlled?</td>
+</tr>
+<tr>
+<td data-label="Stage"><a href="../11-multi-region/guide.html">Stage 11: Global Multi-Region Platform</a></td>
+<td data-label="The question it answers">How does data stay in approved regions while service still recovers from an outage?</td>
+</tr>
+<tr>
+<td data-label="Stage"><a href="../12-staff-platform/guide.html">Stage 12: Staff-Level Platform Architecture</a></td>
+<td data-label="The question it answers">How do several application teams reuse the platform safely?</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every stage has the same five parts: understand the problem, learn and design, observe and experiment, think like a Staff engineer, then validate and carry forward. Each part opens with an "In this part" list.</p>
+<p><strong>Depth tags.</strong> Each topic has a target depth:</p>
+<ul>
+<li><strong>D3</strong>: explain it, choose between designs, build a representative slice, observe its failure and mitigate it.</li>
+<li><strong>D2</strong>: explain it, place it in the architecture and complete a small design exercise.</li>
+<li><strong>D1</strong>: explain its purpose, its boundary, one example and one limitation.</li>
+<li><strong>D0</strong>: a short orientation, with a link for specialists.</li>
+</ul>
+<p>Each stage records its main design choice in an <strong>architecture decision record (ADR)</strong>: a one-page note of a design choice and its reasons.</p>
+<p><strong>"Go deeper" links are optional.</strong> They point to lessons elsewhere on this site, or to official documentation, that cover a topic in more depth. The stage page alone is enough to pass its exit gates.</p>
+<p><strong>What can wait for a second pass:</strong></p>
+<ul>
+<li>the "Go deeper" links</li>
+<li>each lab's extension exercise, such as changing a setting and predicting which test fails</li>
+<li>the "changed constraint" follow-up under each interview question</li>
+<li>the reminders to review a stage again after a day, a week and three weeks</li>
 </ul>
 <h3 id="the-customer-and-the-people-using-the-platform">The Customer and the People Using the Platform</h3>
 <p>Employees need approved AI tools that keep confidential documents out of unmanaged services. The course follows one supplier workflow on a shared, multi-tenant Enterprise AI Platform. Terms used in the tables below:</p>
@@ -222,83 +299,6 @@ code,pre{font-family:var(--font-code)}code{font-size:.87em;overflow-wrap:anywher
 </table></div>
 <p>A regional switch is complete only when permitted customer work succeeds, not when a route changes.</p>
 <p><strong>Go deeper:</strong> <a href="https://forwarddeployedprep.com/learn/production-ai/observability-and-diagnosis/define-working-with-slis-and-slos">Define Working With SLIs and SLOs</a> shows how a latency target like this p95 is defined and measured.</p>
-<h3 id="how-to-read-this-course">How to Read This Course</h3>
-<p>Each stage adds one change that a new customer pressure forces. Read the stages in order, because each starts from the system the previous stage built:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Overview table"><table>
-<thead>
-<tr>
-<th>Stage</th>
-<th>The question it answers</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td data-label="Stage"><a href="../01-mvp/guide.html">Stage 1: Build the MVP</a></td>
-<td data-label="The question it answers">How does Alice get a saved draft from supplied text that only she can reopen?</td>
-</tr>
-<tr>
-<td data-label="Stage"><a href="../02-distributed-execution/guide.html">Stage 2: Distributed Execution</a></td>
-<td data-label="The question it answers">How does long work survive a closed browser or a crashed worker?</td>
-</tr>
-<tr>
-<td data-label="Stage"><a href="../03-enterprise-knowledge/guide.html">Stage 3: Enterprise Knowledge</a></td>
-<td data-label="The question it answers">How does Alice get an answer from current policy she is allowed to read?</td>
-</tr>
-<tr>
-<td data-label="Stage"><a href="../04-application-scaling/guide.html">Stage 4: Scale the Application</a></td>
-<td data-label="The question it answers">What changes when one application instance or data path is no longer enough?</td>
-</tr>
-<tr>
-<td data-label="Stage"><a href="../05-overload-fairness/guide.html">Stage 5: Handle Overload and Fair Scheduling</a></td>
-<td data-label="The question it answers">How do Tenants A, B and C share finite model capacity fairly?</td>
-</tr>
-<tr>
-<td data-label="Stage"><a href="../06-enterprise-security/guide.html">Stage 6: Enterprise Security</a></td>
-<td data-label="The question it answers">How are enterprise identity, isolation and data handling enforced on every request?</td>
-</tr>
-<tr>
-<td data-label="Stage"><a href="../07-reliability-consistency/guide.html">Stage 7: Reliability and Consistency</a></td>
-<td data-label="The question it answers">What does the platform report when a crash, stale copy or lost response hits mid-request?</td>
-</tr>
-<tr>
-<td data-label="Stage"><a href="../08-evaluation-releases/guide.html">Stage 8: Production AI Quality and Releases</a></td>
-<td data-label="The question it answers">How do you change a prompt or model without hurting supplier outcomes?</td>
-</tr>
-<tr>
-<td data-label="Stage"><a href="../09-inference-gpu/guide.html">Stage 9: Inference and GPU Infrastructure</a></td>
-<td data-label="The question it answers">When is an approved hosted model enough, and when is self-hosting worth comparing?</td>
-</tr>
-<tr>
-<td data-label="Stage"><a href="../10-fine-tuning/guide.html">Stage 10: Fine-Tuning and Model Customization</a></td>
-<td data-label="The question it answers">When is a governed tuning trial justified, and how is it controlled?</td>
-</tr>
-<tr>
-<td data-label="Stage"><a href="../11-multi-region/guide.html">Stage 11: Global Multi-Region Platform</a></td>
-<td data-label="The question it answers">How does data stay in approved regions while service still recovers from an outage?</td>
-</tr>
-<tr>
-<td data-label="Stage"><a href="../12-staff-platform/guide.html">Stage 12: Staff-Level Platform Architecture</a></td>
-<td data-label="The question it answers">How do several application teams reuse the platform safely?</td>
-</tr>
-</tbody>
-</table></div>
-<p>Every stage has the same five parts: understand the problem, learn and design, observe and experiment, think like a Staff engineer, then validate and carry forward. Each part opens with an "In this part" list.</p>
-<p><strong>Depth tags.</strong> Each topic has a target depth:</p>
-<ul>
-<li><strong>D3</strong>: explain it, choose between designs, build a representative slice, observe its failure and mitigate it.</li>
-<li><strong>D2</strong>: explain it, place it in the architecture and complete a small design exercise.</li>
-<li><strong>D1</strong>: explain its purpose, its boundary, one example and one limitation.</li>
-<li><strong>D0</strong>: a short orientation, with a link for specialists.</li>
-</ul>
-<p>Each stage records its main design choice in an <strong>architecture decision record (ADR)</strong>: a one-page note of a design choice and its reasons.</p>
-<p><strong>"Go deeper" links are optional.</strong> They point to lessons elsewhere on this site, or to official documentation, that cover a topic in more depth. The stage page alone is enough to pass its exit gates.</p>
-<p><strong>What can wait for a second pass:</strong></p>
-<ul>
-<li>the "Go deeper" links</li>
-<li>each lab's extension exercise, such as changing a setting and predicting which test fails</li>
-<li>the "changed constraint" follow-up under each interview question</li>
-<li>the reminders to review a stage again after a day, a week and three weeks</li>
-</ul>
 </section><section class="learning-phase"><h2 id="2-learn-and-design">2. Learn and Design</h2>
 <p><strong>In this part:</strong></p>
 <ul>
