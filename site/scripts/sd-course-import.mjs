@@ -94,7 +94,7 @@ const TOOLING_LEFT = /stage-state\.json|stage-plan\.md|validation\.md|coverage-s
 const BOOKKEEPING_SENTENCE = /first-teach|first-taught|completed coverage|study hours|\bAllow about \d/i
 const TAKEAWAYS_REL = 'site/sd-course-pages/key-takeaways.md'
 const DEPTH = ['awareness', 'explain', 'design', 'build']
-const SENTENCE_SPLIT = /(?<=[.!?])\s+(?=[A-Z[`])/
+const SENTENCE_SPLIT = /(?<=[.!?])\s+(?=[A-Z[`"])/
 
 // ------------------------------------------------------------------ text helpers
 
@@ -301,8 +301,13 @@ export function siteText(text) {
     .replace(/\bStage: (\d+)/g, (_, n) => `Module: ${stageCode(n)}`)
     .replace(/\bnot a Stage 13\b/g, 'not another module')
     .replace(/\bStages? (\d+)((?:(?:\s+(?:and|to|or)\s+|\s*[–-]\s*)\d+\b)*)/g, (_, first, rest) => stageCode(first) + rest.replace(/\d+/g, stageCode))
+    // Topic codes in brackets ("(2.2)", "(modules 1.1, 7.1 and 2.2)") are course bookkeeping.
+    .replace(/ \((?:modules? )?\d{1,2}\.[1-3](?:(?:,| and|, and) \d{1,2}\.[1-3])*\)/g, '')
+    // A depth word already beside its tag: "Build (D3)" and "D3 build task" say it once.
+    .replace(/\b(Awareness|Explain|Design|Build|awareness|explain|design|build) \(D[0-3]\)/g, '$1')
+    .replace(/\bD([0-3]) (awareness|explain|design|build)\b/g, (all, d, word) => (DEPTH[d] === word ? `${word} depth` : all))
     .replace(/\bD([0-3]):\s/g, (_, d) => `${capitalise(DEPTH[d])} depth: `)
-    .replace(/(^|\|\s*|[.!?]\s+)D([0-3])\b/g, (_, before, d) => `${before}${capitalise(DEPTH[d])} depth`)
+    .replace(/(^|\|\s*|[.!?]\s+|\*\*)D([0-3])\b/g, (_, before, d) => `${before}${capitalise(DEPTH[d])} depth`)
     .replace(/\bD([0-3])\b/g, (_, d) => `${DEPTH[d]} depth`)
 }
 
