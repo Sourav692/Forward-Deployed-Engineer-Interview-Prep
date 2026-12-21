@@ -25,16 +25,16 @@ code,pre{font-family:var(--font-code)}code{font-size:.87em;overflow-wrap:anywher
 <p>This is an educational design for a hypothetical customer. Every workload, latency, quota, retention and token figure below is an illustrative assumption. The executable lab runs a real local slice with fixture identity (fixed test users, not a real login) and a deterministic model. It does not deploy an enterprise service or call a hosted model.</p>
 <section class="learning-phase"><p>Before this lesson, read the <a href="../00-enterprise-overview/guide.html">Stage 0 overview</a> for the complete customer journey and target architecture. Then return here to build the first saved-draft path.</p>
 <h2 id="1-understand-the-problem">1. Understand the Problem</h2>
-<p><strong>In this part</strong> you will:</p>
+<p><strong>In this part:</strong></p>
 <ul>
-<li>turn Alice's request into five promises and seven testable requirements</li>
-<li>see which six topics this stage teaches, and at what depth</li>
-<li>watch the obvious design break, and fix it by moving one boundary</li>
+<li>Turn Alice's request into five promises and seven testable requirements.</li>
+<li>See which six topics this stage teaches, and at what depth.</li>
+<li>Watch the obvious design break, and fix it by moving one boundary.</li>
 </ul>
 <h3 id="1-before-this-stage">1. Before This Stage</h3>
 <p>From the Stage 0 overview you need only the customer journey and the target architecture. No system exists yet. There is no previous stage to inherit, no benchmark and no identity integration. Alice copies text into an unmanaged drafting tool and saves the result by hand. That workflow is a hypothetical starting point, not observed customer research.</p>
 <figure><svg class="before-diagram" viewBox="0 0 540 160" role="img" aria-labelledby="before-title before-desc"><defs><marker id="arrow-0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker></defs><title id="before-title">Before: a requirement and no system</title><desc id="before-desc">Alice needs a saved supplier draft. No API, adapter or database exists.</desc><rect class="node" x="20" y="25" width="175" height="100"/><text x="107" y="65">Alice, Tenant A</text><text x="107" y="93">Needs a saved draft</text><path class="flow" style="marker-end:url(#arrow-0)" d="M195 75H325"/><text x="260" y="54">requirement</text><rect class="node" x="330" y="25" width="190" height="100"/><text x="425" y="65">No platform yet</text><text x="425" y="93">No prior stage</text></svg><figcaption>Before: a customer outcome without an application.</figcaption></figure>
-<p>Before diagram. Text alternative: Alice has a requirement; the platform has no implemented components.</p>
+<p>Before diagram. Text alternative: Alice has a requirement. The platform has no implemented components.</p>
 <p>The smallest useful outcome has four properties:</p>
 <ul>
 <li>A trusted identity says the caller is Alice.</li>
@@ -55,29 +55,29 @@ code,pre{font-family:var(--font-code)}code{font-size:.87em;overflow-wrap:anywher
 </thead>
 <tbody>
 <tr>
-<td data-label="Supplier-email moment">Alice proves which account she uses; Bob still cannot open her saved draft</td>
-<td data-label="Name for the idea">Authentication identifies the caller; authorisation checks access</td>
-<td data-label="Guarantee and limit">Trusted code checks tenant and user on every history read; model text cannot grant access</td>
+<td data-label="Supplier-email moment">Alice proves which account she uses. Bob still cannot open her saved draft</td>
+<td data-label="Name for the idea">Authentication identifies the caller. Authorisation checks access</td>
+<td data-label="Guarantee and limit">Trusted code checks tenant and user on every history read. Model text cannot grant access</td>
 </tr>
 <tr>
 <td data-label="Supplier-email moment">Alice is willing to wait about five seconds for a saved draft</td>
 <td data-label="Name for the idea">Service-level objective (SLO)</td>
-<td data-label="Guarantee and limit">A measured target for a defined request population; a fast example does not prove it</td>
+<td data-label="Guarantee and limit">A measured target for a defined request population. A fast example does not prove it</td>
 </tr>
 <tr>
 <td data-label="Supplier-email moment">Saving the answer and its completed label must agree</td>
 <td data-label="Name for the idea">Database transaction</td>
-<td data-label="Guarantee and limit">Local changes commit together or roll back; the separate provider is not inside that transaction</td>
+<td data-label="Guarantee and limit">Local changes commit together or roll back. The separate provider is not inside that transaction</td>
 </tr>
 <tr>
 <td data-label="Supplier-email moment">Alice double-clicks Submit after a network pause</td>
 <td data-label="Name for the idea">Idempotency</td>
-<td data-label="Guarantee and limit">Reusing the same scoped key can return the existing result; it does not guarantee one provider execution after every possible crash</td>
+<td data-label="Guarantee and limit">Reusing the same scoped key can return the existing result. It does not guarantee one provider execution after every possible crash</td>
 </tr>
 <tr>
 <td data-label="Supplier-email moment">Alice sees "saved" and expects to reopen the answer</td>
 <td data-label="Name for the idea">Acknowledgement boundary</td>
-<td data-label="Guarantee and limit">Report completion after the answer commit; partial or unsaved text is not a completed saved draft</td>
+<td data-label="Guarantee and limit">Report completion after the answer commit. Partial or unsaved text is not a completed saved draft</td>
 </tr>
 </tbody>
 </table></div>
@@ -111,7 +111,7 @@ code,pre{font-family:var(--font-code)}code{font-size:.87em;overflow-wrap:anywher
 <tr>
 <td data-label="Requirement">Isolate history</td>
 <td data-label="Illustrative acceptance criterion">Tenant B cannot list or fetch Tenant A requests</td>
-<td data-label="Design consequence">Trusted tenant/user predicates on every read</td>
+<td data-label="Design consequence">Trusted tenant and user predicates on every read</td>
 </tr>
 <tr>
 <td data-label="Requirement">Stay responsive</td>
@@ -125,20 +125,20 @@ code,pre{font-family:var(--font-code)}code{font-size:.87em;overflow-wrap:anywher
 </tr>
 <tr>
 <td data-label="Requirement">Protect supplied text</td>
-<td data-label="Illustrative acceptance criterion">Only approved non-sensitive pilot text; credentials stay on server</td>
-<td data-label="Design consequence">Explicit provider boundary, no prompt/token logging</td>
+<td data-label="Illustrative acceptance criterion">Only approved non-sensitive pilot text. Credentials stay on server</td>
+<td data-label="Design consequence">Explicit provider boundary, no prompt or token logging</td>
 </tr>
 <tr>
 <td data-label="Requirement">Retain briefly</td>
 <td data-label="Illustrative acceptance criterion">Proposed 30-day history policy</td>
-<td data-label="Design consequence">Deletion/backup policy must be implemented before a real pilot</td>
+<td data-label="Design consequence">Deletion and backup policy must be implemented before a real pilot</td>
 </tr>
 </tbody>
 </table></div>
 <p><strong>The scope.</strong> One active pilot user sends 200 requests during an eight-hour workday, with a brief peak of 0.5 requests per second. Tenant B is a negative-test fixture, not a second launched customer. Before a real pilot, confirm demand, how the provider handles text, the deployment region and identity requirements.</p>
 <p><strong>Go deeper:</strong> <a href="https://forwarddeployedprep.com/learn/production-ai/observability-and-diagnosis/define-working-with-slis-and-slos">Define working with SLIs and SLOs</a> shows how to choose the request population and window. <a href="https://forwarddeployedprep.com/learn/forward-deployed/requirements-and-solution-design/requirements-you-can-test">Requirements you can test</a> practises turning a customer outcome into acceptance criteria like the table above.</p>
 <h3 id="3-learning-contract">3. Learning Contract</h3>
-<p>Each topic has a target depth. <strong>D3</strong> means you can explain it, choose between designs, build a representative slice, observe its failure and mitigate it. <strong>D2</strong> means you can explain it, place it in the architecture and complete a small design exercise.</p>
+<p>Each topic has a target depth. <strong>D3</strong> means you can explain it, choose between designs, build a representative slice, observe its failure and mitigate it. <strong>D2</strong> means you can explain it, place it in the architecture and complete a small design exercise. <strong>D1</strong> and <strong>D0</strong> are defined in the <a href="../00-enterprise-overview/guide.html#how-to-read-this-course">Stage 0 reading guide</a>.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable lesson table"><table>
 <thead>
 <tr>
@@ -166,7 +166,7 @@ code,pre{font-family:var(--font-code)}code{font-size:.87em;overflow-wrap:anywher
 <tr>
 <td data-label="Taught at mapped depth">2.2 APIs and streaming protocols</td>
 <td data-label="Depth">D3</td>
-<td data-label="What you should be able to do">Build/debug a request contract and defend JSON versus streaming</td>
+<td data-label="What you should be able to do">Build and debug a request contract and defend JSON versus streaming</td>
 </tr>
 <tr>
 <td data-label="Taught at mapped depth">6.1 Database architecture</td>
@@ -180,7 +180,7 @@ code,pre{font-family:var(--font-code)}code{font-size:.87em;overflow-wrap:anywher
 </tr>
 </tbody>
 </table></div>
-<p>Those six rows are the whole first-teaching assignment for Stage 1. "Taught at mapped depth" describes the lesson and its exercises. Learner mastery still needs the exit gates. Stage 1 revisits no modules.</p>
+<p>These six topics are everything Stage 1 teaches. A row marked taught describes the lesson and its exercises, and learner mastery still needs the exit gates. Stage 1 revisits no earlier topics.</p>
 <p>Nearby concepts appear only as context here:</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable lesson table"><table>
 <thead>
@@ -193,12 +193,12 @@ code,pre{font-family:var(--font-code)}code{font-size:.87em;overflow-wrap:anywher
 <tbody>
 <tr>
 <td data-label="Module">1.3 Design documentation and communication</td>
-<td data-label="Treatment here">Context only: use an ADR, without teaching a documentation portfolio</td>
+<td data-label="Treatment here">Context only: use an architecture decision record (ADR), without teaching a documentation portfolio</td>
 <td data-label="First-teaching stage and target depth">Stage 12, D3</td>
 </tr>
 <tr>
 <td data-label="Module">2.3 Gateway and service communication</td>
-<td data-label="Treatment here">Context only: name an ingress role; do not teach service-to-service architecture</td>
+<td data-label="Treatment here">Context only: name an ingress role. Do not teach service-to-service architecture</td>
 <td data-label="First-teaching stage and target depth">Stage 6, D3</td>
 </tr>
 <tr>
@@ -218,7 +218,7 @@ code,pre{font-family:var(--font-code)}code{font-size:.87em;overflow-wrap:anywher
 </tr>
 </tbody>
 </table></div>
-<p>Plan for seven to nine study hours. You need to read basic Python, JSON, SQL and HTTP. Stop at the MVP boundary: retrieval, durable workers, caches, Kubernetes, GPU hosting and tenant scheduling wait until a requirement motivates them.</p>
+<p>Estimated study time: seven to nine hours. You need to read basic Python, JSON, SQL and HTTP. Stop at the MVP boundary: retrieval, durable workers, caches, Kubernetes, GPU hosting and tenant scheduling wait until a requirement motivates them.</p>
 <h3 id="4-first-walk-through-the-failure">4. First Walk Through the Failure</h3>
 <p>Suppose the server calls the model, sends Alice the text at once, and only then tries to save it. The database write fails. Alice saw a success, but when she reopens the request, nothing is there. A model response on its own breaks the customer contract.</p>
 <p>Fix it by moving the acknowledgement boundary:</p>
@@ -231,12 +231,12 @@ code,pre{font-family:var(--font-code)}code{font-size:.87em;overflow-wrap:anywher
 <p>If the final write fails, return a storage error. The earlier row may stay <code>processing</code> and need investigation.</p>
 <p>This ordering leaves one honest gap. The provider might generate, and charge for, an answer the database never records. A database transaction cannot include an independent hosted-model API. So keep the request ID, do not retry automatically, and make the gap visible. Settling such a row later needs a <strong>reconciliation policy</strong>: a written procedure for deciding what happened to an uncertain request and recording the outcome. Stage 2 strengthens job recovery. This lesson does not claim the model runs exactly once.</p>
 </section><section class="learning-phase"><h2 id="2-learn-and-design">2. Learn and Design</h2>
-<p><strong>In this part</strong> you will:</p>
+<p><strong>In this part:</strong></p>
 <ul>
-<li>choose the smallest architecture that keeps the contract, and reject three others</li>
-<li>scope every read to a trusted tenant and user</li>
-<li>locate each network failure on the request path</li>
-<li>write the API contract and the database schema that enforce it</li>
+<li>Choose the smallest architecture that keeps the contract, and reject three others.</li>
+<li>Scope every read to a trusted tenant and user.</li>
+<li>Locate each network failure on the request path.</li>
+<li>Write the API contract and the database schema that enforce it.</li>
 </ul>
 <h3 id="5-choose-the-smallest-architecture">5. Choose the Smallest Architecture</h3>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable lesson table"><table>
@@ -258,13 +258,13 @@ code,pre{font-family:var(--font-code)}code{font-size:.87em;overflow-wrap:anywher
 <tr>
 <td data-label="Option">One API process with a managed relational server</td>
 <td data-label="Where it wins">Independent storage operations, backups, several app hosts</td>
-<td data-label="Cost or failure boundary">Network dependency and database administration/cost</td>
-<td data-label="Decision here">Credible pilot alternative when durability/operations require it</td>
+<td data-label="Cost or failure boundary">Network dependency and database administration and cost</td>
+<td data-label="Decision here">Credible pilot alternative when durability or operations require it</td>
 </tr>
 <tr>
 <td data-label="Option">Browser directly calls model and saves history later</td>
 <td data-label="Where it wins">Disposable personal experiments</td>
-<td data-label="Cost or failure boundary">Exposes provider credentials unless separately mediated; splits policy and persistence</td>
+<td data-label="Cost or failure boundary">Exposes provider credentials unless separately mediated. Splits policy and persistence</td>
 <td data-label="Decision here">Reject for the customer contract</td>
 </tr>
 <tr>
@@ -277,20 +277,20 @@ code,pre{font-family:var(--font-code)}code{font-size:.87em;overflow-wrap:anywher
 </table></div>
 <p><strong>SQLite</strong> is a relational database that runs inside the application process, so the exercise needs no database server. It allows one writer at a time, which makes short transactions important. It is not evidence that several hosts could share the file safely. A real pilot also needs a durable volume and a tested restore: an ephemeral serverless file cannot hold saved history. The <a href="https://www.sqlite.org/isolation.html">SQLite isolation documentation</a> describes how its writers and readers interact.</p>
 <p><strong>Logical roles, one process.</strong> The API Gateway, Identity/Policy Service and Model Gateway named below are roles inside the AI App Service. A separate deployed service for each box would add network failure paths and help nothing at this workload. Keep each role a clear boundary in the code, so a later stage can split one out with an explicit decision.</p>
-<p><strong>Why relational.</strong> Requests have a fixed shape, need a uniqueness rule for duplicate keys and are read by tenant and user in time order. A relational table gives all three with a unique constraint and one index. A document or key-value store could hold the rows, but the duplicate-key rule and the scoped, ordered history read would move into application code.</p>
+<p><strong>Why relational.</strong> Requests have a fixed shape, need a uniqueness rule for duplicate keys and are read by tenant and user in time order. A relational table gives all three with a unique constraint and one index. A document or key-value store could hold the rows, but its key design would have to encode the uniqueness rule and the scoped, time-ordered read. A relational table states both directly.</p>
 <p><strong>Go deeper:</strong> <a href="https://forwarddeployedprep.com/learn/ai-systems-design/architecture-patterns/monoliths-microservices-and-the-evolution-model">Monoliths, microservices, and the evolution model</a> covers when to split one application into services.</p>
 <h4 id="checkpoint-1-answer-before-revealing">Checkpoint 1: Answer Before Revealing</h4>
 <p>Why is the model call outside the database write transaction? What problem would keeping that transaction open fail to solve?</p>
 <details>
 <summary>Reveal the explanation after answering</summary>
 
-<p>Keeping it open would extend database lock time while an external service responds. It would not make the hosted provider part of the local transaction. Commit the processing row first; then expose and handle the remaining external-call/commit gap.</p>
+<p>Keeping it open would extend database lock time while an external service responds. It would not make the hosted provider part of the local transaction. Commit the processing row first. Then expose and handle the remaining gap between the external call and the commit.</p>
 
 </details>
 
 <h3 id="6-architecture-after-the-change">6. Architecture After the Change</h3>
 <figure><svg class="architecture" viewBox="0 0 460 660" role="img" aria-labelledby="after-title after-desc"><defs><marker id="arrow-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker></defs><title id="after-title">After: one application and its trust boundaries</title><desc id="after-desc">Client uses HTTPS to the AI App Service. Trusted host contains ingress, identity policy, model adapter, Metadata DB, and telemetry. The external hosted model receives approved text. Identity and model are fixtures in the executable.</desc><rect class="node" x="100" y="10" width="260" height="62"/><text x="230" y="46">Client: Alice, Tenant A</text><path class="flow" style="marker-end:url(#arrow-1)" d="M230 72V136"/><text x="230" y="106">HTTPS JSON + bearer</text><rect class="boundary" x="15" y="125" width="430" height="390"/><text x="230" y="153">Trusted application host</text><rect class="app-node" x="65" y="172" width="330" height="77"/><text class="inverse" x="230" y="202">AI App Service</text><text class="inverse" x="230" y="226">API Gateway ingress role</text><rect class="node" x="40" y="294" width="180" height="72"/><text x="130" y="322">Identity/Policy role</text><text x="130" y="346">Trusted tenant/user</text><path class="flow" style="marker-end:url(#arrow-1)" d="M130 249V291"/><text x="92" y="275">verify</text><rect class="node" x="240" y="294" width="180" height="72"/><text x="330" y="322">Metadata DB</text><text x="330" y="346">Commit state</text><path class="flow" style="marker-end:url(#arrow-1)" d="M330 249V291"/><text x="366" y="275">write/read</text><rect class="node" x="40" y="419" width="180" height="64"/><text x="130" y="445">Model Gateway</text><text x="130" y="469">Adapter role</text><path class="flow" style="marker-end:url(#arrow-1)" d="M65 211H28V450H37"/><rect class="node" x="240" y="419" width="180" height="64"/><text x="330" y="445">Telemetry role</text><text x="330" y="469">Metadata only</text><path class="flow" style="marker-end:url(#arrow-1)" d="M395 211H435V450H423"/><path class="flow" style="marker-end:url(#arrow-1)" d="M130 483V581"/><text x="245" y="551">HTTPS, approved text</text><rect class="node" x="40" y="585" width="380" height="62"/><text x="230" y="623">External hosted model (stub in lab)</text></svg><figcaption>Logical roles share one process. The provider is outside the application trust boundary.</figcaption></figure>
-<p>After diagram. Text alternative: Client crosses the application boundary over HTTPS. The AI App Service checks trusted identity/policy, stores request state in Metadata DB, invokes the model through its adapter, and emits metadata-only telemetry. The hosted model is outside the application trust boundary. The lab replaces external identity and generation with local fixtures.</p>
+<p>After diagram. Text alternative: Client crosses the application boundary over HTTPS. The AI App Service checks trusted identity and policy, stores request state in Metadata DB, invokes the model through its adapter, and emits metadata-only telemetry. The hosted model is outside the application trust boundary. The lab replaces external identity and generation with local fixtures.</p>
 <p>Three facts the diagram cannot show:</p>
 <ul>
 <li>The Client is an API consumer. The lab builds no production web client.</li>
@@ -299,7 +299,15 @@ code,pre{font-family:var(--font-code)}code{font-size:.87em;overflow-wrap:anywher
 </ul>
 <h4 id="identity-and-tenant-scope">Identity and Tenant Scope</h4>
 <p><strong>Authentication</strong> establishes who made the request. <strong>Authorisation</strong> decides which resources that identity may use. Take <code>(tenant_id, user_id)</code> from trusted identity, never from the request body or the model's output, and filter every history query on both fields. Return the same <code>404</code> for a missing request and for another tenant's request, so the response never confirms that someone else's request exists. This follows the server-side enforcement in the <a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">OWASP authorisation guidance</a>.</p>
-<p>The exercise maps the public fixture tokens <code>demo-a</code> and <code>demo-b</code> to identities. It implements no login or OAuth. In a deployment, use an identity provider and validate the token's signature (or ask the issuer about it, called introspection), issuer, audience, expiry and that it uses an accepted signing algorithm, as that provider specifies. If identity cannot be established, <strong>fail closed</strong>: reject the request rather than let it through. Anyone holding a bearer token can use it, so protect tokens in transport and storage (<a href="https://www.rfc-editor.org/rfc/rfc6750.html">RFC 6750</a>). Plain HTTP on localhost is allowed only for the fixture lab.</p>
+<p>The exercise maps the public fixture tokens <code>demo-a</code> and <code>demo-b</code> to identities. It implements no login or OAuth. In a deployment, use an identity provider and check, as that provider specifies:</p>
+<ul>
+<li>the token's signature, or for an opaque token ask the issuer whether it is active (introspection)</li>
+<li>its issuer</li>
+<li>its audience</li>
+<li>its expiry</li>
+<li>that it uses an accepted signing algorithm.</li>
+</ul>
+<p>If identity cannot be established, <strong>fail closed</strong>: reject the request rather than let it through. Anyone holding a bearer token can use it, so protect tokens in transport and storage (<a href="https://www.rfc-editor.org/rfc/rfc6750.html">RFC 6750</a>). Plain HTTP on localhost is allowed only for the fixture lab.</p>
 <p><strong>Go deeper:</strong> <a href="https://forwarddeployedprep.com/learn/engineering-foundations/apis-and-backend/authorise-every-object">Authorise every object</a> works through object-level checks like the history read. <a href="https://forwarddeployedprep.com/learn/fde-deploying-in-the-estate/networks-and-identity/sso-oidc-and-tokens">SSO, OIDC and tokens</a> covers the real token validation this lab replaces with fixtures.</p>
 <h4 id="networking-on-this-path">Networking on This Path</h4>
 <p>In a deployment, the Client looks up the application's hostname through the domain name system (DNS). A fresh HTTP/1.1 or HTTP/2 connection sets up TCP, then transport layer security (TLS), and only then carries HTTP. Reusing a connection skips that setup. HTTP/1.1 carries one request at a time on a connection, while HTTP/2 runs many requests side by side on one connection. The lab runs over loopback, with no DNS lookup and no TLS. HTTP/3 is out of scope.</p>
@@ -325,17 +333,17 @@ code,pre{font-family:var(--font-code)}code{font-size:.87em;overflow-wrap:anywher
 <tr>
 <td data-label="Protocol">Server-sent events (SSE)</td>
 <td data-label="When to choose it">User benefits from progressive one-way text</td>
-<td data-label="What changes in the failure contract">Partial tokens can arrive before durable completion; explicit final saved event needed</td>
+<td data-label="What changes in the failure contract">Partial tokens can arrive before durable completion. Explicit final saved event needed</td>
 </tr>
 <tr>
 <td data-label="Protocol">WebSocket</td>
 <td data-label="When to choose it">Bidirectional, frequent live interaction</td>
-<td data-label="What changes in the failure contract">Connection lifecycle and application message/recovery protocol become your responsibility</td>
+<td data-label="What changes in the failure contract">Connection lifecycle and application message and recovery protocol become your responsibility</td>
 </tr>
 </tbody>
 </table></div>
 <p>Streaming shortens the wait for the first visible text. It does not prove the final answer is saved, and it does not reduce the model's total work. If you add streaming later, separate partial content from a final saved request ID, and recover from a disconnect by reading history. <a href="https://www.rfc-editor.org/rfc/rfc9110.html">RFC 9110</a> defines HTTP request, response and status semantics. The idempotency policy below is this application's own contract.</p>
-<p><strong>Go deeper:</strong> <a href="https://forwarddeployedprep.com/learn/engineering-foundations/apis-and-backend/build-a-streaming-chat-endpoint">Build a streaming chat endpoint</a> builds the SSE alternative end to end. <a href="https://forwarddeployedprep.com/learn/engineering-foundations/apis-and-backend/define-the-api-contract-with-typed-schemas">Define the API contract with typed schemas</a> shows how to enforce a contract like the one below in code (it returns <code>400</code> for a wrong media type, where this course returns <code>415</code>).</p>
+<p><strong>Go deeper:</strong> <a href="https://forwarddeployedprep.com/learn/engineering-foundations/apis-and-backend/build-a-streaming-chat-endpoint">Build a streaming chat endpoint</a> builds the SSE alternative end to end. <a href="https://forwarddeployedprep.com/learn/engineering-foundations/apis-and-backend/define-the-api-contract-with-typed-schemas">Define the API contract with typed schemas</a> shows how to enforce a contract like the one below in code (it returns <code>400</code> when an uploaded file has the wrong content type, while this course returns <code>415</code> when the request body is not <code>application/json</code>).</p>
 <pre><code class="language-http">POST /requests HTTP/1.1
 Authorization: Bearer demo-a
 Content-Type: application/json
@@ -373,47 +381,47 @@ Idempotency-Key: supplier-draft-001
 <tr>
 <td data-label="Operation or condition">Same key still processing or failed</td>
 <td data-label="Result"><code>409</code> with ID and state</td>
-<td data-label="Caller action">Inspect history; no automatic generation retry</td>
+<td data-label="Caller action">Inspect history. No automatic generation retry</td>
 </tr>
 <tr>
 <td data-label="Operation or condition">Invalid identity</td>
 <td data-label="Result"><code>401</code> with bearer challenge</td>
-<td data-label="Caller action">Re-establish identity; do not call provider</td>
+<td data-label="Caller action">Re-establish identity. Do not call provider</td>
 </tr>
 <tr>
 <td data-label="Operation or condition">Invalid input or JSON</td>
 <td data-label="Result"><code>400</code></td>
-<td data-label="Caller action">Correct request; no provider call</td>
+<td data-label="Caller action">Correct request. No provider call</td>
 </tr>
 <tr>
 <td data-label="Operation or condition">Encoded body above 20,000 bytes</td>
 <td data-label="Result"><code>413</code></td>
-<td data-label="Caller action">Reduce body; no provider call</td>
+<td data-label="Caller action">Reduce body. No provider call</td>
 </tr>
 <tr>
 <td data-label="Operation or condition">POST body is not application/json</td>
 <td data-label="Result"><code>415</code></td>
-<td data-label="Caller action">Set the correct media type; no provider call</td>
+<td data-label="Caller action">Set the correct media type. No provider call</td>
 </tr>
 <tr>
 <td data-label="Operation or condition">Provider timeout, failed state saved</td>
 <td data-label="Result"><code>504</code> with request ID</td>
-<td data-label="Caller action">Inspect failed history; provider outcome can be uncertain</td>
+<td data-label="Caller action">Inspect failed history. Provider outcome can be uncertain</td>
 </tr>
 <tr>
 <td data-label="Operation or condition">Database unavailable</td>
 <td data-label="Result"><code>503</code></td>
-<td data-label="Caller action">No completed success; inspect whether earlier row exists</td>
+<td data-label="Caller action">No completed success. Inspect whether earlier row exists</td>
 </tr>
 <tr>
 <td data-label="Operation or condition"><code>GET /requests/&lt;id&gt;</code></td>
-<td data-label="Result">Owner gets <code>200</code>; other tenant gets <code>404</code></td>
+<td data-label="Result">Owner gets <code>200</code>. Other tenant gets <code>404</code></td>
 <td data-label="Caller action">Show persisted state, not guessed model progress</td>
 </tr>
 <tr>
 <td data-label="Operation or condition"><code>GET /requests</code></td>
 <td data-label="Result">Latest 50 own request IDs and states</td>
-<td data-label="Caller action">Reopen one by ID; pagination is deferred</td>
+<td data-label="Caller action">Reopen one by ID. Pagination is deferred</td>
 </tr>
 </tbody>
 </table></div>
@@ -425,10 +433,10 @@ Idempotency-Key: supplier-draft-001
 <li>The lab's optional <code>mode</code> field accepts only <code>success</code> or <code>timeout</code>. It exists only for fault injection.</li>
 <li>Extra fields such as <code>tenant_id</code> never override trusted identity.</li>
 </ul>
-<p>The byte limit is checked first, so a prompt under 4,000 characters made of multi-byte characters can still get <code>413</code>. These size rules protect memory and input handling. They do not enforce a token quota.</p>
+<p>The byte limit is checked first. A prompt under 4,000 characters can still get <code>413</code> if the client escapes non-ASCII characters as <code>\uXXXX</code> (6 bytes each, 12 for an emoji). Raw UTF-8 needs at most 4 bytes per character. These size rules protect memory and input handling. They do not enforce a token quota.</p>
 <p><strong>Idempotency.</strong> The key names one operation, not one HTTP connection. When the network leaves the outcome uncertain, reuse the same key with the same prompt and check history. A new key deliberately allows a new provider attempt, so never turn a <code>503</code> or <code>504</code> into an automatic retry with a new key. Errors are bounded codes: the API never returns SQL errors, prompts, credentials or provider internals.</p>
-<p>The uniqueness key is <code>(tenant_id, user_id, request_key)</code>, so a key reused by another tenant never collides with Alice's. The lab compares prompts exactly. A real adapter must include every parameter that affects generation in that comparison.</p>
-<p><strong>Go deeper:</strong> <a href="https://forwarddeployedprep.com/learn/engineering-foundations/apis-and-backend/idempotent-writes-and-long-running-jobs">Idempotent writes and long-running jobs</a> covers key scope and what happens when the work outlives the request, which Stage 2 builds on. That lesson returns <code>422</code> for a reused key with a different body and lets a retry reclaim an expired in-progress key. This course returns <code>409</code> and never reclaims a stuck key automatically, because generation is not safe to repeat.</p>
+<p>The uniqueness key is <code>(tenant_id, user_id, request_key)</code>, so a key reused by another tenant never collides with Alice's. The lab compares prompts exactly. A real adapter must include every parameter that affects generation in that comparison. A reused key with a changed prompt gets <code>409</code>, and a stuck key is never reclaimed automatically, because generation is not safe to repeat.</p>
+<p><strong>Go deeper:</strong> <a href="https://forwarddeployedprep.com/learn/engineering-foundations/apis-and-backend/idempotent-writes-and-long-running-jobs">Idempotent writes and long-running jobs</a> covers key scope and what happens when the work outlives the request, which Stage 2 builds on. Unlike this course, it returns <code>422</code> for a changed body and lets a retry reclaim an expired in-progress key.</p>
 <h4 id="schema-and-transaction-boundaries">Schema and Transaction Boundaries</h4>
 <pre><code class="language-sql">CREATE TABLE requests (
     id TEXT PRIMARY KEY,
@@ -463,11 +471,11 @@ CREATE INDEX history_scope ON requests(tenant_id, user_id, created_at DESC);
 </details>
 
 </section><section class="learning-phase"><h2 id="3-observe-and-experiment">3. Observe and Experiment</h2>
-<p><strong>In this part</strong> you will:</p>
+<p><strong>In this part:</strong></p>
 <ul>
-<li>trace one request through every boundary, on success and on failure</li>
-<li>work out demand, tokens, cost and latency before buying capacity</li>
-<li>run the real slice, break it on purpose and read what it leaves behind</li>
+<li>Trace one request through every boundary, on success and on failure.</li>
+<li>Work out demand, tokens, cost and latency before buying capacity.</li>
+<li>Run the real slice, break it on purpose and read what it leaves behind.</li>
 </ul>
 <h3 id="8-trace-one-request">8. Trace One Request</h3>
 <figure class="sequence"><svg viewBox="0 0 800 650" role="img" aria-labelledby="seq-title seq-desc"><defs><marker id="arrow-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker></defs><title id="seq-title">Request sequence and failure branches</title><desc id="seq-desc">Client sends a request. App verifies identity, commits processing, calls model, then commits answer before 201. Timeout commits failed then 504. A failed final storage write returns 503 and can leave processing state.</desc><text x="85" y="30">Client</text><text x="300" y="30">App + identity</text><text x="520" y="30">Metadata DB</text><text x="715" y="30">Model adapter</text><path class="lifeline" d="M85 55V625M300 55V625M520 55V625M715 55V625"/><path class="flow" style="marker-end:url(#arrow-2)" d="M85 90H297"/><text x="190" y="79">POST + bearer + key</text><text x="300" y="128">Verify trusted scope</text><path class="flow" style="marker-end:url(#arrow-2)" d="M300 170H517"/><text x="408" y="159">Commit processing</text><path class="flow" style="marker-end:url(#arrow-2)" d="M300 219H712"/><text x="510" y="208">Bounded generation; no automatic retry</text><rect class="branch" x="30" y="245" width="740" height="143"/><text class="branch-label" x="180" y="269">Success branch</text><path class="flow" style="marker-end:url(#arrow-2)" d="M715 292H303"/><text x="510" y="283">Answer</text><path class="flow" style="marker-end:url(#arrow-2)" d="M300 330H517"/><text x="410" y="320">Commit completed + answer</text><path class="flow" style="marker-end:url(#arrow-2)" d="M300 370H88"/><text x="189" y="361">201 only after commit</text><rect class="branch" x="30" y="402" width="740" height="104"/><text class="branch-label" x="180" y="426">Timeout branch</text><path class="flow" style="marker-end:url(#arrow-2)" d="M300 448H517"/><text x="410" y="438">Commit failed</text><path class="flow" style="marker-end:url(#arrow-2)" d="M300 489H88"/><text x="184" y="479">504 + request ID</text><rect class="branch" x="30" y="520" width="740" height="104"/><text class="branch-label" x="220" y="544">Final storage failure branch</text><path class="flow" style="marker-end:url(#arrow-2)" d="M520 568H303"/><text x="409" y="558">Write/commit error</text><path class="flow" style="marker-end:url(#arrow-2)" d="M300 607H88"/><text x="191" y="596">503; outcome uncertain</text></svg><figcaption>Branches show distinct outcomes. A storage error does not become a completed success.</figcaption></figure>
@@ -500,19 +508,19 @@ CREATE INDEX history_scope ON requests(tenant_id, user_id, created_at DESC);
 <td data-label="Step and responsible component">2. Identity/Policy role verifies</td>
 <td data-label="Input">Bearer identity plus attempted resource</td>
 <td data-label="Output or durable state">Trusted <code>(A, alice)</code> scope</td>
-<td data-label="Possible failure">Unknown identity returns 401; caller tenant claims cannot grant access</td>
+<td data-label="Possible failure">Unknown identity returns 401. Caller tenant claims cannot grant access</td>
 </tr>
 <tr>
 <td data-label="Step and responsible component">3. Metadata DB inserts</td>
 <td data-label="Input">Trusted scope, key, prompt, new request ID</td>
 <td data-label="Output or durable state">Committed <code>processing</code> row</td>
-<td data-label="Possible failure">Insert failure returns 503; duplicate key resolves before another provider call</td>
+<td data-label="Possible failure">Insert failure returns 503. Duplicate key resolves before another provider call</td>
 </tr>
 <tr>
 <td data-label="Step and responsible component">4. Model adapter generates</td>
 <td data-label="Input">Approved prompt and provider budget</td>
 <td data-label="Output or durable state">Answer, or provider timeout</td>
-<td data-label="Possible failure">A timed-out wait does not prove remote work stopped; do not automatically repeat it</td>
+<td data-label="Possible failure">A timed-out wait does not prove remote work stopped. Do not automatically repeat it</td>
 </tr>
 <tr>
 <td data-label="Step and responsible component">5. Metadata DB commits final state</td>
@@ -524,7 +532,7 @@ CREATE INDEX history_scope ON requests(tenant_id, user_id, created_at DESC);
 <td data-label="Step and responsible component">6. AI App Service responds to Client</td>
 <td data-label="Input">Result of the final state write</td>
 <td data-label="Output or durable state">201 saved answer, 504 saved failure, or 503 storage error</td>
-<td data-label="Possible failure">A lost response requires inspection/reuse of the same key, not a blind new attempt</td>
+<td data-label="Possible failure">A lost response requires inspection and reuse of the same key, not a blind new attempt</td>
 </tr>
 </tbody>
 </table></div>
@@ -554,7 +562,7 @@ CREATE INDEX history_scope ON requests(tenant_id, user_id, created_at DESC);
 <tr>
 <td data-label="Quantity">Mean in-flight work at peak</td>
 <td data-label="Calculation"><code>L = λW = 0.5 × 2.62 = 1.31 requests</code></td>
-<td data-label="Interpretation">Little's-law estimate in a stable regime; not a safe hard concurrency limit</td>
+<td data-label="Interpretation">Little's-law estimate in a stable regime. Not a safe hard concurrency limit</td>
 </tr>
 <tr>
 <td data-label="Quantity">Expected tokens/request</td>
@@ -564,7 +572,7 @@ CREATE INDEX history_scope ON requests(tenant_id, user_id, created_at DESC);
 <tr>
 <td data-label="Quantity">Peak token demand</td>
 <td data-label="Calculation"><code>30 × 1,500 = 45,000 tokens/min</code></td>
-<td data-label="Interpretation">If a provider counts combined tokens this way; confirm actual quota rules</td>
+<td data-label="Interpretation">Assumes a provider counts combined tokens this way. Confirm actual quota rules</td>
 </tr>
 <tr>
 <td data-label="Quantity">Workday token demand</td>
@@ -574,7 +582,7 @@ CREATE INDEX history_scope ON requests(tenant_id, user_id, created_at DESC);
 <tr>
 <td data-label="Quantity">Thirty-day logical storage</td>
 <td data-label="Calculation"><code>200 × 30 × 8 KiB = 46.875 MiB</code></td>
-<td data-label="Interpretation">Expected row payload only; add indexes, file overhead, backups, and headroom</td>
+<td data-label="Interpretation">Expected row payload only. Add indexes, file overhead, backups, and headroom</td>
 </tr>
 </tbody>
 </table></div>
@@ -584,7 +592,29 @@ CREATE INDEX history_scope ON requests(tenant_id, user_id, created_at DESC);
 <p><strong>Go deeper:</strong> <a href="https://forwarddeployedprep.com/learn/production-ai/scaling-and-reliability/capacity-latency-and-cost-at-scale">Capacity, latency, and cost at scale</a> extends these estimates to larger workloads. It uses Little's law to size replicas, so add burst headroom when you do the same. Stage 4 revisits them when traffic grows.</p>
 <h4 id="latency-budget">Latency Budget</h4>
 <p>Take a deterministic healthy example: 50 ms network, 30 ms identity and app work, 20 ms request insert, 2,500 ms provider and 20 ms answer update. Total: <code>50 + 30 + 20 + 2,500 + 20 = 2,620 ms</code>.</p>
-<p>The non-provider work costs 120 ms. With a 4,000 ms provider deadline, a late model gives <code>4,000 + 120 = 4,120 ms</code>, then a <code>504</code> if the failure-state write succeeds. Measured at the app, which does not see the 50 ms of client network, the late path takes 4,070 ms and leaves 430 ms of the 4.5-second app budget. Counting the network as well gives a conservative 380 ms. Real scheduling, network tails, authentication and disk delay can use that margin up. Adding up typical component times does not give a p95. Adding up component p95 values does not give the end-to-end p95 either.</p>
+<p><strong>The late path.</strong> The non-provider work costs 120 ms. When the model runs past its 4,000 ms deadline, the request ends in a <code>504</code> if the failure-state write succeeds:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable lesson table"><table>
+<thead>
+<tr>
+<th>Measured at</th>
+<th>Elapsed time</th>
+<th>Margin left in the 4.5-second app budget</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Measured at">The app, which does not see the 50 ms of client network</td>
+<td data-label="Elapsed time">4,070 ms</td>
+<td data-label="Margin left in the 4.5-second app budget">430 ms</td>
+</tr>
+<tr>
+<td data-label="Measured at">End to end, including the network</td>
+<td data-label="Elapsed time"><code>4,000 + 120 = 4,120 ms</code></td>
+<td data-label="Margin left in the 4.5-second app budget">380 ms (conservative)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Real scheduling, network tails, authentication and disk delay can use that margin up. Summing typical component times does not give a p95, and neither does summing component p95 values.</p>
 <h3 id="lab">10. Lab: Move the Deadline, Observe the Outcome</h3><div class="deadline-lab" id="deadline-controls" hidden>
 <h4>Try the provider deadline</h4>
 <p>Deterministic timing model. No API call, queue, or measured benchmark.</p>
@@ -689,11 +719,11 @@ CREATE INDEX history_scope ON requests(tenant_id, user_id, created_at DESC);
 </details>
 
 </section><section class="learning-phase"><h2 id="4-think-like-a-staff-engineer">4. Think Like a Staff Engineer</h2>
-<p><strong>In this part</strong> you will:</p>
+<p><strong>In this part:</strong></p>
 <ul>
-<li>name the failed boundary from what you can observe</li>
-<li>decide what to record and when to alert</li>
-<li>defend the design against five interview questions</li>
+<li>Name the failed boundary from what you can observe.</li>
+<li>Decide what to record and when to alert.</li>
+<li>Defend the design against five interview questions.</li>
 </ul>
 <h3 id="11-operations-and-failure-diagnosis">11. Operations and Failure Diagnosis</h3>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable lesson table"><table>
@@ -709,30 +739,30 @@ CREATE INDEX history_scope ON requests(tenant_id, user_id, created_at DESC);
 <tr>
 <td data-label="Observable signal"><code>401</code>, no request row, no provider attempt</td>
 <td data-label="Likely boundary">Identity verification</td>
-<td data-label="Immediate action">Check token validity and trusted issuer/audience</td>
-<td data-label="Persistent fix or next check">Repair identity configuration; never bypass scope checks</td>
+<td data-label="Immediate action">Check token validity and trusted issuer and audience</td>
+<td data-label="Persistent fix or next check">Repair identity configuration. Never bypass scope checks</td>
 </tr>
 <tr>
 <td data-label="Observable signal">Provider timeouts with normal database latency</td>
 <td data-label="Likely boundary">Dependency or deadline</td>
-<td data-label="Immediate action">Stop automatic retries; inspect provider outcome/latency</td>
+<td data-label="Immediate action">Stop automatic retries. Inspect provider outcome and latency</td>
 <td data-label="Persistent fix or next check">Revisit timeout budget and provider integration</td>
 </tr>
 <tr>
 <td data-label="Observable signal"><code>503</code>, provider call happened, row processing</td>
 <td data-label="Likely boundary">Final storage operation</td>
-<td data-label="Immediate action">Treat outcome as unknown; inspect storage and request ID</td>
+<td data-label="Immediate action">Treat outcome as unknown. Inspect storage and request ID</td>
 <td data-label="Persistent fix or next check">Restore storage, reconcile row, design later recovery</td>
 </tr>
 <tr>
 <td data-label="Observable signal">Old processing rows after restart</td>
 <td data-label="Likely boundary">Process died between commits</td>
 <td data-label="Immediate action">Check age and request traces before retry</td>
-<td data-label="Persistent fix or next check">Explicit recovery policy; durable execution in a later stage</td>
+<td data-label="Persistent fix or next check">Explicit recovery policy. Durable execution in a later stage</td>
 </tr>
 <tr>
 <td data-label="Observable signal">Fast server timing, slow Client</td>
-<td data-label="Likely boundary">DNS/connect/TLS/network</td>
+<td data-label="Likely boundary">DNS, connect, TLS or network</td>
 <td data-label="Immediate action">Compare phase and end-to-end timings</td>
 <td data-label="Persistent fix or next check">Connection reuse and correct timeout configuration</td>
 </tr>
@@ -744,7 +774,7 @@ CREATE INDEX history_scope ON requests(tenant_id, user_id, created_at DESC);
 </tr>
 </tbody>
 </table></div>
-<p><strong>What to record.</strong> Log the request ID, route, outcome and status, elapsed time, provider duration, database duration, input and output usage where available, and a protected tenant identifier. Never put bearer tokens or raw prompts and answers in ordinary logs. Count request outcomes, provider attempts, completed commits and storage failures. Provider attempts minus completed and failed commits, leaving out requests still in flight, counts requests stuck in the external-call gap. A metrics exporter and an alerting backend are proposed operations work, not part of this lab.</p>
+<p><strong>What to record.</strong> Log the request ID, route, outcome and status, elapsed time, provider duration, database duration, input and output usage where available, and a protected tenant identifier. Never put bearer tokens or raw prompts and answers in ordinary logs. Count request outcomes, provider attempts, completed commits and storage failures. To count requests stuck in the external-call gap, take provider attempts, subtract completed and failed commits, and leave out requests still in flight. A metrics exporter and an alerting backend are proposed operations work, not part of this lab.</p>
 <p><strong>When to alert.</strong> Alert when the timeout or error rate breaches its agreed window, and when a <code>processing</code> row is older than the client budget plus an investigation margin. Set the thresholds after measuring the pilot. This lesson invents no incident data.</p>
 <p><strong>Bad release.</strong> Stop new generation, keep the database and roll back to compatible code. A rollback cannot recover an answer that was never saved. Before a real pilot, test backups, restore, secret handling, identity, retention deletion, request size controls and real-provider deadlines.</p>
 <p><strong>Go deeper:</strong> <a href="https://forwarddeployedprep.com/learn/production-ai/observability-and-diagnosis/logs-metrics-and-traces">Logs, metrics, and traces</a> covers which signal answers which question. Its example traces keep the full prompt and output: if you do the same, protect them like the history store. <a href="https://forwarddeployedprep.com/learn/fde-deploying-in-the-estate/releases-cutover-and-recovery/backups-rto-rpo-and-restore-drills">Backups, RTO, RPO and restore drills</a> covers the restore test this list asks for.</p>
@@ -752,41 +782,36 @@ CREATE INDEX history_scope ON requests(tenant_id, user_id, created_at DESC);
 <h4 id="why-start-with-one-application">Why Start With One Application?</h4>
 <p><strong>Prompt:</strong> A reviewer wants separate gateway, identity, model, and history microservices on day one. Defend your design.</p>
 <p><strong>Spoken answer:</strong> "The pilot needs one saved drafting flow for one active user. I keep identity policy and the model adapter as clear code boundaries inside one application. That makes the acknowledgement contract and failure trace easy to inspect. Separate services add deployments, credentials, and network failure points before we have independent scaling or ownership needs. I would split a role when its workload, team ownership, or isolation requirement justifies the operational cost."</p>
-<p><strong>Trade-off:</strong> Simpler operation shares a failure domain. <strong>Follow-up:</strong> If two teams need independent release schedules, identify the first boundary to extract and its migration contract.</p>
+<p><strong>Trade-off:</strong> Simpler operation shares a failure domain. <strong>Changed constraint:</strong> If two teams need independent release schedules, identify the first boundary to extract and its migration contract.</p>
 <h4 id="what-does-success-guarantee">What Does Success Guarantee?</h4>
 <p><strong>Prompt:</strong> The model answered but the final database write failed. Can you return <code>200</code> and retry the save later?</p>
 <p><strong>Spoken answer:</strong> "The user asked for a saved draft, so a successful response must follow the answer commit. I return a storage error if that commit fails. The earlier processing row lets us see an attempt existed, but it cannot prove what the provider did. I will not automatically call the provider again, because it may already have charged or generated. I need reconciliation and a stronger execution design before promising recovery."</p>
-<p><strong>Trade-off:</strong> Durable acknowledgement may withhold generated text during a storage incident. <strong>Follow-up:</strong> If partial text is acceptable, specify a separate provisional-content state instead of silently weakening completed success.</p>
+<p><strong>Trade-off:</strong> Durable acknowledgement may withhold generated text during a storage incident. <strong>Changed constraint:</strong> If partial text is acceptable, specify a separate provisional-content state instead of silently weakening completed success.</p>
 <h4 id="is-the-pilot-small-enough-to-ignore-capacity">Is the Pilot Small Enough to Ignore Capacity?</h4>
 <p><strong>Prompt:</strong> Two hundred daily requests sounds tiny. Which limit could still fail first?</p>
 <p><strong>Spoken answer:</strong> "Daily mean hides the brief 0.5 request-per-second peak. At 1,500 expected tokens per request, that peak is 45,000 tokens per minute. Against our hypothetical 50,000-token quota it has little headroom even though request quota is only half used. Average in-flight work is about 1.31 requests at 2.62 seconds, but that is not a safe concurrency cap. I would measure burst and token distributions, then enforce limits when the workload requires them."</p>
-<p><strong>Trade-off:</strong> Planning estimates guide limits but do not replace load measurements. <strong>Follow-up:</strong> Double input length and recompute the token bottleneck without changing RPS.</p>
+<p><strong>Trade-off:</strong> Planning estimates guide limits but do not replace load measurements. <strong>Changed constraint:</strong> Double input length and recompute the token bottleneck without changing RPS.</p>
 <h4 id="why-not-stream-every-answer">Why Not Stream Every Answer?</h4>
 <p><strong>Prompt:</strong> A product manager wants immediate visible tokens. Does SSE solve the five-second target?</p>
 <p><strong>Spoken answer:</strong> "SSE can improve time to first visible text, but the total answer still needs generation and persistence. If tokens arrive before the answer commit, I must label them provisional and emit a distinct saved-completion event. A disconnect needs a history lookup, not an assumption that the operation failed. For this short pilot path I choose complete JSON first. I would adopt streaming after measuring the user benefit and defining the final commit contract."</p>
-<p><strong>Trade-off:</strong> Simpler final responses offer less progressive feedback. <strong>Follow-up:</strong> Describe what the Client displays when a stream disconnects after the last token but before the saved event.</p>
+<p><strong>Trade-off:</strong> Simpler final responses offer less progressive feedback. <strong>Changed constraint:</strong> Describe what the Client displays when a stream disconnects after the last token but before the saved event.</p>
 <h4 id="how-do-you-prevent-cross-tenant-history-reads">How Do You Prevent Cross-Tenant History Reads?</h4>
 <p><strong>Prompt:</strong> Alice puts <code>tenant_id: B</code> in the body and guesses Bob's request ID. What enforces isolation?</p>
-<p><strong>Spoken answer:</strong> "The trusted identity adapter determines tenant and user. The body cannot override them. Every read uses both scope fields, and an out-of-scope ID returns the same not-found response as a missing row. The model has no authorisation role. I test list and item reads with two identities. This is the baseline application control; enterprise identity lifecycle and stronger isolation options need later work and real integration tests."</p>
-<p><strong>Trade-off:</strong> Application predicates are simple but demand consistent enforcement. <strong>Follow-up:</strong> If database row-level policy is introduced later, explain how it complements trusted application scope.</p>
+<p><strong>Spoken answer:</strong> "The trusted identity adapter determines tenant and user. The body cannot override them. Every read uses both scope fields, and an out-of-scope ID returns the same not-found response as a missing row. The model has no authorisation role. I test list and item reads with two identities. This is the baseline application control. Enterprise identity lifecycle and stronger isolation options need later work and real integration tests."</p>
+<p><strong>Trade-off:</strong> Application predicates are simple but demand consistent enforcement. <strong>Changed constraint:</strong> If database row-level policy is introduced later, explain how it complements trusted application scope.</p>
 </section><section class="learning-phase"><h2 id="5-validate-and-carry-forward">5. Validate and Carry Forward</h2>
-<p><strong>In this part</strong> you will:</p>
-<ul>
-<li>see the decision this stage records and what Stage 2 inherits</li>
-<li>test your recall</li>
-<li>check yourself against the exit gates</li>
-</ul>
+<p><strong>In this part:</strong> the decision this stage records, what Stage 2 inherits, recall questions and exit gates.</p>
 <h3 id="13-decision-and-carry-forward">13. Decision and Carry-Forward</h3>
-<p><a href="../../architecture/decisions/ADR-001-synchronous-mvp.md">ADR-001</a> accepts a synchronous single-application MVP for this educational architecture. <a href="../../architecture/current-system.md">Current system</a> records version <code>v0.1-stage-01</code>. It is an accepted teaching baseline, not a deployment approval.</p>
-<p>Keep the request schema, scoped history, adapter interface, no-automatic-retry rule and commit-before-success contract. Stage 2 begins when document processing or another long task blocks interactive requests or must survive a worker crash. It can introduce durable jobs with a migration decision. No Stage 2 artifacts are generated here.</p>
+<p><a href="../../architecture/decisions/ADR-001-synchronous-mvp.md">ADR-001</a> is this stage's architecture decision record (ADR), a one-page note of a design choice and its reasons. It accepts a synchronous single-application MVP for this educational architecture. <a href="../../architecture/current-system.md">Current system</a> records version <code>v0.1-stage-01</code>. It is an accepted teaching baseline, not a deployment approval.</p>
+<p>Keep the request schema, scoped history, adapter interface, no-automatic-retry rule and commit-before-success contract. Stage 2 begins when document processing or another long task blocks interactive requests or must survive a worker crash. It can introduce durable jobs with a migration decision.</p>
 <p>Questions still open before a real pilot: real identity and provider contracts, durable hosting, retention and backup deletion, a recovery policy for uncertain rows, measured load and latency, and cost and quota values. Keep them visible instead of calling the platform production-ready.</p>
 <h4 id="complete-stage-package">Complete Stage Package</h4>
-<p>The archive <code>dist/stage-01-mvp.zip</code> packages this stage with its labs, records and ADR-001 for offline use. It predates the December 2026 revision of this guide, so rebuild it before distributing, and see <a href="validation.md">validation</a> for its checks.</p>
+<p>The offline stage archive predates this revision of the guide, and <a href="validation.md">validation</a> records its checks.</p>
 <h3 id="14-self-test-and-recall">14. Self-Test and Recall</h3>
 <ol>
-<li><strong>What prevents a model response becoming an unsaved success?</strong> Commit <code>completed</code> with the answer before returning <code>201</code>; return an error if the commit fails.</li>
+<li><strong>What prevents a model response becoming an unsaved success?</strong> Commit <code>completed</code> with the answer before returning <code>201</code>. Return an error if the commit fails.</li>
 <li><strong>Why not keep the transaction open during generation?</strong> It extends lock duration over an unpredictable external call without making that provider part of the transaction.</li>
-<li><strong>What changes if the same idempotency key has a different prompt?</strong> Reject <code>409</code>; a new intended operation needs a new key.</li>
+<li><strong>What changes if the same idempotency key has a different prompt?</strong> Reject with <code>409</code>. A new intended operation needs a new key.</li>
 <li><strong>Why does a shorter provider deadline not prove a better SLO?</strong> It can replace slow completions with failures. Count errors and measure the actual request population.</li>
 <li><strong>Can the lab prove identity, TLS, and hosted-provider behaviour?</strong> No. Those boundaries are simulated or absent and need separate integration checks.</li>
 </ol>
@@ -801,23 +826,23 @@ CREATE INDEX history_scope ON requests(tenant_id, user_id, created_at DESC);
 <li>RPS, concurrency and tokens use different units.</li>
 </ol>
 <h3 id="15-exit-gates">15. Exit Gates</h3>
-<p>These boxes are learner work, not claims of mastery. Review after about one, seven, and 21 days.</p>
+<p>Review after about one, seven, and 21 days.</p>
 <ul>
 <li>[ ] Explain the saved-draft contract and acknowledgement boundary without notes in two minutes.</li>
-<li>[ ] Draw the Client, AI App Service roles, Metadata DB, hosted-model boundary, and success/failure sequence.</li>
+<li>[ ] Draw the Client, AI App Service roles, Metadata DB, hosted-model boundary, and success and failure sequence.</li>
 <li>[ ] Defend synchronous JSON and local relational persistence against two credible alternatives under stated constraints.</li>
 <li>[ ] Diagnose timeout and final-write failure using status, durable state, and an observable signal.</li>
 <li>[ ] Compute peak arrival rate, in-flight work and token demand, and name the quota that binds first.</li>
-<li>[ ] Run, modify, and debug the representative slice; retain tenant and duplicate tests while changing the adapter.</li>
+<li>[ ] Run, modify, and debug the representative slice. Keep the tenant and duplicate tests while changing the adapter.</li>
 </ul>
 <p>Stop after these gates. Defer distributed execution, recovery workers, retrieval, and production infrastructure to their assigned stages.</p>
 <h3 id="references">References</h3>
 <ul>
-<li><a href="https://www.rfc-editor.org/rfc/rfc9110.html">RFC 9110: HTTP Semantics</a>: primary reference for HTTP methods and status semantics; application retry/idempotency choices remain explicitly local.</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9110.html">RFC 9110: HTTP Semantics</a>: primary reference for HTTP methods and status semantics. Application retry and idempotency choices remain local.</li>
 <li><a href="https://www.rfc-editor.org/rfc/rfc6750.html">RFC 6750: Bearer Token Usage</a>: why bearer credentials need protected handling and transport.</li>
 <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">OWASP Authorisation Cheat Sheet</a>: deny by default and verify resource access in trusted code.</li>
 <li><a href="https://docs.python.org/3/library/sqlite3.html">Python sqlite3</a>: parameter binding and transaction API used by the executable.</li>
-<li><a href="https://www.sqlite.org/isolation.html">SQLite Isolation</a>: local database concurrency/isolation constraints.</li>
+<li><a href="https://www.sqlite.org/isolation.html">SQLite Isolation</a>: local database concurrency and isolation constraints.</li>
 </ul>
 <p>Sources checked 2 November 2026. Site deep-dive links checked 21 December 2026. Examples and budgets are authored assumptions. Local verification results and limitations are recorded in <a href="validation.md">validation.md</a> and <code>stage-state.json</code>.</p></section></article></main></div><footer><p>Stage 1 only. Educational baseline, not a deployed service. Fonts are embedded for offline reading; <a href="font-licenses.txt">font licences</a>. <a href="validation.md">Verification and limitations</a>.</p></footer><script>const panel=document.getElementById('deadline-controls');panel.hidden=false;
 const provider=document.getElementById('provider-ms'),deadline=document.getElementById('deadline-ms');

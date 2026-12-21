@@ -32,6 +32,8 @@ The overview was rewritten for readability. Each part opens with an "In this par
 
 Executed after the rewrite: `guide.html` was rebuilt with `tools/render_overview.py` and contains the new section, the architecture map and the request walkthrough; `audit_stage.py --stage 0` passed. Every site link was checked against the published lesson list, and each linked lesson was skimmed for claims that contradict this stage; where a lesson retries after an unknown outcome or claims an exactly-once effect, the Go deeper line says how this course differs. The stage ZIP was not rebuilt.
 
+An end-of-course review then corrected meaning drift, moved course rules out of Go deeper lines, simplified table cells and aligned shared formats across stages.
+
 ## Unchecked Boundaries
 
 No enterprise identity provider, cloud service, document connector, provider/model call, GPU, real training/checkpoint restore, distributed writer fencing, actual regional recovery, load/service-objective measurement, invoice reconciliation, or production rollout is exercised by Stage 0. Inherited local tests do not establish those integrations. The next learning action is Stage 1’s saved-draft path, followed by the existing stage sequence and its depth-specific exit gates.

@@ -2,7 +2,7 @@
 
 Alice in Tenant A can already ask for a supplier-email draft and reopen its saved answer. She now supplies a document pack whose text preparation takes an illustrative 20 seconds. Keeping the browser request open that long would break the Stage 1 waiting budget. Losing the process would lose in-memory progress. This stage adds durable execution for the longer path, meaning work saved so it survives a crash, and keeps the short drafting API.
 
-This is the same hypothetical procurement platform. Numbers are planning examples. The runnable exercise uses SQLite and logical clocks, not a deployed broker, document parser, identity provider or hosted model. Study budget: six to eight integrated hours. Learner mastery is unassessed.
+This is the same hypothetical procurement platform. Numbers are planning examples. The runnable exercise uses SQLite and logical clocks, not a deployed broker, document parser, identity provider or hosted model. Estimated study time: six to eight hours.
 
 ## 1. Understand the Problem
 
@@ -15,7 +15,7 @@ This is the same hypothetical procurement platform. Numbers are planning example
 
 ### What Stage 1 Actually Built
 
-**What you need from earlier stages.** [Stage 1](../01-mvp/guide.md) gave the platform trusted tenant and user scope, a short synchronous drafting path, request-key duplicate suppression, and an answer commit before completed success. Its API and tests stay unchanged under [ADR-001](../../architecture/decisions/ADR-001-synchronous-mvp.md). It has no worker recovery, background execution or exactly-once provider calls.
+**What you need from earlier stages.** [Stage 1](../01-mvp/guide.html) gave the platform trusted tenant and user scope, a short synchronous drafting path, request-key duplicate suppression, and an answer commit before completed success. Its API and tests stay unchanged under [ADR-001](../../architecture/decisions/ADR-001-synchronous-mvp.md). It has no worker recovery, background execution or exactly-once provider calls.
 
 ```mermaid
 flowchart TD
@@ -41,10 +41,10 @@ Design for these positions before choosing a queue product.
 | Alice's experience                                  | Formal term            | Boundary                                                                                |
 | ---------------------------------------------------- | ---------------------- | --------------------------------------------------------------------------------------- |
 | Several documents are waiting or running at once     | Concurrency            | Overlapping work is not necessarily simultaneous CPU execution                          |
-| Another worker takes over after one stops responding | Lease                  | Temporary authority expires; an expired worker may still be alive                       |
-| A job returns after a lost acknowledgement           | At-least-once delivery | Repeat delivery is possible; side effects still need protection                         |
-| The same submission returns the existing job         | Idempotent acceptance  | Scope the key by tenant, user and payload; do not claim every external call happens once |
-| A task records how far it got                        | Checkpoint             | Only committed state survives; it cannot recover an unsaved provider answer             |
+| Another worker takes over after one stops responding | Lease                  | Temporary authority expires. An expired worker may still be alive                       |
+| A job returns after a lost acknowledgement           | At-least-once delivery | Repeat delivery is possible. Side effects still need protection                         |
+| The same submission returns the existing job         | Idempotent acceptance  | Scope the key by tenant, user and payload. Do not claim every external call happens once |
+| A task records how far it got                        | Checkpoint             | Only committed state survives. It cannot recover an unsaved provider answer             |
 
 ### Learning Contract and Coverage
 
@@ -54,9 +54,11 @@ Design for these positions before choosing a queue product.
 | 4.2 Messaging and event streams             | Taught at mapped depth | D3: durable handoff, acknowledgements, redelivery, queue and log alternatives              |
 | 4.3 Background execution systems            | Taught at mapped depth | D3: job states, leases, bounded retry, deadline, dead and unknown outcomes                 |
 | 7.3 Agentic application system architecture | Taught at mapped depth | D3: bounded tool loop, durable checkpoint, allowlist and side-effect boundary              |
-| 6.1 Database architecture                   | Revisited from Stage 1 | D2: apply short transactions to atomic claim and completion; no repeated database tutorial |
-| 5.3 Backpressure and overload management    | Context only           | First taught Stage 5, D3; this stage estimates capacity but does not teach fair admission  |
-| 3.2 Distributed state and transactions      | Deferred               | First taught Stage 7, D3; no consensus or cross-service transaction implementation         |
+| 6.1 Database architecture                   | Revisited from Stage 1 | D2: apply short transactions to atomic claim and completion. No repeated database tutorial |
+| 5.3 Backpressure and overload management    | Context only           | First taught Stage 5, D3. This stage estimates capacity but does not teach fair admission  |
+| 3.2 Distributed state and transactions      | Deferred               | First taught Stage 7, D3. No consensus or cross-service transaction implementation         |
+
+Terms in this table are explained in Part 2.
 
 After this stage you can:
 
@@ -90,26 +92,26 @@ Keep public error codes bounded: invalid input `400`, unauthenticated `401`, con
 
 **One row, no gap.** Here the job record is also the queue row, so nothing can fall between saving and publishing a job. A later broker would need an **outbox**: the job transaction also records the message, and a publisher sends it afterwards, safe to repeat. A database commit never confirms broker delivery.
 
-**Go deeper:** [Idempotent Writes and Long-running Jobs](https://forwarddeployedprep.com/learn/engineering-foundations/apis-and-backend/idempotent-writes-and-long-running-jobs) covers jobs that outlive a request, polling and idempotency keys. It lets an in-progress key expire and be retried. This stage instead holds a job that started an external call as unknown.
+**Go deeper:** [Idempotent Writes and Long-running Jobs](https://forwarddeployedprep.com/learn/engineering-foundations/apis-and-backend/idempotent-writes-and-long-running-jobs) covers jobs that outlive a request, polling and idempotency keys. Unlike this stage, it lets an expired in-progress key be retried.
 
 ### Alternatives and Operational Cost
 
 | Design                                                  | When it wins                                     | Failure or cost                                                       | Choice                                             |
 | ------------------------------------------------------- | ------------------------------------------------ | --------------------------------------------------------------------- | -------------------------------------------------- |
-| Thread or asynchronous coroutine inside web process     | Short overlapping network waits within a request | Restart loses unsaved work; no durable ownership                      | Not the durable job mechanism                      |
+| Thread or asynchronous coroutine inside web process     | Short overlapping network waits within a request | Restart loses unsaved work. No durable ownership                      | Not the durable job mechanism                      |
 | SQLite job table, separate worker processes on one host | Small pilot with low claim and write rate        | Serial writer, polling load, shared host failure domain               | Choose for the representative slice                |
-| Durable broker plus relational job state                | Independent worker fleet and delivery controls   | Two persistence boundaries; publication and acknowledgement recovery  | Credible next deployment choice, not required here |
-| Append-only event log                                   | Independent consumers need replayable history    | Retention, offsets, partition ordering, and consumer state to operate | Defer; this workload needs work distribution first |
+| Durable broker plus relational job state                | Independent worker fleet and delivery controls   | Two persistence boundaries. Publication and acknowledgement recovery  | Credible next deployment choice, not required here |
+| Append-only event log                                   | Independent consumers need replayable history    | Retention, offsets, partition ordering, and consumer state to operate | Defer. This workload needs work distribution first |
 
-**Queue or log.** A queue hands each job to one of several consumers. A replayable log keeps an ordered history, within each partition, that independent consumers read at their own position. Neither grants end-to-end exactly-once effects. Publisher confirmation covers publication, and consumer acknowledgement covers delivery handling, separate boundaries in [RabbitMQ's acknowledgement documentation](https://www.rabbitmq.com/docs/confirms). Our local queue's acknowledgement is the committed terminal state.
+**Queue or log.** A queue hands each job to one of several consumers. A replayable log keeps an ordered history, within each partition, that independent consumers read at their own position. Neither grants end-to-end exactly-once effects. Publisher confirmation covers publication. Consumer acknowledgement covers delivery handling. [RabbitMQ's acknowledgement documentation](https://www.rabbitmq.com/docs/confirms) treats them as separate boundaries. Our local queue's acknowledgement is the committed terminal state.
 
-**Overlap is not durability.** Async functions and threads overlap waiting I/O but own nothing durably. Processes add CPU cores, so profile CPU-heavy parsing as process work, yet all still share one database, provider quota and memory limit. Never hold a write transaction open for a 20-second task.
+**Overlap is not durability.** Async functions and threads overlap waiting I/O but own nothing durably. Separate processes can use more CPU cores, so run CPU-heavy parsing as process work. They may still contend on the same database, provider quota and host memory. For provider waits, more concurrency helps only while those limits allow. Never hold a write transaction open for a 20-second task.
 
-**Go deeper:** [Queues, Topics and Acknowledgements](https://forwarddeployedprep.com/learn/engineering-foundations/distributed-systems-essentials/queues-topics-and-acknowledgements) explains when to acknowledge and what each delivery guarantee means. Its exactly-once effect covers writes in your own database, not an external model call. [Keeping a Message Pipeline Healthy](https://forwarddeployedprep.com/learn/engineering-foundations/distributed-systems-essentials/keeping-a-message-pipeline-healthy) covers the log's partition ordering and replay.
+**Go deeper:** [Queues, Topics and Acknowledgements](https://forwarddeployedprep.com/learn/engineering-foundations/distributed-systems-essentials/queues-topics-and-acknowledgements) explains when to acknowledge and what each delivery guarantee means. Its exactly-once effect covers writes in your own database, not an external model call. [Keeping a Message Pipeline Healthy](https://forwarddeployedprep.com/learn/engineering-foundations/distributed-systems-essentials/keeping-a-message-pipeline-healthy) covers per-entity ordering by partition key and safe dead-letter replay.
 
 ### Claim, Lease, and Completion
 
-**Revisit: database transactions (6.1).** [Stage 1](../01-mvp/guide.html) kept each transaction short and the model call outside it. Here the claim and the completion are each one short transaction, with the 20-second work between them.
+**Revisit: database transactions.** [Stage 1](../01-mvp/guide.html) kept each transaction short and the model call outside it. Here the claim and the completion are each one short transaction, with the 20-second work between them.
 
 `claim(now)` runs one short transaction:
 
@@ -202,10 +204,10 @@ Sequence diagram. Acceptance commits before `202`, and completion is a later eve
 
 | Step     | Input and responsible component                 | Output and possible failure                                            |
 | -------- | ----------------------------------------------- | ---------------------------------------------------------------------- |
-| Accept   | API receives trusted scope, key, and payload    | Queue row commits; unavailable DB means no acceptance success          |
-| Claim    | Worker asks durable Queue for eligible work     | Epoch and lease commit; racing worker gets no active duplicate claim   |
-| Execute  | Worker reads immutable input and budgets        | Bounded checkpoint or tool result; unsafe external ambiguity is preserved |
-| Recover  | Queue examines expiry and external-start marker | Pure work may redeliver; started external work becomes unknown         |
+| Accept   | API receives trusted scope, key, and payload    | Queue row commits. Unavailable DB means no acceptance success          |
+| Claim    | Worker asks durable Queue for eligible work     | Epoch and lease commit. Racing worker gets no active duplicate claim   |
+| Execute  | Worker reads immutable input and budgets        | Bounded checkpoint or tool result. Unsafe external ambiguity is preserved |
+| Recover  | Queue examines expiry and external-start marker | Pure work may redeliver. Started external work becomes unknown         |
 | Complete | Worker submits result with current epoch        | Completed commit or rejection of stale or expired authority            |
 | Inspect  | API reads scoped job state                      | Saved output or explicit queued, leased, dead or unknown state         |
 
@@ -230,10 +232,10 @@ Open the [lease experiment](guide.html#lab). Its two controls are the lease inte
 
 | Case              | Lease | Failure position            | Expected result                                                               |
 | ----------------- | ----- | --------------------------- | ----------------------------------------------------------------------------- |
-| Healthy           | 10 s  | None                        | Completed; no replacement attempt                                             |
-| Recoverable crash | 10 s  | Before an external effect   | Earliest replacement at 10 s; pure work redelivers; stale completion rejected |
-| Longer lease      | 30 s  | Before an external effect   | Earliest replacement at 30 s; slower failure recovery                         |
-| Ambiguous call    | 10 s  | After external-start marker | Unknown; no new worker attempt authorised automatically                       |
+| Healthy           | 10 s  | None                        | Completed. No replacement attempt                                             |
+| Recoverable crash | 10 s  | Before an external effect   | Earliest replacement at 10 s. Pure work redelivers. Stale completion rejected |
+| Longer lease      | 30 s  | Before an external effect   | Earliest replacement at 30 s. Slower failure recovery                         |
+| Ambiguous call    | 10 s  | After external-start marker | Unknown. No new worker attempt authorised automatically                       |
 
 A shorter lease recovers faster but can cause false takeovers during pauses. A real worker that outlives its lease needs a bounded heartbeat, a periodic lease renewal. This slice instead rejects expired completions and uses logical-clock experiments. The epoch protects state writes, not duplicate billing.
 
@@ -312,11 +314,7 @@ A growing queue with idle workers points to a claim or configuration failure. Bu
 
 ## 5. Validate and Carry Forward
 
-**In this part:**
-
-- Answer five recall questions and say the 60-second card aloud.
-- Check yourself against the five exit gates.
-- See what Stage 3 inherits.
+**In this part:** recall questions, exit gates, and what the next stage inherits.
 
 ### Recall and Exit Gates
 
@@ -342,11 +340,11 @@ Review at about one, seven, and 21 days.
 - [ ] Draw the retained short API and the new job, queue and worker path.
 - [ ] Defend the DB queue and a broker alternative under changed workload.
 - [ ] Diagnose crash-before-effect and crash-after-effect with state and signals.
-- [ ] Run, modify, and debug the claim, retry and checkpoint tests. Learner completion remains unassessed.
+- [ ] Run, modify, and debug the claim, retry and checkpoint tests.
 
 ### Decisions, Package, and Next Dependency
 
-[ADR-002](../../architecture/decisions/ADR-002-durable-execution.md) adds durable background execution without replacing Stage 1's short request contract. The [stage snapshot](architecture-after.md) records the educational after-state, apart from the changing [current system](../../architecture/current-system.md). The stage package includes earlier guides and labs, and its clean extraction runs the local tests and link checks. No production readiness is inferred.
+[ADR-002](../../architecture/decisions/ADR-002-durable-execution.md) adds durable background execution without replacing Stage 1's short request contract. The [stage snapshot](architecture-after.md) records the educational after-state, apart from the changing [current system](../../architecture/current-system.md).
 
 Stage 3 uses these durable jobs for document ingestion and versioned indexing. It must keep trusted scope, replay-safe writes, job status and the uncertainty boundaries.
 
@@ -356,4 +354,4 @@ Stage 3 uses these durable jobs for document ingestion and versioned indexing. I
 - [RabbitMQ consumer acknowledgements and publisher confirms](https://www.rabbitmq.com/docs/confirms): separate publication and delivery boundaries, cited as a broker example rather than an installed dependency.
 - [SQLite isolation](https://www.sqlite.org/isolation.html): serialised local writes underlying the claim experiment.
 
-Sources checked 2 November 2026. Workloads, clocks, deadlines, and tool responses are authored assumptions. See validation for actual execution evidence.
+Sources checked 2 November 2026. Workloads, clocks, deadlines, and tool responses are authored assumptions.
