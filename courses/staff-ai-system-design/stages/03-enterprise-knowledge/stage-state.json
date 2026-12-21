@@ -64,5 +64,6 @@
   ],
   "decisions": [
     "../../architecture/decisions/ADR-003-versioned-retrieval.md"
-  ]
+  ],
+  "teaching_revision": 1
 }

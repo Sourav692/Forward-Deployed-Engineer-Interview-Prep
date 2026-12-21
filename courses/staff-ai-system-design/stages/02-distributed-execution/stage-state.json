@@ -66,5 +66,6 @@
   ],
   "unchecked": [
     "Production deployment, identity, TLS, hosted APIs, real broker/network failures, load/SLO measurements, and learner mastery."
-  ]
+  ],
+  "teaching_revision": 1
 }

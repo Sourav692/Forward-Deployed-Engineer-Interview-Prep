@@ -24,11 +24,24 @@ code,pre{font-family:var(--font-code)}code{font-size:.87em;overflow-wrap:anywher
 @media(max-width:700px){.architecture-lanes,.flow-steps{grid-template-columns:minmax(0,1fr)}.walkthrough,.map-tools{padding:1rem}.walkthrough dl{min-height:0}}
 @media print{.map-tools,.walkthrough{display:none!important}.architecture-lanes{display:block}.architecture-lane{break-inside:auto}.map-node.is-focus{background:transparent;border-left-color:transparent}.map-node.is-focus::before{display:none}}
 </style></head><body><a class="skip" href="#content">Skip to content</a><nav class="top-nav" aria-label="Course"><a href="guide.md">Read the Markdown</a><a href="../01-mvp/guide.html">Continue to Stage 1</a></nav><header><h1>Enterprise AI, End to End</h1><p>Follow Alice’s supplier workflow through the target architecture.</p><a href="#target-map">Explore the whole architecture</a></header><div class="shell"><aside><p>Stage 0 orientation</p><nav aria-label="Orientation contents"><a href="#1-understand-the-problem">Customer and requirements</a><a href="#2-learn-and-design">Target architecture</a><a href="#3-observe-and-experiment">End-to-end flows</a><a href="#4-think-like-a-staff-engineer">Guarantees and limits</a><a href="#5-validate-and-carry-forward">The twelve-stage route</a><a href="#target-map">Architecture map</a><a href="#request-walkthrough">Request walkthrough</a></nav><p>Read before Stage 1.<br>Illustrative requirements.<br>No model or cloud execution.</p></aside><main id="content"><article>
-<p>Alice, a procurement analyst in Tenant A, needs to answer a supplier question using current internal policy, draft a reply, and reopen the saved result. Other employees and companies need the same workflow with their own permissions, documents, budgets, and approved processing regions. The twelve stages build the platform that supports this journey.</p>
-<p>Read this orientation before Stage 1. Allow about 25–35 minutes, including the walkthrough and recall questions. You do not need to understand every component yet. Stage 0 previews the destination; Stage 1 still starts with no system and builds the smallest useful drafting path. This is a hypothetical enterprise case. Requirements and numbers are teaching assumptions, and production integrations remain unverified.</p>
+<p>Alice, a procurement analyst in Tenant A, needs to answer a supplier question using current internal policy, draft a reply, and reopen the saved result. A tenant is one customer organisation with its own users, policy, data and resource budget. Other employees and tenants need the same workflow with their own permissions, documents, budgets and approved processing regions. The twelve stages build the platform that supports this journey.</p>
+<p>Read this orientation before Stage 1. Allow about 25 to 35 minutes, including the walkthrough and recall questions. You do not need to understand every component yet. Stage 0 previews the destination. Stage 1 still starts with no system and builds the smallest useful drafting path. The enterprise case is hypothetical: requirements and numbers are teaching assumptions, and production integrations remain unverified.</p>
 <section class="learning-phase"><h2 id="1-understand-the-problem">1. Understand the Problem</h2>
+<p><strong>In this part:</strong></p>
+<ul>
+<li>Name the people the platform serves and what each needs.</li>
+<li>Tell apart the three paths in Alice's supplier workflow.</li>
+<li>State the target's functional and non-functional requirements.</li>
+<li>Plan your route through the twelve stages.</li>
+</ul>
 <h3 id="the-customer-and-the-people-using-the-platform">The Customer and the People Using the Platform</h3>
-<p>An enterprise wants employees to use approved AI tools without copying confidential documents into unmanaged services. The course follows one supplier-assistance workflow inside a reusable multi-tenant Enterprise AI Platform. A tenant is one customer organisation with its own users, policy, data, and resource budget.</p>
+<p>Employees need approved AI tools that keep confidential documents out of unmanaged services. The course follows one supplier workflow on a shared, multi-tenant Enterprise AI Platform. Terms used in the tables below:</p>
+<ul>
+<li><strong>Lineage</strong>: which data and recipe produced a model.</li>
+<li><strong>Immutable bundle</strong>: a fixed, versioned set of prompt, retrieval and model settings.</li>
+<li><strong>Canary</strong>: a new version that gets a small share of real traffic first.</li>
+<li><strong>Regional cell</strong>: a self-contained copy of the request and data services in one geography.</li>
+</ul>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Overview table"><table>
 <thead>
 <tr>
@@ -46,7 +59,7 @@ code,pre{font-family:var(--font-code)}code{font-size:.87em;overflow-wrap:anywher
 <tr>
 <td data-label="Person or team">Another employee in Tenant A</td>
 <td data-label="Job in the supplier workflow">Use the same application with a different document permission set</td>
-<td data-label="Required outcome">Shared infrastructure does not expose Alice’s private history or restricted evidence</td>
+<td data-label="Required outcome">Shared infrastructure does not expose Alice's private history or restricted evidence</td>
 </tr>
 <tr>
 <td data-label="Person or team">Tenant B and Tenant C</td>
@@ -75,76 +88,87 @@ code,pre{font-family:var(--font-code)}code{font-size:.87em;overflow-wrap:anywher
 </tr>
 </tbody>
 </table></div>
+<p><strong>Go deeper:</strong> <a href="https://forwarddeployedprep.com/learn/production-ai/security-tenancy-prompt-injection/tenant-isolation-levels">Tenant Isolation Levels</a> compares ways a shared platform keeps tenants apart, and when a regulated customer needs a stronger level.</p>
 <h3 id="one-complete-customer-story">One Complete Customer Story</h3>
-<p>Alice asks, “What confirmation do we need before promising a supplier delivery date?” The source policy says written confirmation is required. She should receive that rule with the exact source version and passage, then use it to prepare a reply. She reviews the draft; actually emailing a supplier is outside the implemented course workflow.</p>
-<p>The platform must distinguish three related actions. Drafting from approved supplied text needs no document search. Answering from enterprise policy requires authorised current evidence. Preparing or indexing a long document needs durable background execution so a browser disconnect does not lose accepted work. All three belong to the same supplier workflow, but have different completion contracts.</p>
-<p>Without the platform, Alice manually copies text into a drafting tool and saves the result herself. The tool has no trusted view of enterprise permission changes, source versions, or the organisation’s approved model route.</p>
+<p>Alice asks, "What confirmation do we need before promising a supplier delivery date?" The source policy says written confirmation is required. She should get that rule with its exact source version and passage, then prepare a reply. She reviews it herself. Emailing the supplier is out of scope.</p>
+<p>Three paths, each with its own completion contract:</p>
+<ol>
+<li><strong>Drafting from approved supplied text</strong> needs no document search.</li>
+<li><strong>Answering from enterprise policy</strong> needs current, authorised evidence.</li>
+<li><strong>Preparing or indexing a long document</strong> needs durable background execution, so a browser disconnect does not lose accepted work.</li>
+</ol>
 <figure class="diagram-steps"><svg viewBox="0 0 360 295" role="img" aria-labelledby="svg-title-0 svg-desc-0"><title id="svg-title-0">Before any platform exists</title><desc id="svg-desc-0">Alice manually finds policy, copies text into a drafting tool, and saves a reply. Stage 1 starts from requirements.</desc><defs><marker id="arrow-0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z"/></marker></defs><rect class="node" x="10" y="10" width="340" height="60"/><text x="180" y="35">Alice’s supplier question</text><text x="180" y="56">No enterprise API or saved-history service</text><path class="flow" d="M180 70V96" style="marker-end:url(#arrow-0)"/><rect class="node" x="10" y="100" width="340" height="60"/><text x="180" y="125">Find and copy policy text</text><text x="180" y="146">Manual permission and freshness handling</text><path class="flow" d="M180 160V186" style="marker-end:url(#arrow-0)"/><rect class="node" x="10" y="190" width="340" height="60"/><text x="180" y="215">Draft and save manually</text><text x="180" y="236">No implemented enterprise platform</text></svg><figcaption>Alice manually finds policy, copies text into a drafting tool, and saves a reply. Stage 1 starts from requirements.</figcaption></figure>
-<p>Starting diagram. Text alternative: Alice manually finds policy, copies it into a tool, and saves a draft. There is no implemented enterprise platform at the start of Stage 1.</p>
+<p>Starting diagram. Text alternative: today Alice copies policy by hand into a drafting tool that cannot see permission changes, source versions or the approved model route, then saves the draft herself. No platform exists yet.</p>
 <h3 id="functional-requirements-for-the-destination">Functional Requirements for the Destination</h3>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Overview table"><table>
 <thead>
 <tr>
 <th>Requirement</th>
-<th>What the reader should expect the target system to do</th>
+<th>What the target system does</th>
 <th>Where the design grows</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td data-label="Requirement">Authenticated drafting and saved history</td>
-<td data-label="What the reader should expect the target system to do">Accept approved text, generate a draft, commit it, and let its owner reopen it</td>
+<td data-label="What the target system does">Accept approved text, generate a draft, commit it, and let its owner reopen it</td>
 <td data-label="Where the design grows">Stages 1 and 6</td>
 </tr>
 <tr>
 <td data-label="Requirement">Long-running work</td>
-<td data-label="What the reader should expect the target system to do">Persist accepted jobs, bound retries, and inspect failures or uncertain effects</td>
+<td data-label="What the target system does">Persist accepted jobs, bound retries, and inspect failures or uncertain effects</td>
 <td data-label="Where the design grows">Stage 2</td>
 </tr>
 <tr>
 <td data-label="Requirement">Enterprise knowledge</td>
-<td data-label="What the reader should expect the target system to do">Ingest changing sources, publish versioned passages, and retrieve current permitted evidence</td>
+<td data-label="What the target system does">Ingest changing sources, publish versioned passages, and retrieve current permitted evidence</td>
 <td data-label="Where the design grows">Stages 3 and 6</td>
 </tr>
 <tr>
 <td data-label="Requirement">Shared service at higher demand</td>
-<td data-label="What the reader should expect the target system to do">Scale the application while bounding requests, tokens, queues, and tenant shares</td>
+<td data-label="What the target system does">Scale the application while bounding requests, tokens, queues, and tenant shares</td>
 <td data-label="Where the design grows">Stages 4 and 5</td>
 </tr>
 <tr>
 <td data-label="Requirement">Recoverable operations</td>
-<td data-label="What the reader should expect the target system to do">Preserve operation identity and distinguish committed, stale, failed, and unknown outcomes</td>
+<td data-label="What the target system does">Preserve operation identity and distinguish committed, stale, failed, and unknown outcomes</td>
 <td data-label="Where the design grows">Stage 7</td>
 </tr>
 <tr>
 <td data-label="Requirement">Controlled AI changes</td>
-<td data-label="What the reader should expect the target system to do">Evaluate task and safety slices; approve immutable bundles; canary and roll back eligible routes</td>
+<td data-label="What the target system does">Evaluate task and safety slices; approve immutable bundles; canary and roll back eligible routes</td>
 <td data-label="Where the design grows">Stage 8</td>
 </tr>
 <tr>
 <td data-label="Requirement">Model choice</td>
-<td data-label="What the reader should expect the target system to do">Select an approved hosted route or assess a justified self-hosted alternative</td>
+<td data-label="What the target system does">Select an approved hosted route or assess a justified self-hosted alternative</td>
 <td data-label="Where the design grows">Stage 9</td>
 </tr>
 <tr>
 <td data-label="Requirement">Governed custom behaviour</td>
-<td data-label="What the reader should expect the target system to do">Compare prompting and retrieval with a bounded tuning trial; track data-to-model lineage</td>
+<td data-label="What the target system does">Compare prompting and retrieval with a bounded tuning trial; track data-to-model lineage</td>
 <td data-label="Where the design grows">Stage 10</td>
 </tr>
 <tr>
 <td data-label="Requirement">Approved regional service</td>
-<td data-label="What the reader should expect the target system to do">Keep data and processing inside tenant policy; recover only to an eligible regional cell</td>
+<td data-label="What the target system does">Keep data and processing inside tenant policy; recover only to an eligible regional cell</td>
 <td data-label="Where the design grows">Stage 11</td>
 </tr>
 <tr>
 <td data-label="Requirement">Reusable internal platform</td>
-<td data-label="What the reader should expect the target system to do">Onboard applications through versioned contracts with named owners and controlled migration</td>
+<td data-label="What the target system does">Onboard applications through versioned contracts with named owners and controlled migration</td>
 <td data-label="Where the design grows">Stage 12</td>
 </tr>
 </tbody>
 </table></div>
 <h3 id="non-functional-requirements-and-planning-targets">Non-Functional Requirements and Planning Targets</h3>
-<p>These requirements describe correctness, availability, latency, isolation, and cost rather than another product feature. The numbers below come from different teaching stages. They are workload scenarios, not simultaneous measurements of one deployment.</p>
+<p>The numbers are workload scenarios from different stages, not measurements of one deployment. Four terms first:</p>
+<ul>
+<li><strong>p95</strong> (95th percentile): the latency threshold met by 95% of the defined measured population.</li>
+<li><strong>Recovery point objective (RPO)</strong>: the acceptable data-loss window.</li>
+<li><strong>Recovery time objective (RTO)</strong>: the acceptable restoration interval.</li>
+<li><strong>Egress</strong>: data leaving the platform, such as a prompt sent to a hosted provider.</li>
+</ul>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Overview table"><table>
 <thead>
 <tr>
@@ -161,7 +185,7 @@ code,pre{font-family:var(--font-code)}code{font-size:.87em;overflow-wrap:anywher
 </tr>
 <tr>
 <td data-label="Requirement or assumption">Result durability</td>
-<td data-label="Illustrative target or rule">A completed saved-success response follows committed answer/history state</td>
+<td data-label="Illustrative target or rule">A completed saved-success response follows committed answer and history state</td>
 <td data-label="Source and limit"><a href="../01-mvp/guide.md">Stage 1</a>; the provider is outside the database transaction</td>
 </tr>
 <tr>
@@ -171,7 +195,7 @@ code,pre{font-family:var(--font-code)}code{font-size:.87em;overflow-wrap:anywher
 </tr>
 <tr>
 <td data-label="Requirement or assumption">Overload</td>
-<td data-label="Illustrative target or rule">Bound queues and independent request/token/concurrency budgets; apply explicit tenant shares</td>
+<td data-label="Illustrative target or rule">Bound queues and independent request, token and concurrency budgets; apply explicit tenant shares</td>
 <td data-label="Source and limit"><a href="../05-overload-fairness/guide.md">Stage 5</a>; scheduling cannot create provider capacity</td>
 </tr>
 <tr>
@@ -181,28 +205,118 @@ code,pre{font-family:var(--font-code)}code{font-size:.87em;overflow-wrap:anywher
 </tr>
 <tr>
 <td data-label="Requirement or assumption">Regional recovery</td>
-<td data-label="Illustrative target or rule">A/B content stays in approved EU cells; C has a US home; assumed RPO ≤60 seconds and RTO ≤600 seconds</td>
+<td data-label="Illustrative target or rule">A and B content stays in approved EU cells; C has a US home; assumed RPO ≤60 seconds and RTO ≤600 seconds</td>
 <td data-label="Source and limit"><a href="../11-multi-region/guide.md">Stage 11</a>; unavailable authority or unsafe promotion can miss the target</td>
 </tr>
 <tr>
 <td data-label="Requirement or assumption">Recovery capacity scenario</td>
-<td data-label="Illustrative target or rule">Combined A/B peak of 60 requests/second, 1,000 tokens/request, and two-second active slots</td>
+<td data-label="Illustrative target or rule">Combined A and B peak of 60 requests/second, 1,000 tokens/request, and two-second active slots</td>
 <td data-label="Source and limit"><a href="../11-multi-region/guide.md">Stage 11</a>; plan app replicas, token budget, and slots separately</td>
 </tr>
 <tr>
 <td data-label="Requirement or assumption">Economics</td>
-<td data-label="Illustrative target or rule">Count failed attempts, idle reserve, storage/networking, and operating labour per successful workflow</td>
+<td data-label="Illustrative target or rule">Count failed attempts, idle reserve, storage, networking, and operating labour per successful workflow</td>
 <td data-label="Source and limit"><a href="../11-multi-region/guide.md">Stages 11</a> and <a href="../12-staff-platform/guide.md">12</a>; prices and savings are assumptions</td>
 </tr>
 </tbody>
 </table></div>
-<p>The 95th percentile, p95, is the latency threshold met by 95% of the defined measured population. Recovery point objective (RPO) bounds the acceptable data-loss window. Recovery time objective (RTO) bounds the acceptable restoration interval. A regional switch is incomplete until permitted customer work can succeed, not merely when a route changes.</p>
+<p>A regional switch is complete only when permitted customer work succeeds, not when a route changes.</p>
+<p><strong>Go deeper:</strong> <a href="https://forwarddeployedprep.com/learn/production-ai/observability-and-diagnosis/define-working-with-slis-and-slos">Define Working With SLIs and SLOs</a> shows how a latency target like this p95 is defined and measured. <a href="https://forwarddeployedprep.com/learn/fde-deploying-in-the-estate/releases-cutover-and-recovery/backups-rto-rpo-and-restore-drills">Backups, RTO, RPO and Restore Drills</a> shows how recovery targets drive a recovery design.</p>
+<h3 id="how-to-read-this-course">How to Read This Course</h3>
+<p>Each stage adds one change that a new customer pressure forces. Read the stages in order, because each starts from the system the previous stage built:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Overview table"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>The question it answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Stage"><a href="../01-mvp/guide.html">Stage 1: Build the MVP</a></td>
+<td data-label="The question it answers">How does Alice get a saved draft from supplied text that only she can reopen?</td>
+</tr>
+<tr>
+<td data-label="Stage"><a href="../02-distributed-execution/guide.html">Stage 2: Distributed Execution</a></td>
+<td data-label="The question it answers">How does long work survive a closed browser or a crashed worker?</td>
+</tr>
+<tr>
+<td data-label="Stage"><a href="../03-enterprise-knowledge/guide.html">Stage 3: Enterprise Knowledge</a></td>
+<td data-label="The question it answers">How does Alice get an answer from current policy she is allowed to read?</td>
+</tr>
+<tr>
+<td data-label="Stage"><a href="../04-application-scaling/guide.html">Stage 4: Scale the Application</a></td>
+<td data-label="The question it answers">What changes when one application instance or data path is no longer enough?</td>
+</tr>
+<tr>
+<td data-label="Stage"><a href="../05-overload-fairness/guide.html">Stage 5: Handle Overload and Fair Scheduling</a></td>
+<td data-label="The question it answers">How do Tenants A, B and C share finite model capacity fairly?</td>
+</tr>
+<tr>
+<td data-label="Stage"><a href="../06-enterprise-security/guide.html">Stage 6: Enterprise Security</a></td>
+<td data-label="The question it answers">How are enterprise identity, isolation and data handling enforced on every request?</td>
+</tr>
+<tr>
+<td data-label="Stage"><a href="../07-reliability-consistency/guide.html">Stage 7: Reliability and Consistency</a></td>
+<td data-label="The question it answers">What does the platform report when a crash, stale copy or lost response hits mid-request?</td>
+</tr>
+<tr>
+<td data-label="Stage"><a href="../08-evaluation-releases/guide.html">Stage 8: Production AI Quality and Releases</a></td>
+<td data-label="The question it answers">How do you change a prompt or model without hurting supplier outcomes?</td>
+</tr>
+<tr>
+<td data-label="Stage"><a href="../09-inference-gpu/guide.html">Stage 9: Inference and GPU Infrastructure</a></td>
+<td data-label="The question it answers">When is an approved hosted model enough, and when is self-hosting worth comparing?</td>
+</tr>
+<tr>
+<td data-label="Stage"><a href="../10-fine-tuning/guide.html">Stage 10: Fine-Tuning and Model Customization</a></td>
+<td data-label="The question it answers">When is a governed tuning trial justified, and how is it controlled?</td>
+</tr>
+<tr>
+<td data-label="Stage"><a href="../11-multi-region/guide.html">Stage 11: Global Multi-Region Platform</a></td>
+<td data-label="The question it answers">How does data stay in approved regions while service still recovers from an outage?</td>
+</tr>
+<tr>
+<td data-label="Stage"><a href="../12-staff-platform/guide.html">Stage 12: Staff-Level Platform Architecture</a></td>
+<td data-label="The question it answers">How do several application teams reuse the platform safely?</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every stage has the same five parts: understand the problem, learn and design, observe and experiment, think like a Staff engineer, then validate and carry forward. Each part opens with an "In this part" list.</p>
+<p><strong>"Go deeper" links are optional.</strong> They point to lessons elsewhere on this site, or to official documentation, that cover a topic in more depth. The stage page alone is enough to pass its exit gates.</p>
+<p><strong>What can wait for a second pass:</strong></p>
+<ul>
+<li>the "Go deeper" links</li>
+<li>each lab's extension exercise, such as changing a setting and predicting which test fails</li>
+<li>the "changed constraint" follow-up under each interview question</li>
+<li>the reminders to review a stage again after a day, a week and three weeks</li>
+</ul>
 </section><section class="learning-phase"><h2 id="2-learn-and-design">2. Learn and Design</h2>
+<p><strong>In this part:</strong></p>
+<ul>
+<li>Name the four paths of the target architecture.</li>
+<li>Say what each boundary is responsible for, and what it must not claim.</li>
+<li>Explain how regional cells keep tenant data in approved places.</li>
+<li>Decide who controls access: trusted code, never the model.</li>
+</ul>
 <h3 id="the-end-to-end-target-architecture">The End-to-End Target Architecture</h3>
-<p>The destination has four connected paths: customer requests, enterprise document ingestion, quality/model changes, and platform/regional control. A component is a logical responsibility first. Several roles can share one application initially; the diagram does not prescribe a separate microservice, vendor, broker, or GPU deployment for every box.</p>
+<p>The destination has four connected paths:</p>
+<ol>
+<li><strong>Customer requests</strong>, from Alice's question to a saved answer.</li>
+<li><strong>Document ingestion</strong>, from source documents to versioned, searchable passages.</li>
+<li><strong>Quality and model changes</strong>, which evaluate candidates before release.</li>
+<li><strong>Platform and regional control</strong>, the control plane. It holds configuration, never customer prompts.</li>
+</ol>
+<p>A box is a logical responsibility, not a separate service, vendor, broker or GPU deployment. Three names recur on every page:</p>
+<ul>
+<li><strong>Identity/Policy Service</strong>: turns a verified login into a trusted tenant and user scope.</li>
+<li><strong>Admission</strong>: decides whether to accept new work now, given finite capacity.</li>
+<li><strong>Model Gateway</strong>: the one internal path to every approved model, enforcing route, budget and configuration.</li>
+</ul>
 <figure id="target-map"><figcaption>The whole target: customer requests inside a tenant-approved regional data boundary, supplied by knowledge, quality and platform paths. Hosted providers remain separately approved external processing boundaries.</figcaption><div class="map-tools" id="map-controls" hidden><label for="stage-view">Highlight roles introduced or substantially changed in a stage</label><select id="stage-view"><option value="0">Show the whole target</option><option value="1">Stage 1: Build the MVP</option><option value="2">Stage 2: Distributed Execution</option><option value="3">Stage 3: Enterprise Knowledge</option><option value="4">Stage 4: Scale the Application</option><option value="5">Stage 5: Handle Overload and Fair Scheduling</option><option value="6">Stage 6: Enterprise Security</option><option value="7">Stage 7: Reliability and Consistency</option><option value="8">Stage 8: Production AI Quality and Releases</option><option value="9">Stage 9: Inference and GPU Infrastructure</option><option value="10">Stage 10: Fine-Tuning and Model Customization</option><option value="11">Stage 11: Global Multi-Region Platform</option><option value="12">Stage 12: Staff-Level Platform Architecture</option></select><div class="map-actions"><button id="map-reset" type="button">Reset architecture map</button><a id="stage-guide" href="../01-mvp/guide.html">Start Stage 1</a></div><p class="map-status" id="stage-summary" role="status" aria-live="polite" aria-atomic="true"></p></div><div class="architecture-lanes"><section class="architecture-lane" aria-labelledby="lane-request"><h4 id="lane-request">Customer request</h4><ol><li class="map-node" data-map-node="ingress" data-stages="1,6,11"><strong>Client and regional API Gateway</strong><p>Enter through a tenant-approved regional boundary; caller scope is verified.</p></li><li class="map-node" data-map-node="identity" data-stages="1,6,7,11"><strong>Identity/Policy Service</strong><p>Current tenant, user and resource policy; mandatory disclosure audit.</p></li><li class="map-node" data-map-node="admission" data-stages="4,5,11"><strong>Admission and fair budgets</strong><p>Bound waiting work, deadlines, request/token quotas and active slots.</p></li><li class="map-node" data-map-node="app" data-stages="1,2,4,12"><strong>AI App Service</strong><p>Run the supplier task and preserve its scoped operation identity.</p></li><li class="map-node" data-map-node="retrieval" data-stages="3,4,6,7"><strong>Authorised retrieval</strong><p>Resolve current permitted source passages before model disclosure.</p></li><li class="map-node" data-map-node="gateway" data-stages="1,8,9,11"><strong>Model Gateway and approved serving</strong><p>Pin the approved bundle/profile; hosted route or justified self-hosted/GPU option.</p></li><li class="map-node" data-map-node="history" data-stages="1,2,7,12"><strong>Durable operations and result/history</strong><p>Save known completion and original evidence; inspect incomplete/unknown outcomes.</p></li></ol><p>Retrieval reads the source/index state below. Model Gateway uses the approved release below. Result commit precedes saved success.</p></section><section class="architecture-lane" aria-labelledby="lane-knowledge"><h4 id="lane-knowledge">Enterprise document ingestion</h4><ol><li class="map-node" data-map-node="sources" data-stages="3,6,11"><strong>Approved enterprise sources</strong><p>Tenant-approved source scope and versioned change/delete events.</p></li><li class="map-node" data-map-node="workers" data-stages="2,3,5"><strong>Document Ingestion, Queue and Workers</strong><p>Durable jobs prepare bounded parsing/chunking and publish progress.</p></li><li class="map-node" data-map-node="objects" data-stages="3,4,6"><strong>Immutable source objects and bounded cache</strong><p>Keep versioned passages and provenance; cache reuse still needs current access.</p></li><li class="map-node" data-map-node="metadata" data-stages="3,4,6,7,11"><strong>Metadata DB and Search Index</strong><p>Current versions, tombstones, access metadata and published searchable passages.</p></li></ol><p>Publishes the current source, version and search state used by authorised retrieval; old events cannot undo a newer deletion.</p></section><section class="architecture-lane" aria-labelledby="lane-quality"><h4 id="lane-quality">Quality and model lifecycle</h4><ol><li class="map-node" data-map-node="training" data-stages="10"><strong>Optional datasets and Fine-Tuning Jobs</strong><p>Separately approved data, pinned recipe/base, experiments and verified checkpoints.</p></li><li class="map-node" data-map-node="registry" data-stages="10,12"><strong>Model Registry</strong><p>Immutable candidate lineage; route-friendly aliases do not replace version evidence.</p></li><li class="map-node" data-map-node="evaluation" data-stages="8,10,12"><strong>Evaluation Service and trusted approval</strong><p>Frozen task/safety cases and candidate-bound evidence before promotion.</p></li><li class="map-node" data-map-node="release" data-stages="8,9,10,12"><strong>Versioned release bundle</strong><p>Bind prompt, retrieval, model and policy configuration; eligible canary and rollback.</p></li></ol><p>Optional training and registry feed evaluation; an existing approved model needs no new training job. Evaluation and approval supply the immutable release identity used by Model Gateway.</p></section><section class="architecture-lane" aria-labelledby="lane-control"><h4 id="lane-control">Platform, region and operations</h4><ul><li class="map-node" data-map-node="platform" data-stages="12"><strong>Versioned app manifests and migration controller</strong><p>Named app owner, validated desired state, read-only shadow and controlled cutover.</p></li><li class="map-node" data-map-node="placement" data-stages="7,11,12"><strong>Placement and regional recovery</strong><p>A/B EU cells; C US-home; one writer and verified recovery eligibility.</p></li><li class="map-node" data-map-node="capacity" data-stages="4,5,9,11"><strong>Serving and capacity operations</strong><p>Measure ready replicas/GPU options and reserve actual regional dependency headroom.</p></li><li class="map-node" data-map-node="telemetry" data-stages="1,6,7,8,11,12"><strong>Audit, Telemetry and usage evidence</strong><p>Trace decisions, protect logs, inspect unknown effects and count all workflow spend.</p></li></ul><p>Configures eligible regional execution and records evidence. Global control does not process customer prompts.</p></section></div></figure>
-<p>Target diagram. Text alternative: an authenticated regional request passes current policy and admission, gathers authorised source evidence, calls an approved model through Model Gateway, and commits its result. Ingestion supplies versioned source/index state. Evaluation and optional training supply approved release identities. Platform control configures eligible regional execution; customer prompts stay out of the global control plane. A hosted provider is an approved external processing boundary whose geography and handling require separate checks.</p>
-<p>The <a href="guide.html#target-map">offline architecture map</a> shows the same four paths with selectable stage highlights. The full explanation remains visible without JavaScript. Read the customer request lane first, then inspect how the other lanes supply it.</p>
+<p>Target diagram. Text alternative: a request passes identity, policy and admission, gathers authorised evidence, calls an approved model through Model Gateway, and commits its result. Ingestion keeps versioned sources and index current. Evaluation and optional training supply approved releases. Platform control configures eligible regions. A hosted provider is an external boundary needing its own geography and handling checks.</p>
+<p>The <a href="guide.html#target-map">offline architecture map</a> highlights each stage's roles and works without JavaScript.</p>
+<p><strong>Go deeper:</strong> <a href="https://forwarddeployedprep.com/learn/ai-systems-design/classic-ai-designs/enterprise-ai-assistant-integration-layers-at-scale">Enterprise AI Assistant: Integration Layers at Scale</a> walks one request through a similar assistant, identity first. <a href="https://forwarddeployedprep.com/learn/production-ai/scaling-and-reliability/what-a-model-gateway-owns">What a Model Gateway Owns</a> lists the gateway's duties. Its retries and fallback apply only before a call may have run: this course never retries or switches model after an unknown outcome.</p>
 <h3 id="what-each-boundary-is-responsible-for">What Each Boundary Is Responsible For</h3>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Overview table"><table>
 <thead>
@@ -221,7 +335,7 @@ code,pre{font-family:var(--font-code)}code{font-size:.87em;overflow-wrap:anywher
 <tr>
 <td data-label="Boundary">Admission and execution</td>
 <td data-label="Components">Bounded admission, fair scheduler, AI App Service</td>
-<td data-label="Why it exists and what it must not claim">Protect finite request/token/slot capacity and execute the task; more app replicas do not remove downstream limits</td>
+<td data-label="Why it exists and what it must not claim">Protect finite request, token and slot capacity and execute the task; more app replicas do not remove downstream limits</td>
 </tr>
 <tr>
 <td data-label="Boundary">Enterprise evidence</td>
@@ -230,12 +344,12 @@ code,pre{font-family:var(--font-code)}code{font-size:.87em;overflow-wrap:anywher
 </tr>
 <tr>
 <td data-label="Boundary">Model execution</td>
-<td data-label="Components">Model Gateway, approved hosted adapter, optional self-hosted engine/GPU Pool</td>
+<td data-label="Components">Model Gateway, approved hosted adapter, optional self-hosted engine and GPU Pool</td>
 <td data-label="Why it exists and what it must not claim">Resolve an approved compatible route and bounded request; spare GPUs do not authorise retrying unknown remote work</td>
 </tr>
 <tr>
 <td data-label="Boundary">Durable outcomes</td>
-<td data-label="Components">Operation records, saved results/history, job state</td>
+<td data-label="Components">Operation records, saved results and history, job state</td>
 <td data-label="Why it exists and what it must not claim">Persist identity and known completion; missing or processing state does not prove that an external call never happened</td>
 </tr>
 <tr>
@@ -251,15 +365,15 @@ code,pre{font-family:var(--font-code)}code{font-size:.87em;overflow-wrap:anywher
 <tr>
 <td data-label="Boundary">Platform and regions</td>
 <td data-label="Components">Versioned app manifests, placement policy, regional cells, migration controller</td>
-<td data-label="Why it exists and what it must not claim">Reuse contracts and constrain placement/cutover; historical configuration is not current authorisation</td>
+<td data-label="Why it exists and what it must not claim">Reuse contracts and constrain placement and cutover; historical configuration is not current authorisation</td>
 </tr>
 </tbody>
 </table></div>
-<p>The Metadata DB is the logical relational authority for relevant state; this overview separates history and policy boxes to show different guarantees, not to require separate databases. Likewise, durable jobs can start with a database-backed queue. Later stages evaluate external services only when the requirement warrants them.</p>
+<p><strong>One database, several boxes.</strong> The Metadata DB is the logical relational authority. History and policy are drawn apart to show different guarantees, not separate databases. Durable jobs can start as a database-backed queue.</p>
 <h3 id="regions-and-trust-boundaries">Regions and Trust Boundaries</h3>
-<p>A regional cell contains the request and data services needed for assigned tenants. Tenant A and B have EU-primary and an eligible EU-secondary recovery target. Tenant C has US-home. A global directory carries only separately classified opaque placement information; it does not copy A/B prompts or documents into the US cell.</p>
+<p>To <strong>fence</strong> the old writer is to stop it, provably, from writing again before a new writer takes over:</p>
 <figure><div class="region-diagram-scroll" tabindex="0" role="region" aria-label="Regional architecture; scroll horizontally on narrow screens"><svg viewBox="0 0 620 440" role="img" aria-labelledby="region-title region-desc"><title id="region-title">Approved regional placement</title><desc id="region-desc">An opaque placement directory selects EU cells for A/B and US-home for C. EU-primary copies to EU-secondary only. A promotion gate protects EU recovery; there is no EU-to-US data replication edge.</desc><defs><marker id="region-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z"/></marker></defs><rect class="node" x="135" y="10" width="350" height="60"/><text x="310" y="35">Opaque placement directory</text><text x="310" y="56">No customer content in global control</text><path class="flow" style="marker-end:url(#region-arrow)" d="M245 70V90H155V115"/><path class="flow" style="marker-end:url(#region-arrow)" d="M375 70V90H465V115"/><rect class="node" x="15" y="120" width="280" height="60"/><text x="155" y="146">EU-primary</text><text x="155" y="167">Tenant A and Tenant B</text><rect class="node" x="325" y="120" width="280" height="60"/><text x="465" y="146">US-home</text><text x="465" y="167">Tenant C only</text><path class="flow" style="marker-end:url(#region-arrow)" d="M155 180V235"/><text x="155" y="215">EU-only async copies</text><rect class="node" x="15" y="240" width="280" height="60"/><text x="155" y="266">EU-secondary</text><text x="155" y="287">Eligible recovery target</text><path class="flow" style="marker-end:url(#region-arrow)" d="M155 300V355"/><rect class="node" x="15" y="360" width="590" height="60"/><text x="310" y="386">Verified promotion gate</text><text x="310" y="407">Fence, policy, audit, artifacts, lag and capacity</text></svg></div><figcaption>A/B data remains in EU cells; C uses US-home. The EU secondary is a recovery target, not an automatically active second writer.</figcaption></figure>
-<p>Regional diagram. Text alternative: A/B use EU cells and C uses its US cell. The EU secondary becomes a writer only after exclusive ownership and current eligibility are verified. Asynchronous copies can lose acknowledged operation evidence within the assumed recovery window; a missing copied row does not permit blind redispatch.</p>
+<p>Regional diagram. Text alternative: A and B use EU cells, C its US cell. The EU secondary becomes a writer only after exclusive ownership and current eligibility are verified. Asynchronous copies can lose acknowledged operation evidence within the assumed recovery window, and a missing copied row does not permit blind redispatch.</p>
 <h3 id="checkpoint-does-the-model-decide-access">Checkpoint: Does the Model Decide Access?</h3>
 <p>A restricted supplier pricing note is the best search hit. May the platform send it to the model and ask the model to hide it from Alice?</p>
 <details>
@@ -269,11 +383,19 @@ No. Trusted retrieval and current policy must stop the restricted content before
 
 </details>
 
+<p><strong>Go deeper:</strong> <a href="https://forwarddeployedprep.com/learn/production-ai/enterprise-rag-in-production/why-access-control-shapes-enterprise-rag">Why Access Control Shapes Enterprise RAG</a> shows why filtering after retrieval fails. <a href="https://forwarddeployedprep.com/learn/production-ai/security-tenancy-prompt-injection/policy-lives-outside-the-prompt">Policy Lives Outside the Prompt</a> explains why the model must never enforce access rules.</p>
 </section><section class="learning-phase"><h2 id="3-observe-and-experiment">3. Observe and Experiment</h2>
-<h3 id="request-walkthrough">Follow Alice’s Request From Start to Finish</h3><div class="walkthrough" id="walkthrough-controls" hidden><label for="flow-case">Request outcome</label><select id="flow-case"><option value="0">Saved grounded answer</option><option value="1">No permitted policy evidence</option><option value="2">Provider outcome is unknown</option></select><ol class="flow-steps" aria-label="Request steps"><li><button type="button" data-flow-step="0">1. Identify and place</button></li><li><button type="button" data-flow-step="1">2. Inspect and admit</button></li><li><button type="button" data-flow-step="2">3. Gather evidence</button></li><li><button type="button" data-flow-step="3">4. Select and reserve</button></li><li><button type="button" data-flow-step="4">5. Generate</button></li><li><button type="button" data-flow-step="5">6. Commit</button></li><li><button type="button" data-flow-step="6">7. Reopen and observe</button></li></ol><div class="flow-navigation"><button id="flow-previous" type="button">Previous</button><button id="flow-next" type="button">Next</button><button id="flow-reset" type="button">Reset walkthrough</button></div><div role="status" aria-live="polite" aria-atomic="true"><h4 id="flow-title"></h4><dl><dt>Responsible component</dt><dd id="flow-owner"></dd><dt>Input</dt><dd id="flow-input"></dd><dt>Output and state</dt><dd id="flow-output"></dd><dt>Failure or limit</dt><dd id="flow-failure"></dd></dl></div></div>
-<p>The <a href="guide.html#request-walkthrough">interactive walkthrough</a> adds direct step selection, Previous/Next, Reset, and blocked/uncertain branches to this complete static flow. This is a request explanation, not an executing model or production simulator.</p>
+<p><strong>In this part:</strong></p>
+<ul>
+<li>Trace Alice's request through seven steps, including its blocked and uncertain branches.</li>
+<li>Connect the supporting flows (documents, releases, customisation, outages, new apps) to that request.</li>
+<li>Size tokens, active slots and app replicas separately.</li>
+<li>Handle a lost saved acknowledgement without a blind retry.</li>
+</ul>
+<h3 id="request-walkthrough">Follow Alice's Request From Start to Finish</h3><div class="walkthrough" id="walkthrough-controls" hidden><label for="flow-case">Request outcome</label><select id="flow-case"><option value="0">Saved grounded answer</option><option value="1">No permitted policy evidence</option><option value="2">Provider outcome is unknown</option></select><ol class="flow-steps" aria-label="Request steps"><li><button type="button" data-flow-step="0">1. Identify and place</button></li><li><button type="button" data-flow-step="1">2. Inspect and admit</button></li><li><button type="button" data-flow-step="2">3. Gather evidence</button></li><li><button type="button" data-flow-step="3">4. Select and reserve</button></li><li><button type="button" data-flow-step="4">5. Generate</button></li><li><button type="button" data-flow-step="5">6. Commit</button></li><li><button type="button" data-flow-step="6">7. Reopen and observe</button></li></ol><div class="flow-navigation"><button id="flow-previous" type="button">Previous</button><button id="flow-next" type="button">Next</button><button id="flow-reset" type="button">Reset walkthrough</button></div><div role="status" aria-live="polite" aria-atomic="true"><h4 id="flow-title"></h4><dl><dt>Responsible component</dt><dd id="flow-owner"></dd><dt>Input</dt><dd id="flow-input"></dd><dt>Output and state</dt><dd id="flow-output"></dd><dt>Failure or limit</dt><dd id="flow-failure"></dd></dl></div></div>
+<p>The <a href="guide.html#request-walkthrough">interactive walkthrough</a> adds step controls and the blocked and uncertain branches. It explains a request, and runs no model or simulator.</p>
 <figure class="diagram-steps"><svg viewBox="0 0 360 655" role="img" aria-labelledby="svg-title-3 svg-desc-3"><title id="svg-title-3">Alice’s target request sequence</title><desc id="svg-desc-3">Identify and place; inspect and admit; gather current permitted evidence; select and reserve; generate; commit; reopen and observe. Denial or unknown outcomes stop the success path.</desc><defs><marker id="arrow-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z"/></marker></defs><rect class="node" x="10" y="10" width="340" height="60"/><text x="180" y="35">Identify and place</text><text x="180" y="56">Trusted tenant and allowed region</text><path class="flow" d="M180 70V96" style="marker-end:url(#arrow-3)"/><rect class="node" x="10" y="100" width="340" height="60"/><text x="180" y="125">Inspect and admit</text><text x="180" y="146">Original operation and bounded work</text><path class="flow" d="M180 160V186" style="marker-end:url(#arrow-3)"/><rect class="node" x="10" y="190" width="340" height="60"/><text x="180" y="215">Gather evidence</text><text x="180" y="236">Current permitted source versions</text><path class="flow" d="M180 250V276" style="marker-end:url(#arrow-3)"/><rect class="node" x="10" y="280" width="340" height="60"/><text x="180" y="305">Select and reserve</text><text x="180" y="326">Approved route and fresh budgets</text><path class="flow" d="M180 340V366" style="marker-end:url(#arrow-3)"/><rect class="node" x="10" y="370" width="340" height="60"/><text x="180" y="395">Generate</text><text x="180" y="416">Known result or uncertain outcome</text><path class="flow" d="M180 430V456" style="marker-end:url(#arrow-3)"/><rect class="node" x="10" y="460" width="340" height="60"/><text x="180" y="485">Commit</text><text x="180" y="506">Commit before saved-success response</text><path class="flow" d="M180 520V546" style="marker-end:url(#arrow-3)"/><rect class="node" x="10" y="550" width="340" height="60"/><text x="180" y="575">Reopen and observe</text><text x="180" y="596">Scoped replay and outcome evidence</text></svg><figcaption>Identify and place; inspect and admit; gather current permitted evidence; select and reserve; generate; commit; reopen and observe. Denial or unknown outcomes stop the success path.</figcaption></figure>
-<p>Sequence diagram. The full target rechecks current resource access and audits protected disclosure. A duplicate completed grounded request preserves the original answer/bundle and revalidates its original evidence. Release changes affect future operations rather than rewriting saved facts.</p>
+<p>Sequence diagram. The full target also rechecks resource access and audits protected disclosure. A duplicate of a completed request returns the original answer and bundle, and revalidates its evidence. Releases affect future operations, never saved facts.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Overview table"><table>
 <thead>
 <tr>
@@ -293,8 +415,8 @@ No. Trusted retrieval and current policy must stop the restricted content before
 <tr>
 <td data-label="Step">2. Inspect and admit</td>
 <td data-label="Responsible component">AI App Service, operation store, admission</td>
-<td data-label="Input and resulting state">Stable tenant/user/key identifies new work or a duplicate; queues/deadlines are bounded</td>
-<td data-label="Failure or boundary to remember">A conflicting payload rejects; a duplicate is inspection/replay, not a new model attempt</td>
+<td data-label="Input and resulting state">Stable tenant, user and key identify new work or a duplicate; queues and deadlines are bounded</td>
+<td data-label="Failure or boundary to remember">A conflicting payload rejects; a duplicate is inspection or replay, not a new model attempt</td>
 </tr>
 <tr>
 <td data-label="Step">3. Gather evidence</td>
@@ -305,7 +427,7 @@ No. Trusted retrieval and current policy must stop the restricted content before
 <tr>
 <td data-label="Step">4. Select and reserve</td>
 <td data-label="Responsible component">Model Gateway, approved release and shared budget guard</td>
-<td data-label="Input and resulting state">Bind model/route/configuration and reserve finite request/token/slot capacity before dispatch</td>
+<td data-label="Input and resulting state">Bind model, route and configuration, and reserve finite request, token and slot capacity before dispatch</td>
 <td data-label="Failure or boundary to remember">An unapproved or unavailable route does not become eligible because another endpoint is healthy</td>
 </tr>
 <tr>
@@ -316,7 +438,7 @@ No. Trusted retrieval and current policy must stop the restricted content before
 </tr>
 <tr>
 <td data-label="Step">6. Commit</td>
-<td data-label="Responsible component">Operation/result store</td>
+<td data-label="Responsible component">Operation and result store</td>
 <td data-label="Input and resulting state">Save known answer, original bundle, and source references before saved success</td>
 <td data-label="Failure or boundary to remember">A failed final write cannot acknowledge a completed saved result</td>
 </tr>
@@ -328,49 +450,57 @@ No. Trusted retrieval and current policy must stop the restricted content before
 </tr>
 </tbody>
 </table></div>
-<p>For the example policy, the answer should explain that Alice needs written supplier confirmation before promising a delivery date. Its source reference identifies the exact policy passage. The draft can ask the supplier for that confirmation. The model must not invent a confirmed date merely because the output schema is valid. Citations identify evidence; checking whether the answer follows that evidence still needs evaluation.</p>
+<p><strong>A good answer</strong> says Alice needs written supplier confirmation before promising a delivery date, cites the exact passage, and drafts a request for it. A valid schema never licenses an invented date. A citation identifies evidence, and only evaluation checks the answer follows it.</p>
 <h3 id="the-supporting-flows-that-make-this-possible">The Supporting Flows That Make This Possible</h3>
+<p>A <strong>tombstone</strong> records a deletion, so a late older update cannot bring the document back.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Overview table"><table>
 <thead>
 <tr>
 <th>Flow</th>
 <th>End-to-end path</th>
-<th>Connection to Alice’s request</th>
+<th>Connection to Alice's request</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td data-label="Flow">Document change</td>
-<td data-label="End-to-end path">Approved source event; durable ingestion job; bounded parser/extractor; immutable versioned passages; current metadata/tombstone; published index</td>
-<td data-label="Connection to Alice’s request">Supplies current permitted evidence. A deletion or newer version must invalidate old visibility even if cached text remains</td>
+<td data-label="End-to-end path">Approved source event; durable ingestion job; bounded parser and extractor; immutable versioned passages; current metadata or tombstone; published index</td>
+<td data-label="Connection to Alice&#x27;s request">Supplies current permitted evidence. A deletion or newer version must invalidate old visibility even if cached text remains</td>
 </tr>
 <tr>
 <td data-label="Flow">Prompt or model release</td>
-<td data-label="End-to-end path">Frozen task/safety cases; immutable prompt/retriever/model configuration; bound evaluation report; trusted approval; eligible canary; controlled release pointer</td>
-<td data-label="Connection to Alice’s request">Supplies the specific approved behaviour bundle used by new requests. Rollback keeps current access and saved-result identity</td>
+<td data-label="End-to-end path">Frozen task and safety cases; immutable prompt, retriever and model configuration; bound evaluation report; trusted approval; eligible canary; controlled release pointer</td>
+<td data-label="Connection to Alice&#x27;s request">Supplies the specific approved behaviour bundle used by new requests. Rollback keeps current access and saved-result identity</td>
 </tr>
 <tr>
 <td data-label="Flow">Optional customisation</td>
-<td data-label="End-to-end path">Separately approved training data; immutable dataset splits; pinned base/recipe; training/checkpoints; candidate registry; evaluation/approval; existing serving gate</td>
-<td data-label="Connection to Alice’s request">Attempts to improve stable behaviour after simpler options fail. It does not replace retrieval for changing facts or permissions</td>
+<td data-label="End-to-end path">Separately approved training data; immutable dataset splits; pinned base and recipe; training and checkpoints; candidate registry; evaluation and approval; existing serving gate</td>
+<td data-label="Connection to Alice&#x27;s request">Attempts to improve stable behaviour after simpler options fail. It does not replace retrieval for changing facts or permissions</td>
 </tr>
 <tr>
 <td data-label="Flow">Regional outage</td>
-<td data-label="End-to-end path">Detect failure; fence old writer; check allowed destination/current policy/audit; verify copies/artifacts/capacity; promote once; reconcile uncertain operations</td>
-<td data-label="Connection to Alice’s request">Restores only eligible service. If no allowed region is safe, return unavailable rather than route A/B content to C’s US cell</td>
+<td data-label="End-to-end path">Detect failure; fence old writer; check allowed destination, current policy and audit; verify copies, artifacts and capacity; promote once; reconcile uncertain operations</td>
+<td data-label="Connection to Alice&#x27;s request">Restores only eligible service. If no allowed region is safe, return unavailable rather than route A and B content to C's US cell</td>
 </tr>
 <tr>
 <td data-label="Flow">New internal application</td>
 <td data-label="End-to-end path">Named app owner; versioned manifest; contract checks; eligible read-only shadow; pilot; generation-checked cutover; observe; eligible reversal</td>
-<td data-label="Connection to Alice’s request">Reuses the supplier platform while the app team still owns task behaviour and outcomes</td>
+<td data-label="Connection to Alice&#x27;s request">Reuses the supplier platform while the app team still owns task behaviour and outcomes</td>
 </tr>
 </tbody>
 </table></div>
+<p><strong>Go deeper:</strong> <a href="https://forwarddeployedprep.com/learn/production-ai/enterprise-rag-in-production/permission-aware-ingestion">Permission-Aware Ingestion</a> follows the document-change flow, including revocation. <a href="https://forwarddeployedprep.com/learn/production-ai/evaluation-and-release-gates/release-gates-safety-quality-and-cost">Release Gates: Safety, Quality, and Cost</a> covers the release flow and how to read a canary result.</p>
 <h3 id="a-capacity-preview-with-correct-units">A Capacity Preview With Correct Units</h3>
-<p>Use Stage 11’s recovery scenario as a preview, not a new benchmark. At 60 requests/second and 1,000 budgeted tokens/request, token demand is 60 ×1,000×60 =3.6 million tokens/minute. At two assumed active seconds/request, the steady-state active-slot estimate is 60×2 =120. A bigger application fleet cannot fix a provider quota below the required token budget.</p>
-<p>If one app replica supports an assumed 20 requests/second and we plan at 70% utilisation, it supplies 14 planned requests/second. The app calculation is ceil(60/14)=5 replicas. We still need sufficient database/search capacity, provider request quota, token quota, active slots, and ready model capacity. The later lessons teach those independent bottlenecks and the limits of this arithmetic.</p>
+<p>Stage 11's recovery scenario, not a new benchmark, sizes each limit in its own unit:</p>
+<ol>
+<li><strong>Tokens.</strong> At 60 requests/second and 1,000 budgeted tokens/request, demand is 60 × 1,000 × 60 = 3.6 million tokens/minute.</li>
+<li><strong>Active slots.</strong> At two assumed active seconds/request, the steady-state estimate is 60 × 2 = 120.</li>
+<li><strong>App replicas.</strong> One replica supports an assumed 20 requests/second. Planning at 70% utilisation gives 14 requests/second each, so ceil(60/14) = 5 replicas.</li>
+</ol>
+<p>More replicas cannot fix a provider quota below the token budget. Database and search capacity, request and token quotas, active slots and ready model capacity are separate limits for later stages.</p>
+<p><strong>Go deeper:</strong> <a href="https://forwarddeployedprep.com/learn/production-ai/scaling-and-reliability/capacity-latency-and-cost-at-scale">Capacity, Latency, and Cost at Scale</a> sizes concurrency with Little's Law: work in progress equals arrival rate times time in the system.</p>
 <h3 id="checkpoint-the-saved-acknowledgement-was-lost">Checkpoint: The Saved Acknowledgement Was Lost</h3>
-<p>The model returned an answer, but Alice’s browser did not receive saved success. Should she submit a new key and switch providers?</p>
+<p>The model returned an answer, but Alice's browser did not receive saved success. Should she submit a new key and switch providers?</p>
 <details>
 <summary>Reveal after answering</summary>
 
@@ -378,7 +508,15 @@ Inspect the original operation using its stable scoped identity. If the answer c
 
 </details>
 
+<p><strong>Go deeper:</strong> <a href="https://forwarddeployedprep.com/learn/engineering-foundations/apis-and-backend/idempotent-writes-and-long-running-jobs">Idempotent Writes and Long-running Jobs</a> explains why a timeout is an unknown outcome and how a stable key makes a retry safe. Its in-progress keys expire and allow a retry. This course holds a started model call with an unknown outcome for reconciliation instead.</p>
 </section><section class="learning-phase"><h2 id="4-think-like-a-staff-engineer">4. Think Like a Staff Engineer</h2>
+<p><strong>In this part:</strong></p>
+<ul>
+<li>Separate what the course runs from what it only proposes.</li>
+<li>Keep configuration and customer data on separate paths.</li>
+<li>Carry five failure questions into every stage.</li>
+<li>Explain the whole design in one breath.</li>
+</ul>
 <h3 id="what-the-course-builds-proposes-and-defers">What the Course Builds, Proposes, and Defers</h3>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Overview table"><table>
 <thead>
@@ -391,8 +529,8 @@ Inspect the original operation using its stable scoped identity. If the answer c
 <tbody>
 <tr>
 <td data-label="Evidence level">Executable local slices</td>
-<td data-label="What exists in this learning workspace">Python/SQLite exercises for persistence, jobs, source versions, policy/budgets, release/gateway controls and migration metadata; deterministic browser worksheets</td>
-<td data-label="What it does not establish">A deployed end-to-end enterprise platform or production identity/network service</td>
+<td data-label="What exists in this learning workspace">Python and SQLite exercises for persistence, jobs, source versions, policy and budgets, release and gateway controls, and migration metadata; deterministic browser worksheets</td>
+<td data-label="What it does not establish">A deployed end-to-end enterprise platform or production identity or network service</td>
 </tr>
 <tr>
 <td data-label="Evidence level">Target architecture and decisions</td>
@@ -406,8 +544,8 @@ Inspect the original operation using its stable scoped identity. If the answer c
 </tr>
 </tbody>
 </table></div>
-<p>Self-hosted inference and fine-tuning are conditional paths, not mandatory product features or claims that a model has been trained. Start with an approved hosted adapter and simpler prompt/retrieval interventions. The course introduces added infrastructure when a concrete requirement changes the earlier design.</p>
-<p>The target keeps configuration and execution separate. Global platform control validates desired app/placement/release state. Regional services handle protected requests and data. A control-plane outage can freeze changes while an eligible regional runtime continues; an unavailable current policy or mandatory audit service still blocks protected disclosure.</p>
+<p><strong>Optional paths.</strong> Self-hosted inference and fine-tuning are conditional, and no model is claimed trained. Start with a hosted adapter, prompts and retrieval. Add infrastructure only when a requirement forces it.</p>
+<p><strong>Configuration and execution stay separate.</strong> Global control validates the desired app, placement and release state. Regional services handle protected requests and data. A control-plane outage freezes changes while regional runtimes keep running. An unavailable policy or mandatory audit service still blocks protected disclosure.</p>
 <h3 id="failure-questions-to-carry-into-every-stage">Failure Questions to Carry Into Every Stage</h3>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Overview table"><table>
 <thead>
@@ -420,18 +558,18 @@ Inspect the original operation using its stable scoped identity. If the answer c
 <tbody>
 <tr>
 <td data-label="Changed condition">Tenant A floods the provider</td>
-<td data-label="Customer-visible consequence">B/C wait or time out despite healthy app replicas</td>
+<td data-label="Customer-visible consequence">B and C wait or time out despite healthy app replicas</td>
 <td data-label="Required response">Bound admission and queues; reserve shared budgets and preserve tenant shares</td>
 </tr>
 <tr>
 <td data-label="Changed condition">A policy document changes or is deleted</td>
 <td data-label="Customer-visible consequence">An old passage might answer Alice incorrectly or expose revoked material</td>
-<td data-label="Required response">Preserve version/tombstone authority and recheck current policy before disclosure</td>
+<td data-label="Required response">Preserve version and tombstone authority and recheck current policy before disclosure</td>
 </tr>
 <tr>
 <td data-label="Changed condition">A new model is worse on escalation cases</td>
 <td data-label="Customer-visible consequence">Fast technically valid responses give bad supplier advice</td>
-<td data-label="Required response">Block or withdraw the candidate using version-bound quality/safety evidence</td>
+<td data-label="Required response">Block or withdraw the candidate using version-bound quality and safety evidence</td>
 </tr>
 <tr>
 <td data-label="Changed condition">A region fails after accepting work</td>
@@ -445,10 +583,16 @@ Inspect the original operation using its stable scoped identity. If the answer c
 </tr>
 </tbody>
 </table></div>
-<p>When explaining the whole design, start with Alice’s outcome and then trace the boundaries. “I verify her tenant and region, obtain only current permitted policy, call an approved bounded model route, and commit the answer before saved success. Ingestion keeps evidence current; evaluation governs changes; platform and regional controls preserve those guarantees as usage grows.”</p>
+<p><strong>Explaining the whole design.</strong> Start with Alice's outcome, then trace the boundaries: "I verify her tenant and region, obtain only current permitted policy, call an approved bounded model route, and commit the answer before saved success. Ingestion keeps evidence current. Evaluation governs changes. Platform and regional controls preserve those guarantees as usage grows."</p>
 </section><section class="learning-phase"><h2 id="5-validate-and-carry-forward">5. Validate and Carry Forward</h2>
+<p><strong>In this part:</strong></p>
+<ul>
+<li>Locate each stage's change in the target architecture.</li>
+<li>Answer five recall questions before Stage 1.</li>
+<li>Find the sources behind this overview.</li>
+</ul>
 <h3 id="how-the-twelve-stages-reach-this-destination">How the Twelve Stages Reach This Destination</h3>
-<p>The map is a preview. A role appearing here does not count as teaching or mastery of its curriculum module. Stage 0 adds no first-taught module assignments; the existing twelve-stage, 56-module, 18-domain map remains authoritative.</p>
+<p>A role shown here does not count as teaching or mastery of its module. Stage 0 adds no first-taught modules. The twelve-stage, 56-module, 18-domain map remains authoritative.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Overview table"><table>
 <thead>
 <tr>
@@ -461,7 +605,7 @@ Inspect the original operation using its stable scoped identity. If the answer c
 <tr>
 <td data-label="Stage"><a href="../01-mvp/guide.html">Stage 1</a>: Build the MVP</td>
 <td data-label="Pressure that earns the next change">Alice needs a saved draft from supplied text</td>
-<td data-label="What to locate in the target architecture">API, hosted-model adapter, trusted scope, Metadata DB/history</td>
+<td data-label="What to locate in the target architecture">API, hosted-model adapter, trusted scope, Metadata DB and history</td>
 </tr>
 <tr>
 <td data-label="Stage"><a href="../02-distributed-execution/guide.html">Stage 2</a>: Distributed Execution</td>
@@ -481,7 +625,7 @@ Inspect the original operation using its stable scoped identity. If the answer c
 <tr>
 <td data-label="Stage"><a href="../05-overload-fairness/guide.html">Stage 5</a>: Handle Overload and Fair Scheduling</td>
 <td data-label="Pressure that earns the next change">One tenant consumes finite shared provider capacity</td>
-<td data-label="What to locate in the target architecture">Bounded admission/queues, fair scheduling and request/token/slot budgets</td>
+<td data-label="What to locate in the target architecture">Bounded admission and queues, fair scheduling and request, token and slot budgets</td>
 </tr>
 <tr>
 <td data-label="Stage"><a href="../06-enterprise-security/guide.html">Stage 6</a>: Enterprise Security</td>
@@ -522,17 +666,17 @@ Inspect the original operation using its stable scoped identity. If the answer c
 </table></div>
 <h3 id="recall-before-starting-stage-1">Recall Before Starting Stage 1</h3>
 <ol>
-<li>What is the customer’s complete outcome? Alice gets a permitted current policy answer, prepares a supplier reply, and reopens its committed saved result.</li>
+<li>What is the customer's complete outcome? Alice gets a permitted current policy answer, prepares a supplier reply, and reopens its committed saved result.</li>
 <li>Why are drafting, grounded answering, and document preparation different paths? They need supplied text, current authorised evidence, and durable background progress respectively.</li>
-<li>Which four paths form the target? Customer requests, document ingestion, quality/model lifecycle, and platform/regional control.</li>
-<li>What must stay true as the system grows? Trusted current access, tenant boundaries, bounded capacity, approved releases/routes, and honest durable outcome reporting.</li>
+<li>Which four paths form the target? Customer requests, document ingestion, quality and model lifecycle, and platform and regional control.</li>
+<li>What must stay true as the system grows? Trusted current access, tenant boundaries, bounded capacity, approved releases and routes, and honest durable outcome reporting.</li>
 <li>Must you build every target component in Stage 1? No. Build the smallest saved-draft path and use each later requirement to justify the next change.</li>
 </ol>
-<p>Use the HTML map to locate a component without notes, trace Alice’s request aloud, and explain one blocked or uncertain outcome. Those orientation checks are unassessed. Production ownership is assessed by the individual stages’ deeper exit gates.</p>
-<p>Continue to <a href="../01-mvp/guide.html">Stage 1: Build the MVP</a>, or open its <a href="../01-mvp/guide.md">Markdown guide</a>. Return here when a stage adds a component and locate its role in the final request flow.</p>
+<p>Without notes, use the HTML map to locate a component, trace Alice's request aloud, and explain one blocked or uncertain outcome. These checks are unassessed. Each stage's exit gates assess production ownership.</p>
+<p>Continue to <a href="../01-mvp/guide.html">Stage 1: Build the MVP</a>, or open its <a href="../01-mvp/guide.md">Markdown guide</a>. When a later stage adds a component, return here and find its place in the request flow.</p>
 <h3 id="source-and-verification-record">Source and Verification Record</h3>
 <p>This orientation synthesises the actual <a href="../01-mvp/guide.md">Stage 1</a>, <a href="../03-enterprise-knowledge/guide.md">Stage 3</a>, <a href="../05-overload-fairness/guide.md">Stage 5</a>, <a href="../06-enterprise-security/guide.md">Stage 6</a>, <a href="../07-reliability-consistency/guide.md">Stage 7</a>, <a href="../08-evaluation-releases/guide.md">Stage 8</a>, <a href="../09-inference-gpu/guide.md">Stage 9</a>, <a href="../10-fine-tuning/guide.md">Stage 10</a>, <a href="../11-multi-region/guide.md">Stage 11</a>, and <a href="../12-staff-platform/guide.md">Stage 12</a> artifacts. See the <a href="../../architecture/current-system.md">latest accepted architecture</a>, <a href="../12-staff-platform/guide.html#decision-exercise-veto-the-top-score-and-write-the-adr">ADR portfolio</a>, <a href="../../progress/curriculum-map.json">curriculum map</a>, and <a href="../../progress/coverage-status.csv">actual coverage</a>.</p>
-<p>The <a href="stage-plan.md">orientation plan</a>, <a href="stage-state.json">state</a>, and <a href="validation.md">validation report</a> record scope and executed checks. Stage 0 does not change the accepted architecture or imply that the target system has been deployed.</p></section></article></main></div><footer><p><a href="validation.md">Verification and limits</a>. <a href="font-licenses.txt">Embedded font licences</a>. <a href="stage-plan.md">Orientation plan</a>.</p></footer><script type="application/json" id="overview-config">{"kind": "orientation", "stage": 0, "title": "Enterprise Use Case and Target Architecture", "lanes": [{"id": "request", "title": "Customer request", "connection": "Retrieval reads the source/index state below. Model Gateway uses the approved release below. Result commit precedes saved success.", "nodes": [{"id": "ingress", "title": "Client and regional API Gateway", "description": "Enter through a tenant-approved regional boundary; caller scope is verified.", "stages": [1, 6, 11]}, {"id": "identity", "title": "Identity/Policy Service", "description": "Current tenant, user and resource policy; mandatory disclosure audit.", "stages": [1, 6, 7, 11]}, {"id": "admission", "title": "Admission and fair budgets", "description": "Bound waiting work, deadlines, request/token quotas and active slots.", "stages": [4, 5, 11]}, {"id": "app", "title": "AI App Service", "description": "Run the supplier task and preserve its scoped operation identity.", "stages": [1, 2, 4, 12]}, {"id": "retrieval", "title": "Authorised retrieval", "description": "Resolve current permitted source passages before model disclosure.", "stages": [3, 4, 6, 7]}, {"id": "gateway", "title": "Model Gateway and approved serving", "description": "Pin the approved bundle/profile; hosted route or justified self-hosted/GPU option.", "stages": [1, 8, 9, 11]}, {"id": "history", "title": "Durable operations and result/history", "description": "Save known completion and original evidence; inspect incomplete/unknown outcomes.", "stages": [1, 2, 7, 12]}]}, {"id": "knowledge", "title": "Enterprise document ingestion", "connection": "Publishes the current source, version and search state used by authorised retrieval; old events cannot undo a newer deletion.", "nodes": [{"id": "sources", "title": "Approved enterprise sources", "description": "Tenant-approved source scope and versioned change/delete events.", "stages": [3, 6, 11]}, {"id": "workers", "title": "Document Ingestion, Queue and Workers", "description": "Durable jobs prepare bounded parsing/chunking and publish progress.", "stages": [2, 3, 5]}, {"id": "objects", "title": "Immutable source objects and bounded cache", "description": "Keep versioned passages and provenance; cache reuse still needs current access.", "stages": [3, 4, 6]}, {"id": "metadata", "title": "Metadata DB and Search Index", "description": "Current versions, tombstones, access metadata and published searchable passages.", "stages": [3, 4, 6, 7, 11]}]}, {"id": "quality", "title": "Quality and model lifecycle", "connection": "Optional training and registry feed evaluation; an existing approved model needs no new training job. Evaluation and approval supply the immutable release identity used by Model Gateway.", "nodes": [{"id": "training", "title": "Optional datasets and Fine-Tuning Jobs", "description": "Separately approved data, pinned recipe/base, experiments and verified checkpoints.", "stages": [10]}, {"id": "registry", "title": "Model Registry", "description": "Immutable candidate lineage; route-friendly aliases do not replace version evidence.", "stages": [10, 12]}, {"id": "evaluation", "title": "Evaluation Service and trusted approval", "description": "Frozen task/safety cases and candidate-bound evidence before promotion.", "stages": [8, 10, 12]}, {"id": "release", "title": "Versioned release bundle", "description": "Bind prompt, retrieval, model and policy configuration; eligible canary and rollback.", "stages": [8, 9, 10, 12]}]}, {"id": "control", "title": "Platform, region and operations", "connection": "Configures eligible regional execution and records evidence. Global control does not process customer prompts.", "nodes": [{"id": "platform", "title": "Versioned app manifests and migration controller", "description": "Named app owner, validated desired state, read-only shadow and controlled cutover.", "stages": [12]}, {"id": "placement", "title": "Placement and regional recovery", "description": "A/B EU cells; C US-home; one writer and verified recovery eligibility.", "stages": [7, 11, 12]}, {"id": "capacity", "title": "Serving and capacity operations", "description": "Measure ready replicas/GPU options and reserve actual regional dependency headroom.", "stages": [4, 5, 9, 11]}, {"id": "telemetry", "title": "Audit, Telemetry and usage evidence", "description": "Trace decisions, protect logs, inspect unknown effects and count all workflow spend.", "stages": [1, 6, 7, 8, 11, 12]}]}], "stages": [{"number": 1, "title": "Build the MVP", "pressure": "A single enterprise user can authenticate, ask a question, receive a hosted-model response, and view a saved request.", "path": "../01-mvp/guide.html"}, {"number": 2, "title": "Distributed Execution", "pressure": "Document processing and long-running tasks block interactive requests or are lost on worker failure.", "path": "../02-distributed-execution/guide.html"}, {"number": 3, "title": "Enterprise Knowledge", "pressure": "Users need trustworthy answers from changing internal documents without exposing restricted files.", "path": "../03-enterprise-knowledge/guide.html"}, {"number": 4, "title": "Scale the Application", "pressure": "Traffic rises from a pilot to broad enterprise usage; latency and database load rise.", "path": "../04-application-scaling/guide.html"}, {"number": 5, "title": "Handle Overload and Fair Scheduling", "pressure": "One tenant floods a shared model provider; others miss latency targets and queues grow.", "path": "../05-overload-fairness/guide.html"}, {"number": 6, "title": "Enterprise Security", "pressure": "Multiple customer organizations demand strict isolation, identity, audit, and private connectivity.", "path": "../06-enterprise-security/guide.html"}, {"number": 7, "title": "Reliability and Consistency", "pressure": "Replica lag, crashes, dependency outages, and retries yield stale states or duplicate effects.", "path": "../07-reliability-consistency/guide.html"}, {"number": 8, "title": "Production AI Quality and Releases", "pressure": "A model or retrieval change silently reduces accuracy or increases cost and latency.", "path": "../08-evaluation-releases/guide.html"}, {"number": 9, "title": "Inference and GPU Infrastructure", "pressure": "Hosted provider spend and latency force evaluation of routing and self-hosted serving.", "path": "../09-inference-gpu/guide.html"}, {"number": 10, "title": "Fine-Tuning and Model Customization", "pressure": "Selected customers require specialized model behavior; ad-hoc training cannot be governed.", "path": "../10-fine-tuning/guide.html"}, {"number": 11, "title": "Global Multi-Region Platform", "pressure": "Data residency, regional traffic, outages, and enterprise SLAs change deployment constraints.", "path": "../11-multi-region/guide.html"}, {"number": 12, "title": "Staff-Level Platform Architecture", "pressure": "The platform must serve many internal teams and customers without becoming a fragile custom project.", "path": "../12-staff-platform/guide.html"}], "step_labels": ["Identify and place", "Inspect and admit", "Gather evidence", "Select and reserve", "Generate", "Commit", "Reopen and observe"], "branches": [{"label": "Saved grounded answer", "steps": [{"label": "Identify and place", "owner": "API Gateway and Identity/Policy Service", "input": "Alice’s verified principal, tenant policy and proposed regional ingress.", "output": "Trusted Tenant A scope and an allowed processing region are established.", "failure": "Spoofed scope or wrong-region processing must reject before protected disclosure."}, {"label": "Inspect and admit", "owner": "AI App Service, operation store and admission", "input": "Stable scoped operation key, request shape, deadline and queue limits.", "output": "A new bounded operation or inspection of the original existing operation.", "failure": "Changed payload conflicts; duplicate identity does not grant another model attempt."}, {"label": "Gather evidence", "owner": "Authorised retrieval, current policy and Metadata DB", "input": "Supplier question and current source/version/access authority.", "output": "Permitted supplier-policy:v1:c0 context and exact provenance.", "failure": "Deleted, stale, forbidden or absent evidence blocks the grounded answer."}, {"label": "Select and reserve", "owner": "Model Gateway, approved release and shared budgets", "input": "Bounded permitted context, approved route/profile and candidate bundle.", "output": "Eligible route is pinned and fresh request/token/slot capacity reserved.", "failure": "An unapproved, unready or over-budget route cannot dispatch."}, {"label": "Generate", "owner": "Approved serving adapter", "input": "Permitted bounded request sent to the approved hosted or self-hosted route.", "output": "Known model result is available for validation and final persistence.", "failure": "A lost response can mean execution and charging occurred; no blind alternate call."}, {"label": "Commit", "owner": "Durable operation and result store", "input": "Known answer, original bundle and original source references.", "output": "Committed answer/history state exists before a saved-success response.", "failure": "Failed final commit cannot acknowledge a completed saved answer."}, {"label": "Reopen and observe", "owner": "Scoped history, current policy, audit and Telemetry", "input": "Alice’s result identity with original evidence and current read permissions.", "output": "Permitted saved result is reopened and outcome/usage evidence inspected.", "failure": "Another tenant cannot read it; revoked original evidence may block protected replay."}]}, {"label": "No permitted policy evidence", "steps": [{"label": "Identify and place", "owner": "API Gateway and Identity/Policy Service", "input": "Alice’s verified principal, tenant policy and proposed regional ingress.", "output": "Trusted Tenant A scope and an allowed processing region are established.", "failure": "Spoofed scope or wrong-region processing must reject before protected disclosure."}, {"label": "Inspect and admit", "owner": "AI App Service, operation store and admission", "input": "Stable scoped operation key, request shape, deadline and queue limits.", "output": "A new bounded operation or inspection of the original existing operation.", "failure": "Changed payload conflicts; duplicate identity does not grant another model attempt."}, {"label": "Gather evidence", "owner": "Authorised retrieval, current policy and Metadata DB", "input": "Supplier question and current source/version/access authority.", "output": "Blocked: no permitted current policy evidence exists. Return no grounded policy answer and send no restricted context to a model.", "failure": "Deleted, stale, forbidden or absent evidence blocks the grounded answer."}, {"label": "Select and reserve", "owner": "Model Gateway, approved release and shared budgets", "input": "Bounded permitted context, approved route/profile and candidate bundle.", "output": "No generated answer or completed grounded result follows this branch. Retain only appropriate scoped failure/decision evidence.", "failure": "An unapproved, unready or over-budget route cannot dispatch."}, {"label": "Generate", "owner": "Approved serving adapter", "input": "Permitted bounded request sent to the approved hosted or self-hosted route.", "output": "No generated answer or completed grounded result follows this branch. Retain only appropriate scoped failure/decision evidence.", "failure": "A lost response can mean execution and charging occurred; no blind alternate call."}, {"label": "Commit", "owner": "Durable operation and result store", "input": "Known answer, original bundle and original source references.", "output": "No generated answer or completed grounded result follows this branch. Retain only appropriate scoped failure/decision evidence.", "failure": "Failed final commit cannot acknowledge a completed saved answer."}, {"label": "Reopen and observe", "owner": "Scoped history, current policy, audit and Telemetry", "input": "Alice’s result identity with original evidence and current read permissions.", "output": "No generated answer or completed grounded result follows this branch. Retain only appropriate scoped failure/decision evidence.", "failure": "Another tenant cannot read it; revoked original evidence may block protected replay."}]}, {"label": "Provider outcome is unknown", "steps": [{"label": "Identify and place", "owner": "API Gateway and Identity/Policy Service", "input": "Alice’s verified principal, tenant policy and proposed regional ingress.", "output": "Trusted Tenant A scope and an allowed processing region are established.", "failure": "Spoofed scope or wrong-region processing must reject before protected disclosure."}, {"label": "Inspect and admit", "owner": "AI App Service, operation store and admission", "input": "Stable scoped operation key, request shape, deadline and queue limits.", "output": "A new bounded operation or inspection of the original existing operation.", "failure": "Changed payload conflicts; duplicate identity does not grant another model attempt."}, {"label": "Gather evidence", "owner": "Authorised retrieval, current policy and Metadata DB", "input": "Supplier question and current source/version/access authority.", "output": "Permitted supplier-policy:v1:c0 context and exact provenance.", "failure": "Deleted, stale, forbidden or absent evidence blocks the grounded answer."}, {"label": "Select and reserve", "owner": "Model Gateway, approved release and shared budgets", "input": "Bounded permitted context, approved route/profile and candidate bundle.", "output": "Eligible route is pinned and fresh request/token/slot capacity reserved.", "failure": "An unapproved, unready or over-budget route cannot dispatch."}, {"label": "Generate", "owner": "Approved serving adapter", "input": "Permitted bounded request sent to the approved hosted or self-hosted route.", "output": "Unknown: the response was lost and remote execution may have occurred. Preserve the original operation and reservation for inspection; do not call another route.", "failure": "A lost response can mean execution and charging occurred; no blind alternate call."}, {"label": "Commit", "owner": "Durable operation and result store", "input": "Known answer, original bundle and original source references.", "output": "No completed saved answer is acknowledged. Inspect the original incomplete/unknown operation; automatic regeneration is not permitted.", "failure": "Failed final commit cannot acknowledge a completed saved answer."}, {"label": "Reopen and observe", "owner": "Scoped history, current policy, audit and Telemetry", "input": "Alice’s result identity with original evidence and current read permissions.", "output": "No completed saved answer is acknowledged. Inspect the original incomplete/unknown operation; automatic regeneration is not permitted.", "failure": "Another tenant cannot read it; revoked original evidence may block protected replay."}]}]}</script><script>
+<p>The <a href="stage-plan.md">orientation plan</a>, <a href="stage-state.json">state</a>, and <a href="validation.md">validation report</a> record scope and checks. Stage 0 does not change the accepted architecture or imply that the target system is deployed.</p></section></article></main></div><footer><p><a href="validation.md">Verification and limits</a>. <a href="font-licenses.txt">Embedded font licences</a>. <a href="stage-plan.md">Orientation plan</a>.</p></footer><script type="application/json" id="overview-config">{"kind": "orientation", "stage": 0, "title": "Enterprise Use Case and Target Architecture", "lanes": [{"id": "request", "title": "Customer request", "connection": "Retrieval reads the source/index state below. Model Gateway uses the approved release below. Result commit precedes saved success.", "nodes": [{"id": "ingress", "title": "Client and regional API Gateway", "description": "Enter through a tenant-approved regional boundary; caller scope is verified.", "stages": [1, 6, 11]}, {"id": "identity", "title": "Identity/Policy Service", "description": "Current tenant, user and resource policy; mandatory disclosure audit.", "stages": [1, 6, 7, 11]}, {"id": "admission", "title": "Admission and fair budgets", "description": "Bound waiting work, deadlines, request/token quotas and active slots.", "stages": [4, 5, 11]}, {"id": "app", "title": "AI App Service", "description": "Run the supplier task and preserve its scoped operation identity.", "stages": [1, 2, 4, 12]}, {"id": "retrieval", "title": "Authorised retrieval", "description": "Resolve current permitted source passages before model disclosure.", "stages": [3, 4, 6, 7]}, {"id": "gateway", "title": "Model Gateway and approved serving", "description": "Pin the approved bundle/profile; hosted route or justified self-hosted/GPU option.", "stages": [1, 8, 9, 11]}, {"id": "history", "title": "Durable operations and result/history", "description": "Save known completion and original evidence; inspect incomplete/unknown outcomes.", "stages": [1, 2, 7, 12]}]}, {"id": "knowledge", "title": "Enterprise document ingestion", "connection": "Publishes the current source, version and search state used by authorised retrieval; old events cannot undo a newer deletion.", "nodes": [{"id": "sources", "title": "Approved enterprise sources", "description": "Tenant-approved source scope and versioned change/delete events.", "stages": [3, 6, 11]}, {"id": "workers", "title": "Document Ingestion, Queue and Workers", "description": "Durable jobs prepare bounded parsing/chunking and publish progress.", "stages": [2, 3, 5]}, {"id": "objects", "title": "Immutable source objects and bounded cache", "description": "Keep versioned passages and provenance; cache reuse still needs current access.", "stages": [3, 4, 6]}, {"id": "metadata", "title": "Metadata DB and Search Index", "description": "Current versions, tombstones, access metadata and published searchable passages.", "stages": [3, 4, 6, 7, 11]}]}, {"id": "quality", "title": "Quality and model lifecycle", "connection": "Optional training and registry feed evaluation; an existing approved model needs no new training job. Evaluation and approval supply the immutable release identity used by Model Gateway.", "nodes": [{"id": "training", "title": "Optional datasets and Fine-Tuning Jobs", "description": "Separately approved data, pinned recipe/base, experiments and verified checkpoints.", "stages": [10]}, {"id": "registry", "title": "Model Registry", "description": "Immutable candidate lineage; route-friendly aliases do not replace version evidence.", "stages": [10, 12]}, {"id": "evaluation", "title": "Evaluation Service and trusted approval", "description": "Frozen task/safety cases and candidate-bound evidence before promotion.", "stages": [8, 10, 12]}, {"id": "release", "title": "Versioned release bundle", "description": "Bind prompt, retrieval, model and policy configuration; eligible canary and rollback.", "stages": [8, 9, 10, 12]}]}, {"id": "control", "title": "Platform, region and operations", "connection": "Configures eligible regional execution and records evidence. Global control does not process customer prompts.", "nodes": [{"id": "platform", "title": "Versioned app manifests and migration controller", "description": "Named app owner, validated desired state, read-only shadow and controlled cutover.", "stages": [12]}, {"id": "placement", "title": "Placement and regional recovery", "description": "A/B EU cells; C US-home; one writer and verified recovery eligibility.", "stages": [7, 11, 12]}, {"id": "capacity", "title": "Serving and capacity operations", "description": "Measure ready replicas/GPU options and reserve actual regional dependency headroom.", "stages": [4, 5, 9, 11]}, {"id": "telemetry", "title": "Audit, Telemetry and usage evidence", "description": "Trace decisions, protect logs, inspect unknown effects and count all workflow spend.", "stages": [1, 6, 7, 8, 11, 12]}]}], "stages": [{"number": 1, "title": "Build the MVP", "pressure": "A single enterprise user can authenticate, ask a question, receive a hosted-model response, and view a saved request.", "path": "../01-mvp/guide.html"}, {"number": 2, "title": "Distributed Execution", "pressure": "Document processing and long-running tasks block interactive requests or are lost on worker failure.", "path": "../02-distributed-execution/guide.html"}, {"number": 3, "title": "Enterprise Knowledge", "pressure": "Users need trustworthy answers from changing internal documents without exposing restricted files.", "path": "../03-enterprise-knowledge/guide.html"}, {"number": 4, "title": "Scale the Application", "pressure": "Traffic rises from a pilot to broad enterprise usage; latency and database load rise.", "path": "../04-application-scaling/guide.html"}, {"number": 5, "title": "Handle Overload and Fair Scheduling", "pressure": "One tenant floods a shared model provider; others miss latency targets and queues grow.", "path": "../05-overload-fairness/guide.html"}, {"number": 6, "title": "Enterprise Security", "pressure": "Multiple customer organizations demand strict isolation, identity, audit, and private connectivity.", "path": "../06-enterprise-security/guide.html"}, {"number": 7, "title": "Reliability and Consistency", "pressure": "Replica lag, crashes, dependency outages, and retries yield stale states or duplicate effects.", "path": "../07-reliability-consistency/guide.html"}, {"number": 8, "title": "Production AI Quality and Releases", "pressure": "A model or retrieval change silently reduces accuracy or increases cost and latency.", "path": "../08-evaluation-releases/guide.html"}, {"number": 9, "title": "Inference and GPU Infrastructure", "pressure": "Hosted provider spend and latency force evaluation of routing and self-hosted serving.", "path": "../09-inference-gpu/guide.html"}, {"number": 10, "title": "Fine-Tuning and Model Customization", "pressure": "Selected customers require specialized model behavior; ad-hoc training cannot be governed.", "path": "../10-fine-tuning/guide.html"}, {"number": 11, "title": "Global Multi-Region Platform", "pressure": "Data residency, regional traffic, outages, and enterprise SLAs change deployment constraints.", "path": "../11-multi-region/guide.html"}, {"number": 12, "title": "Staff-Level Platform Architecture", "pressure": "The platform must serve many internal teams and customers without becoming a fragile custom project.", "path": "../12-staff-platform/guide.html"}], "step_labels": ["Identify and place", "Inspect and admit", "Gather evidence", "Select and reserve", "Generate", "Commit", "Reopen and observe"], "branches": [{"label": "Saved grounded answer", "steps": [{"label": "Identify and place", "owner": "API Gateway and Identity/Policy Service", "input": "Alice’s verified principal, tenant policy and proposed regional ingress.", "output": "Trusted Tenant A scope and an allowed processing region are established.", "failure": "Spoofed scope or wrong-region processing must reject before protected disclosure."}, {"label": "Inspect and admit", "owner": "AI App Service, operation store and admission", "input": "Stable scoped operation key, request shape, deadline and queue limits.", "output": "A new bounded operation or inspection of the original existing operation.", "failure": "Changed payload conflicts; duplicate identity does not grant another model attempt."}, {"label": "Gather evidence", "owner": "Authorised retrieval, current policy and Metadata DB", "input": "Supplier question and current source/version/access authority.", "output": "Permitted supplier-policy:v1:c0 context and exact provenance.", "failure": "Deleted, stale, forbidden or absent evidence blocks the grounded answer."}, {"label": "Select and reserve", "owner": "Model Gateway, approved release and shared budgets", "input": "Bounded permitted context, approved route/profile and candidate bundle.", "output": "Eligible route is pinned and fresh request/token/slot capacity reserved.", "failure": "An unapproved, unready or over-budget route cannot dispatch."}, {"label": "Generate", "owner": "Approved serving adapter", "input": "Permitted bounded request sent to the approved hosted or self-hosted route.", "output": "Known model result is available for validation and final persistence.", "failure": "A lost response can mean execution and charging occurred; no blind alternate call."}, {"label": "Commit", "owner": "Durable operation and result store", "input": "Known answer, original bundle and original source references.", "output": "Committed answer/history state exists before a saved-success response.", "failure": "Failed final commit cannot acknowledge a completed saved answer."}, {"label": "Reopen and observe", "owner": "Scoped history, current policy, audit and Telemetry", "input": "Alice’s result identity with original evidence and current read permissions.", "output": "Permitted saved result is reopened and outcome/usage evidence inspected.", "failure": "Another tenant cannot read it; revoked original evidence may block protected replay."}]}, {"label": "No permitted policy evidence", "steps": [{"label": "Identify and place", "owner": "API Gateway and Identity/Policy Service", "input": "Alice’s verified principal, tenant policy and proposed regional ingress.", "output": "Trusted Tenant A scope and an allowed processing region are established.", "failure": "Spoofed scope or wrong-region processing must reject before protected disclosure."}, {"label": "Inspect and admit", "owner": "AI App Service, operation store and admission", "input": "Stable scoped operation key, request shape, deadline and queue limits.", "output": "A new bounded operation or inspection of the original existing operation.", "failure": "Changed payload conflicts; duplicate identity does not grant another model attempt."}, {"label": "Gather evidence", "owner": "Authorised retrieval, current policy and Metadata DB", "input": "Supplier question and current source/version/access authority.", "output": "Blocked: no permitted current policy evidence exists. Return no grounded policy answer and send no restricted context to a model.", "failure": "Deleted, stale, forbidden or absent evidence blocks the grounded answer."}, {"label": "Select and reserve", "owner": "Model Gateway, approved release and shared budgets", "input": "Bounded permitted context, approved route/profile and candidate bundle.", "output": "No generated answer or completed grounded result follows this branch. Retain only appropriate scoped failure/decision evidence.", "failure": "An unapproved, unready or over-budget route cannot dispatch."}, {"label": "Generate", "owner": "Approved serving adapter", "input": "Permitted bounded request sent to the approved hosted or self-hosted route.", "output": "No generated answer or completed grounded result follows this branch. Retain only appropriate scoped failure/decision evidence.", "failure": "A lost response can mean execution and charging occurred; no blind alternate call."}, {"label": "Commit", "owner": "Durable operation and result store", "input": "Known answer, original bundle and original source references.", "output": "No generated answer or completed grounded result follows this branch. Retain only appropriate scoped failure/decision evidence.", "failure": "Failed final commit cannot acknowledge a completed saved answer."}, {"label": "Reopen and observe", "owner": "Scoped history, current policy, audit and Telemetry", "input": "Alice’s result identity with original evidence and current read permissions.", "output": "No generated answer or completed grounded result follows this branch. Retain only appropriate scoped failure/decision evidence.", "failure": "Another tenant cannot read it; revoked original evidence may block protected replay."}]}, {"label": "Provider outcome is unknown", "steps": [{"label": "Identify and place", "owner": "API Gateway and Identity/Policy Service", "input": "Alice’s verified principal, tenant policy and proposed regional ingress.", "output": "Trusted Tenant A scope and an allowed processing region are established.", "failure": "Spoofed scope or wrong-region processing must reject before protected disclosure."}, {"label": "Inspect and admit", "owner": "AI App Service, operation store and admission", "input": "Stable scoped operation key, request shape, deadline and queue limits.", "output": "A new bounded operation or inspection of the original existing operation.", "failure": "Changed payload conflicts; duplicate identity does not grant another model attempt."}, {"label": "Gather evidence", "owner": "Authorised retrieval, current policy and Metadata DB", "input": "Supplier question and current source/version/access authority.", "output": "Permitted supplier-policy:v1:c0 context and exact provenance.", "failure": "Deleted, stale, forbidden or absent evidence blocks the grounded answer."}, {"label": "Select and reserve", "owner": "Model Gateway, approved release and shared budgets", "input": "Bounded permitted context, approved route/profile and candidate bundle.", "output": "Eligible route is pinned and fresh request/token/slot capacity reserved.", "failure": "An unapproved, unready or over-budget route cannot dispatch."}, {"label": "Generate", "owner": "Approved serving adapter", "input": "Permitted bounded request sent to the approved hosted or self-hosted route.", "output": "Unknown: the response was lost and remote execution may have occurred. Preserve the original operation and reservation for inspection; do not call another route.", "failure": "A lost response can mean execution and charging occurred; no blind alternate call."}, {"label": "Commit", "owner": "Durable operation and result store", "input": "Known answer, original bundle and original source references.", "output": "No completed saved answer is acknowledged. Inspect the original incomplete/unknown operation; automatic regeneration is not permitted.", "failure": "Failed final commit cannot acknowledge a completed saved answer."}, {"label": "Reopen and observe", "owner": "Scoped history, current policy, audit and Telemetry", "input": "Alice’s result identity with original evidence and current read permissions.", "output": "No completed saved answer is acknowledged. Inspect the original incomplete/unknown operation; automatic regeneration is not permitted.", "failure": "Another tenant cannot read it; revoked original evidence may block protected replay."}]}]}</script><script>
 const data=JSON.parse(document.getElementById('overview-config').textContent);
 const stageView=document.getElementById('stage-view'),nodes=[...document.querySelectorAll('[data-map-node]')];
 function renderMap(){const number=Number(stageView.value),stage=data.stages.find(s=>s.number===number),focused=[];for(const node of nodes){const selected=number>0&&node.dataset.stages.split(',').map(Number).includes(number);node.classList.toggle('is-focus',selected);if(selected)focused.push(node.querySelector('strong').textContent)}const link=document.getElementById('stage-guide');link.href=stage?stage.path:data.stages[0].path;link.textContent=stage?'Open Stage '+number:'Start Stage 1';document.getElementById('stage-summary').textContent=stage?'Stage '+number+': '+stage.title+'. Pressure: '+stage.pressure+' Focus: '+focused.join('; ')+'. All other roles remain visible.':'Whole target shown. Select a stage to connect its customer pressure to the highlighted roles. The map is a preview, not a deployed system.';}

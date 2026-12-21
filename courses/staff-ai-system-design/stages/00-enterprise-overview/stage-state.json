@@ -42,5 +42,6 @@
   "unchecked": [
     "Production identity, provider/model execution, cloud deployment or failover, load/SLO evidence, screen-reader assessment and learner mastery."
   ],
-  "changes_accepted_architecture": false
+  "changes_accepted_architecture": false,
+  "teaching_revision": 1
 }
