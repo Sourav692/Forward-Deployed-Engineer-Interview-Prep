@@ -74,6 +74,12 @@ python3 .agents/skills/architecture-driven-staff-ai-system-design/scripts/valida
 
 Expected and observed result: six drafted modules, six validated modules, and consistent 12-stage/18-domain/56-module mapping. This validator trusts declared stage flags; the checks above provide the additional execution evidence. It does not establish teaching quality or learner mastery by itself.
 
+## Teaching Revision 3 (21 December 2026)
+
+The guide was rewritten for readability. Each part opens with an "In this part" summary, dense paragraphs became steps and short lists, and "Go deeper" lines link to site lessons that cover a topic in more depth. Every heading, table, worked number, diagram, checkpoint, interview question and exit gate was kept, and the six first-taught modules keep their full teaching on the page.
+
+Executed after the rewrite: `guide.html` was rebuilt from `guide.md` with the old page's figures and interactive blocks (the rebuild script reproduces the previous page byte for byte from the previous Markdown); `audit_stage.py --stage 1` passed; all 10 HTTP tests passed. Every site link was checked against the published lesson list. The stage ZIP was not rebuilt.
+
 ## Unchecked Boundaries
 
 Real identity/signature validation, TLS, DNS, ingress deadlines, hosted-model generation, billing/cancellation, production telemetry, workload/latency percentiles, abrupt failure recovery, backups, restore, and retention deletion were not tested. The provider timeout stub raises immediately; its elapsed time is unrelated to the browser timing model. No screen reader or exhaustive accessibility audit was run.
