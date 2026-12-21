@@ -8,10 +8,49 @@ Read this orientation before Stage 1. Estimated study time: 25 to 35 minutes, in
 
 **In this part:**
 
+- Plan your route through the twelve stages.
 - Name the people the platform serves and what each needs.
 - Tell apart the three paths in Alice's supplier workflow.
 - State the target's functional and non-functional requirements.
-- Plan your route through the twelve stages.
+
+### How to Read This Course
+
+Each stage adds one change that a new customer pressure forces. Read the stages in order, because each starts from the system the previous stage built:
+
+| Stage | The question it answers |
+| --- | --- |
+| [Stage 1: Build the MVP](../01-mvp/guide.html) | How does Alice get a saved draft from supplied text that only she can reopen? |
+| [Stage 2: Distributed Execution](../02-distributed-execution/guide.html) | How does long work survive a closed browser or a crashed worker? |
+| [Stage 3: Enterprise Knowledge](../03-enterprise-knowledge/guide.html) | How does Alice get an answer from current policy she is allowed to read? |
+| [Stage 4: Scale the Application](../04-application-scaling/guide.html) | What changes when one application instance or data path is no longer enough? |
+| [Stage 5: Handle Overload and Fair Scheduling](../05-overload-fairness/guide.html) | How do Tenants A, B and C share finite model capacity fairly? |
+| [Stage 6: Enterprise Security](../06-enterprise-security/guide.html) | How are enterprise identity, isolation and data handling enforced on every request? |
+| [Stage 7: Reliability and Consistency](../07-reliability-consistency/guide.html) | What does the platform report when a crash, stale copy or lost response hits mid-request? |
+| [Stage 8: Production AI Quality and Releases](../08-evaluation-releases/guide.html) | How do you change a prompt or model without hurting supplier outcomes? |
+| [Stage 9: Inference and GPU Infrastructure](../09-inference-gpu/guide.html) | When is an approved hosted model enough, and when is self-hosting worth comparing? |
+| [Stage 10: Fine-Tuning and Model Customization](../10-fine-tuning/guide.html) | When is a governed tuning trial justified, and how is it controlled? |
+| [Stage 11: Global Multi-Region Platform](../11-multi-region/guide.html) | How does data stay in approved regions while service still recovers from an outage? |
+| [Stage 12: Staff-Level Platform Architecture](../12-staff-platform/guide.html) | How do several application teams reuse the platform safely? |
+
+Every stage has the same five parts: understand the problem, learn and design, observe and experiment, think like a Staff engineer, then validate and carry forward. Each part opens with an "In this part" list.
+
+**Depth tags.** Each topic has a target depth:
+
+- **D3**: explain it, choose between designs, build a representative slice, observe its failure and mitigate it.
+- **D2**: explain it, place it in the architecture and complete a small design exercise.
+- **D1**: explain its purpose, its boundary, one example and one limitation.
+- **D0**: a short orientation, with a link for specialists.
+
+Each stage records its main design choice in an **architecture decision record (ADR)**: a one-page note of a design choice and its reasons.
+
+**"Go deeper" links are optional.** They point to lessons elsewhere on this site, or to official documentation, that cover a topic in more depth. The stage page alone is enough to pass its exit gates.
+
+**What can wait for a second pass:**
+
+- the "Go deeper" links
+- each lab's extension exercise, such as changing a setting and predicting which test fails
+- the "changed constraint" follow-up under each interview question
+- the reminders to review a stage again after a day, a week and three weeks
 
 ### The Customer and the People Using the Platform
 
@@ -91,45 +130,6 @@ The numbers are workload scenarios from different stages, not measurements of on
 A regional switch is complete only when permitted customer work succeeds, not when a route changes.
 
 **Go deeper:** [Define Working With SLIs and SLOs](https://forwarddeployedprep.com/learn/production-ai/observability-and-diagnosis/define-working-with-slis-and-slos) shows how a latency target like this p95 is defined and measured.
-
-### How to Read This Course
-
-Each stage adds one change that a new customer pressure forces. Read the stages in order, because each starts from the system the previous stage built:
-
-| Stage | The question it answers |
-| --- | --- |
-| [Stage 1: Build the MVP](../01-mvp/guide.html) | How does Alice get a saved draft from supplied text that only she can reopen? |
-| [Stage 2: Distributed Execution](../02-distributed-execution/guide.html) | How does long work survive a closed browser or a crashed worker? |
-| [Stage 3: Enterprise Knowledge](../03-enterprise-knowledge/guide.html) | How does Alice get an answer from current policy she is allowed to read? |
-| [Stage 4: Scale the Application](../04-application-scaling/guide.html) | What changes when one application instance or data path is no longer enough? |
-| [Stage 5: Handle Overload and Fair Scheduling](../05-overload-fairness/guide.html) | How do Tenants A, B and C share finite model capacity fairly? |
-| [Stage 6: Enterprise Security](../06-enterprise-security/guide.html) | How are enterprise identity, isolation and data handling enforced on every request? |
-| [Stage 7: Reliability and Consistency](../07-reliability-consistency/guide.html) | What does the platform report when a crash, stale copy or lost response hits mid-request? |
-| [Stage 8: Production AI Quality and Releases](../08-evaluation-releases/guide.html) | How do you change a prompt or model without hurting supplier outcomes? |
-| [Stage 9: Inference and GPU Infrastructure](../09-inference-gpu/guide.html) | When is an approved hosted model enough, and when is self-hosting worth comparing? |
-| [Stage 10: Fine-Tuning and Model Customization](../10-fine-tuning/guide.html) | When is a governed tuning trial justified, and how is it controlled? |
-| [Stage 11: Global Multi-Region Platform](../11-multi-region/guide.html) | How does data stay in approved regions while service still recovers from an outage? |
-| [Stage 12: Staff-Level Platform Architecture](../12-staff-platform/guide.html) | How do several application teams reuse the platform safely? |
-
-Every stage has the same five parts: understand the problem, learn and design, observe and experiment, think like a Staff engineer, then validate and carry forward. Each part opens with an "In this part" list.
-
-**Depth tags.** Each topic has a target depth:
-
-- **D3**: explain it, choose between designs, build a representative slice, observe its failure and mitigate it.
-- **D2**: explain it, place it in the architecture and complete a small design exercise.
-- **D1**: explain its purpose, its boundary, one example and one limitation.
-- **D0**: a short orientation, with a link for specialists.
-
-Each stage records its main design choice in an **architecture decision record (ADR)**: a one-page note of a design choice and its reasons.
-
-**"Go deeper" links are optional.** They point to lessons elsewhere on this site, or to official documentation, that cover a topic in more depth. The stage page alone is enough to pass its exit gates.
-
-**What can wait for a second pass:**
-
-- the "Go deeper" links
-- each lab's extension exercise, such as changing a setting and predicting which test fails
-- the "changed constraint" follow-up under each interview question
-- the reminders to review a stage again after a day, a week and three weeks
 
 ## 2. Learn and Design
 
