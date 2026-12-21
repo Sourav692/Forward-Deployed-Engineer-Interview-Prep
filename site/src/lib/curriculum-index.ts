@@ -1030,7 +1030,6 @@ export const INDEX_MODULES: IndexModule[] = [
       "staff-platform-learn-and-design",
       "staff-platform-observe-and-experiment",
       "staff-platform-think-like-a-staff-engineer",
-      "staff-platform-staff-interview-practice",
       "staff-platform-validate-and-carry-forward"
     ],
     "practiceMinutes": 435
@@ -2814,6 +2813,7 @@ export const INDEX_RENAMED: Record<string, string | null> = {
   "mock-interviews/short-practice-mocks": "mock-interviews/running-and-scoring-a-mock-interview",
   "mock-interviews/full-mock-interviews": "mock-interviews/running-and-scoring-a-mock-interview",
   "capstone-build/companion-course": "capstone-build/choose-a-capstone-project",
+  "staff-platform/staff-platform-staff-interview-practice": "staff-platform/staff-platform-think-like-a-staff-engineer",
   "react-agents-and-langchain-create-agent/applied-react-web-research-swe-and-computer-use-agents": "coding-computer-use-and-deep-agents/applied-react-web-research-swe-and-computer-use-agents",
   "multi-agent-applied-builds-and-deep-agents/deep-agents-orchestrator-sub-agents-skills-and-long-term-memory": "coding-computer-use-and-deep-agents/deep-agents-orchestrator-sub-agents-skills-and-long-term-memory"
 }

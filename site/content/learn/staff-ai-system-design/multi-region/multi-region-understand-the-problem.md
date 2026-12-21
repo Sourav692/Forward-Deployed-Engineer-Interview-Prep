@@ -3,11 +3,24 @@
 
 Alice in Tenant A now needs supplier content to stay within approved EU regions. A regional outage must not send her documents to the nearest healthy US endpoint. Tenant B has the same residency constraint. Tenant C has a separate US home. Recovery needs authorised data, current policy, one proven writer, and ready model capacity in the allowed geography.
 
-These are hypothetical customer requirements, not legal advice or cloud guarantees. Every time, rate, and dollar amount is a planning assumption. The local lab computes recovery eligibility, capacity, and usage economics; no regional services run. Estimated integrated study: six to eight hours.
+These are hypothetical customer requirements, not legal advice or cloud guarantees. Every time, rate, and dollar amount is a planning assumption. The local lab computes recovery eligibility, capacity, and usage economics. No regional services run. Estimated study time: six to eight hours.
+
+**In this part:**
+
+- List what the platform already guarantees before regions are added.
+- See why a healthy endpoint in another region is not a safe failover.
+- Define residency and the two recovery objectives.
 
 ## Carry Forward Model and Data Lineage
 
-Read [T18.11](/learn/staff-ai-system-design/fine-tuning/fine-tuning-understand-the-problem) and [its snapshot](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/staff-ai-system-design/stages/10-fine-tuning/architecture-after.md) before designing the change. Dataset versions, training jobs, checkpoints, candidate registry, evaluation, and approval now exist as architecture roles. The executable lifecycle fixture checks metadata only. T18.10's runtime still requires current source access, mandatory audit, approved model/route, finite budgets, and commit-before-saved-success. Durable jobs, tombstones, immutable caches, and unknown external outcomes remain intact.
+**What you need from earlier stages.** [T18.11](/learn/staff-ai-system-design/fine-tuning/fine-tuning-understand-the-problem) and [its snapshot](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/staff-ai-system-design/stages/10-fine-tuning/architecture-after.md) add dataset versions, training jobs, checkpoints, a candidate registry, evaluation, and approval. Earlier guarantees still hold:
+
+- current source access and mandatory audit ([T18.7](/learn/staff-ai-system-design/enterprise-security/enterprise-security-learn-and-design#lesson-make-current-policy-and-freshness-explicit))
+- approved, ready model routes ([T18.10](/learn/staff-ai-system-design/inference-gpu/inference-gpu-learn-and-design#lesson-container-and-serving-lifecycle-at-design-depth))
+- finite request, token and slot budgets ([T18.6](/learn/staff-ai-system-design/overload-fairness/overload-fairness-learn-and-design#lesson-token-buckets-and-slots-use-different-units))
+- commit-before-saved-success ([T18.2](/learn/staff-ai-system-design/mvp/mvp-learn-and-design#lesson-7-api-and-data-contracts))
+- durable jobs and unknown external outcomes ([T18.3](/learn/staff-ai-system-design/distributed-execution/distributed-execution-learn-and-design#lesson-claim-lease-and-completion))
+- tombstones ([T18.4](/learn/staff-ai-system-design/enterprise-knowledge/enterprise-knowledge-learn-and-design#lesson-ingestion-has-two-different-promises)) and immutable caches ([T18.5](/learn/staff-ai-system-design/application-scaling/application-scaling-learn-and-design#lesson-alternatives-for-scaling-and-caching))
 
 ```mermaid
 flowchart TD
@@ -21,15 +34,30 @@ Before diagram. One logical region has no demonstrated cross-region recovery. It
 
 ## Walk the Failure Before Adding Regions
 
-Suppose EU-primary stops responding after accepting Alice's operation. A global load balancer selects US because it is healthy. The request may violate placement policy, lack the exact approved adapter, read stale permission, or generate a second answer for an already charged operation. A health check cannot decide those questions.
+Suppose EU-primary stops responding after accepting Alice's operation. A global load balancer picks US because it is healthy. The request may break placement policy, lack the exact approved adapter, read stale permission, or generate a second answer for an already charged operation. A health check cannot decide those questions.
 
-Data residency means an approved placement constraint on specified data classes and processing. Here A/B content, source bodies, embeddings/indexes, prompts, outputs, training snapshots, adapters, and protected logs/backups stay in EU-primary or EU-secondary. A global directory contains opaque tenant handles and placement revisions only; authentication and access checks remain regional. Location of an HTTP endpoint does not establish the location of provider processing, logs, backups, or support access.
+**Data residency** is an approved placement constraint on named data classes and processing. For Tenants A and B, these stay in EU-primary or EU-secondary:
 
-Two questions decide every recovery. How much recently saved work may Alice lose, and how long may she wait? As in [T18.8](/learn/staff-ai-system-design/reliability-consistency/reliability-consistency-observe-and-experiment#lesson-worked-latency-and-reliability-budgets), the recovery point objective (RPO) bounds the first: the maximum acceptable data-loss window. The recovery time objective (RTO) bounds the second: the maximum time from incident start to validated customer success. Disaster recovery (DR) is the plan that meets both after a regional loss. Assume asynchronous result/source replication targets RPO ≤60 seconds and the RTO is 600 seconds. [AWS's recovery guidance](https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html) describes DR strategy trade-offs; our timings are independent illustrative budgets.
+- content and source bodies
+- embeddings and indexes
+- prompts and outputs
+- training snapshots and adapters
+- protected logs and backups.
+
+A global directory holds only opaque tenant handles and placement revisions. Authentication and access checks stay regional. An HTTP endpoint's location does not establish where a provider processes, logs, backs up, or gives support access.
+
+**Two recovery objectives** decide every recovery, as in [T18.8](/learn/staff-ai-system-design/reliability-consistency/reliability-consistency-observe-and-experiment#lesson-worked-latency-and-reliability-budgets):
+
+- The recovery point objective (RPO) bounds how much recently saved work Alice may lose.
+- The recovery time objective (RTO) bounds how long she may wait, from incident start to validated customer success.
+
+Disaster recovery (DR) is the plan that meets both after a regional loss. Assume asynchronous result and source replication targets RPO ≤60 seconds, and the RTO is 600 seconds. [AWS's recovery guidance](https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html) describes DR strategy trade-offs.
+
+**Go deeper:** [Residency, retention and deletion](/learn/fde-deploying-in-the-estate/security-reviews-and-compliance/residency-retention-and-deletion) builds the inventory of every copy that residency must cover. [Backups, RTO, RPO and restore drills](/learn/fde-deploying-in-the-estate/releases-cutover-and-recovery/backups-rto-rpo-and-restore-drills) chooses a recovery design from the two objectives.
 
 | Module | Treatment | Depth, evidence, and boundary |
 | --- | --- | --- |
-| Estimation and capacity planning | Revisited from [T18.2](/learn/staff-ai-system-design/mvp/mvp-understand-the-problem) | Build depth: separate RPS, tokens/minute, concurrency, and recovery timing |
+| Estimation and capacity planning | Revisited from [T18.2](/learn/staff-ai-system-design/mvp/mvp-understand-the-problem) | Build depth: separate requests per second (RPS), tokens/minute, concurrency, and recovery timing |
 | Networking fundamentals | Revisited from [T18.2](/learn/staff-ai-system-design/mvp/mvp-understand-the-problem) | Design depth: DNS caching, ingress reachability, TLS and private endpoint boundaries |
 | Distributed system fundamentals | Revisited from [T18.8](/learn/staff-ai-system-design/reliability-consistency/reliability-consistency-understand-the-problem) | Build depth: one writer per tenant through a quorum lease and epoch fencing |
 | Rate limiting and admission control | Revisited from [T18.6](/learn/staff-ai-system-design/overload-fairness/overload-fairness-understand-the-problem) | Build depth: admission follows the surviving regional dependency budget |
@@ -43,15 +71,17 @@ Two questions decide every recovery. How much recently saved work may Alice lose
 | Inference performance optimisation | Revisited from [T18.10](/learn/staff-ai-system-design/inference-gpu/inference-gpu-understand-the-problem) | Explain depth: optimisation changes require measured local evidence |
 | GPU infrastructure and scheduling | Revisited from [T18.10](/learn/staff-ai-system-design/inference-gpu/inference-gpu-understand-the-problem) | Explain depth: reserve accelerator availability within allowed geography |
 | Scaling and traffic engineering | Revisited from [T18.5](/learn/staff-ai-system-design/application-scaling/application-scaling-understand-the-problem) | Build depth: app headroom cannot hide provider bottlenecks |
-| Resilience and fault tolerance | Revisited from [T18.8](/learn/staff-ai-system-design/reliability-consistency/reliability-consistency-understand-the-problem) | Build depth: RPO/RTO runbook and explicit fail-closed cases |
+| Resilience and fault tolerance | Revisited from [T18.8](/learn/staff-ai-system-design/reliability-consistency/reliability-consistency-understand-the-problem) | Build depth: RPO and RTO runbook and explicit fail-closed cases |
 | Enterprise AI security | Revisited from [T18.7](/learn/staff-ai-system-design/enterprise-security/enterprise-security-understand-the-problem) | Build depth: datasets, models, telemetry and egress follow residency policy |
-| Multi-tenant platform design | Revisited from [T18.7](/learn/staff-ai-system-design/enterprise-security/enterprise-security-understand-the-problem) | Build depth: trusted per-tenant home/allowed-region policy |
+| Multi-tenant platform design | Revisited from [T18.7](/learn/staff-ai-system-design/enterprise-security/enterprise-security-understand-the-problem) | Build depth: trusted per-tenant home and allowed-region policy |
 | SRE and production operations | Revisited from [T18.8](/learn/staff-ai-system-design/reliability-consistency/reliability-consistency-understand-the-problem) | Build depth: incident roles, promotion evidence and failback |
 | Performance and incident diagnosis | Revisited from [T18.8](/learn/staff-ai-system-design/reliability-consistency/reliability-consistency-understand-the-problem) | Build depth: separate route, authority, replica and model readiness failures |
-| Container and orchestration architecture | Revisited from [T18.10](/learn/staff-ai-system-design/inference-gpu/inference-gpu-understand-the-problem) | Design depth: regional image/artefact pinning, readiness and drain |
+| Container and orchestration architecture | Revisited from [T18.10](/learn/staff-ai-system-design/inference-gpu/inference-gpu-understand-the-problem) | Design depth: regional image and artefact pinning, readiness and drain |
 | Cloud networking and deployment | Taught here | Design depth: residency hostnames, regional ingress, private routes, entry and deployment alternatives, and a request-trace design task |
 | AI unit economics | Taught here | Build depth: cost per successful workflow derived from attempts, tokens and rate, before and after a failover retry, with an attempt-keyed usage ledger |
-| Infrastructure capacity planning | Taught here | Design depth: regional peak and recovery capacity by app, tokens and slots; sizing alternatives and a quota sizing task |
+| Infrastructure capacity planning | Taught here | Design depth: regional peak and recovery capacity by app, tokens and slots. Sizing alternatives and a quota sizing task |
+
+Terms in this table are explained in Part 2.
 
 Outcomes: choose a regional boundary, quantify recovery and cost, diagnose an ineligible failover, and reconcile usage without equating retries to new customer value.
 

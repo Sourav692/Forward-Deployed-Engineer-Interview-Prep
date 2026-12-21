@@ -30,6 +30,16 @@ The stage ZIP and its checksum are rebuilt by the coordinator after this edit. T
 - Diagrams with a side branch render 730 units wide. On narrow screens they keep a 44 rem minimum width and scroll sideways inside their figure, so text stays at about 14.5 px at 375 px and the page itself does not scroll horizontally. Captions and text alternatives carry the same content.
 - `apply()` assumes a verified signature; the lab signs nothing. The control plane's "rolled back" marking on reconnect is described, not executed.
 
+## Teaching Revision (21 December 2026)
+
+The guide was rewritten for readability. Each part opens with an "In this part" list of what the reader will be able to do, and Part 4, now one continuous lesson on the site, links to each of its sections from that list. The opening of Part 1 is the recap of what Stage 11 hands over. Dense paragraphs became steps, short lists and sentences with bold lead-ins. CAS, outbox, showback, manifest, route generation, shadow outcomes, opaque IDs and canary are defined at or before their first use in prose. The ten revisits stay short reminders that link back to their teaching stage. "Go deeper" lines link to 14 published site lessons. Repeated statements, slash phrases and prose semicolon chains were cut, and the learner-facing sentences about the coverage file and curriculum map were removed. No part grew outside its "In this part" list and "Go deeper" lines.
+
+Every heading, table row, worked number, Mermaid block, checkpoint, interview prompt with its spoken answer, trade-off and follow-up, the recall list, the 60-second card and the five exit gates were kept. The seven modules this stage teaches (1.3, 3.3, 16.3, 17.3, 18.1, 18.2 and 18.3) keep their full teaching on the page. Interview spoken answers changed only to replace three prose semicolons with full stops or "and".
+
+Executed after the rewrite: `guide.html` was rebuilt with `tools/render_stage.py`; `tools/check_stage.py` passed; `audit_stage.py --stage 12` passed with structural evidence only; all 14 Python tests and the five deterministic JavaScript lab cases passed. Every site link was checked against the published lesson list. The stage ZIP was not rebuilt.
+
+An end-of-course review then corrected meaning drift, moved course rules out of Go deeper lines, simplified table cells and aligned shared formats across stages.
+
 ## Unchecked Boundaries
 
 Actual identity and ownership delegation, attested and version-bound shadow reports from a real comparison service, signed route distribution with real keys and a real pull loop, the staleness timer, a deployed regional authority store, regional policy and gateway integration, schema and data migration, remote writer fencing, real deployment and rollout, observed adoption and support savings, measured TCO, and customer or SLO outcomes. Prior stage integration and deployment limits remain. Trusted fixture metadata and eligibility booleans stand in for production services; successful local checks do not establish their truth in deployment. Load testing, security review, screen-reader usability with real assistive technology, Firefox and Safari rendering, Python below 3.12, and learner mastery remain unassessed.

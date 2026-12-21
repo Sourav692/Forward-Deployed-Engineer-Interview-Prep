@@ -19,3 +19,11 @@ The distribution is checked by `tools/verify_archive.py` after extraction into a
 Unverified: real job HTTP integration, multi-host/broker deployment, heartbeat/cancellation, real identity/TLS, model/tool APIs, provider reconciliation, backup/restore, load/SLOs, exporter/alert backend, and screen-reader usability. Logical clock and toy model results must not be presented as production timing measurements. Specific pass evidence is recorded in stage-state only after checks succeed.
 
 Executed result: eight Python tests and four JavaScript cases passed. Static parity checked 194 teaching blocks. Offline browser checks passed. Render lint reported zero failures, zero warnings, and three documented long-document exceptions (44c, 77, 79). No unresolved design finding remains.
+
+## Teaching Revision (21 December 2026)
+
+The guide was rewritten for readability. Each part opens with an "In this part" list, "What Stage 1 Actually Built" became the recap of earlier stages, dense paragraphs became steps and short lists, and terms such as durable, outbox, epoch, backoff, Little's Law, heartbeat and poison input are defined before use. The database-transaction revisit (6.1) now has an explicit reminder that links back to Stage 1, and the bounded agent workflow (7.3) now compares the open-ended loop with the chosen bounded loop, using facts already on the page. The 60-second card became a numbered list. Every heading, table row, worked number, diagram, checkpoint, interview question and exit gate was kept.
+
+Executed after the rewrite: `guide.html` was rebuilt with `tools/render_stage.py` (the newer renderer also changes the SVG layout slightly); `check_stage.py` passed with 265 teaching blocks; `audit_stage.py --stage 2` passed; all eight lab tests passed. Every site link was checked against the published lesson list, and each linked lesson was skimmed for claims that contradict this stage; where a lesson retries after an unknown outcome or claims an exactly-once effect, the Go deeper line says how this course differs. The stage ZIP was not rebuilt.
+
+An end-of-course review then corrected meaning drift, moved course rules out of Go deeper lines, simplified table cells and aligned shared formats across stages.

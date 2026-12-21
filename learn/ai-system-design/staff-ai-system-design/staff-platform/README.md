@@ -8,5 +8,4 @@ Serve many internal teams and customers without becoming a fragile custom projec
 - [Staff-level platform architecture: learn and design](staff-platform-learn-and-design.md)
 - [Staff-level platform architecture: observe and experiment](staff-platform-observe-and-experiment.md)
 - [Staff-level platform architecture: think like a staff engineer](staff-platform-think-like-a-staff-engineer.md)
-- [Staff-level platform architecture: staff interview practice](staff-platform-staff-interview-practice.md)
 - [Staff-level platform architecture: validate and carry forward](staff-platform-validate-and-carry-forward.md)

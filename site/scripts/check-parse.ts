@@ -845,16 +845,19 @@ rows.push(`\n  editorial: ${pages.size} pages with metadata, ${cited.size} cited
 // them (`wordCount`). Answer keys are listed but not held to the limit: a worksheet shows
 // them one question at a time, behind "Show the model answer". Forward Deployed Engineering
 // lessons are listed but exempt too: the owner lifted the limit for that group on
-// 19 Nov 2026, so a lesson there keeps one topic whole instead of splitting it.
+// 19 Nov 2026, so a lesson there keeps one topic whole instead of splitting it. The Staff AI
+// System Design track (T18) is exempt for the same reason: the owner lifted the limit on
+// 21 Dec 2026 so each stage part stays one continuous lesson.
 const WORD_LIMIT = 2500
 const NO_LIMIT_GROUP = 'forward-deployed-engineering'
+const NO_LIMIT_TRACK = 'staff-ai-system-design'
 const LONG_PAGE_IS_ERROR = true
 {
   const sizes: { label: string; words: number; key: boolean }[] = []
   for (const file of await listMarkdown(CONTENT)) {
     const rel = relative(CONTENT, file).split(sep)
     const name = rel.at(-1)!.replace(/\.md$/, '')
-    const key = rel.includes('answer-keys') || (rel[0] === 'learn' && groupOfTrack(rel[1])?.slug === NO_LIMIT_GROUP)
+    const key = rel.includes('answer-keys') || (rel[0] === 'learn' && (groupOfTrack(rel[1])?.slug === NO_LIMIT_GROUP || rel[1] === NO_LIMIT_TRACK))
     const label =
       rel[0] === 'learn'
         ? `lesson ${rel.slice(1).join('/').replace(/\.md$/, '')}`
@@ -881,7 +884,7 @@ const LONG_PAGE_IS_ERROR = true
   const pagesOver = over.filter((s) => !s.key)
   rows.push(
     `\n  page length: ${sizes.length} pages and tabs, ${pagesOver.length} over ${WORD_LIMIT.toLocaleString('en-GB')} words` +
-      ` (${over.length - pagesOver.length} answer keys or FDE lessons over, not held to the limit)`,
+      ` (${over.length - pagesOver.length} answer keys, FDE or T18 lessons over, not held to the limit)`,
   )
   for (const s of over) rows.push(`    ${s.key ? '·' : '⚠'} ${s.words.toLocaleString('en-GB')}  ${s.label}`)
   if (LONG_PAGE_IS_ERROR) {

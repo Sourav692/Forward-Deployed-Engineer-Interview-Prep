@@ -150,7 +150,7 @@
       "documented external-call/commit ambiguity"
     ]
   },
-  "teaching_revision": 2,
+  "teaching_revision": 3,
   "learning_phases": [
     "Understand the problem",
     "Learn and design",
@@ -422,6 +422,7 @@
     "archive": "../../dist/stage-01-mvp.zip",
     "format": "ZIP with 10_AI_System_Design root; supporting labs/state/architecture/coverage included",
     "clean_extraction_checked": true,
-    "verification": "All declared artifacts and HTML/Markdown links resolve after extraction; all 10 HTTP tests pass with Python and SQLite only."
+    "verification": "All declared artifacts and HTML/Markdown links resolve after extraction; all 10 HTTP tests pass with Python and SQLite only.",
+    "note": "The archive predates teaching revision 3 (21 December 2026). Rebuild and re-verify it before distributing."
   }
 }

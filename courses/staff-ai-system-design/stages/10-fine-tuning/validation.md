@@ -17,6 +17,16 @@ The stage ZIP preserves workspace-relative paths with this lesson, required pred
 
 Authoring-only HTML generation uses Python's `markdown` package; browser checks use Puppeteer Core and Chrome. Neither is required to read the offline HTML or run its standard-library Python exercises. The JavaScript source is embedded in HTML and its Node worksheet tests are runnable from the package root.
 
+## Teaching Revision (21 December 2026)
+
+The guide was rewritten for readability, with a cut pass first. Each part opens with a short "In this part" list, and dense paragraphs became steps, short lists and bold-led paragraphs. Text that repeated a table or diagram was cut, along with learner-facing bookkeeping sentences, slash phrases and semicolon chains. The job API's status codes became a table, the 60-second card a list, and "Go deeper" lines link to site lessons and a casebook. The opening section is now the "What you need from earlier stages" recap. Revisited modules (4.3, 6.3, 10.1, 10.3, 14.1, 14.2, 16.1) get a short reminder linking back to the stage that first taught them. Spoken answers use straight quotes and only their semicolons changed.
+
+Every heading, table row, worked number, diagram, checkpoint, interview question and exit gate was kept. The first-taught modules keep their teaching on the page: 11.1 (D2) and 14.3 (D2) with mechanism, placement, alternatives, failure, signal and checkpoint or self-test, 11.2 (D1) with its boundaries, and 11.3 (D0) as its six-sentence orientation. No part grew outside its "In this part" and "Go deeper" lines.
+
+Executed after the rewrite: `render_stage.py` rebuilt `guide.html`; `check_stage.py` passed (242 teaching blocks, five phases, coverage, links, three SVGs, complete flow data); `audit_stage.py --stage 10` passed its structural checks; the Python suite passed (8 tests) and the JavaScript worksheet passed its four cases. Every site link was checked against the published lesson list. The stage ZIP was not rebuilt.
+
+An end-of-course review then corrected meaning drift, moved course rules out of Go deeper lines, simplified table cells and aligned shared formats across stages.
+
 ## Unchecked Boundaries
 
 Actual training or inference, checkpoint/optimiser/random-state restore, durable jobs/storage, provider budget enforcement, real approval identity, registry attestation, deletion of learned parameters, and Stage 8/9 runtime integration. Prior stage integration/deployment limits remain. Trusted fixture metadata and eligibility booleans stand in for production services; successful local checks do not establish their truth in deployment. Load testing, real identity, security review, screen-reader usability and learner mastery remain unassessed. See the guide and ADR for stopping boundaries and deferred specialisations.

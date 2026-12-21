@@ -26,6 +26,14 @@ The complete ZIP preserves `10_AI_System_Design/` paths for the overview, refere
 
 Validation flags and the final recorded results below are set only after the checks complete. The HTML needs no network or build step to read. Re-rendering uses `uv run --with markdown python 10_AI_System_Design/tools/render_overview.py` from the repository root; reading it needs no Python dependency.
 
+## Teaching Revision (21 December 2026)
+
+The overview was rewritten for readability. Each part opens with an "In this part" list, dense paragraphs became numbered steps or short lists, terms such as tenant, lineage, canary, regional cell, p95, RPO, RTO, egress, admission, Model Gateway, control plane, fence and tombstone are defined before their first use, slash phrases became plain words, and "Go deeper" lines link to site lessons. A new section, "How to Read This Course", at the end of part 1 gives the route through Stages 1 to 12, explains that "Go deeper" links are optional, and lists what can wait for a second pass. Every other heading, table row, number, diagram, checkpoint and recall question was kept. One heading changed only its apostrophe from curly to straight; its anchor is unchanged.
+
+Executed after the rewrite: `guide.html` was rebuilt with `tools/render_overview.py` and contains the new section, the architecture map and the request walkthrough; `audit_stage.py --stage 0` passed. Every site link was checked against the published lesson list, and each linked lesson was skimmed for claims that contradict this stage; where a lesson retries after an unknown outcome or claims an exactly-once effect, the Go deeper line says how this course differs. The stage ZIP was not rebuilt.
+
+An end-of-course review then corrected meaning drift, moved course rules out of Go deeper lines, simplified table cells and aligned shared formats across stages.
+
 ## Unchecked Boundaries
 
 No enterprise identity provider, cloud service, document connector, provider/model call, GPU, real training/checkpoint restore, distributed writer fencing, actual regional recovery, load/service-objective measurement, invoice reconciliation, or production rollout is exercised by Stage 0. Inherited local tests do not establish those integrations. The next learning action is Stage 1’s saved-draft path, followed by the existing stage sequence and its depth-specific exit gates.

@@ -74,6 +74,16 @@ python3 .agents/skills/architecture-driven-staff-ai-system-design/scripts/valida
 
 Expected and observed result: six drafted modules, six validated modules, and consistent 12-stage/18-domain/56-module mapping. This validator trusts declared stage flags; the checks above provide the additional execution evidence. It does not establish teaching quality or learner mastery by itself.
 
+## Teaching Revision 3 (21 December 2026)
+
+The guide was rewritten for readability. Each part opens with an "In this part" summary, dense paragraphs became steps and short lists, and "Go deeper" lines link to site lessons that cover a topic in more depth. Every heading, table, worked number, diagram, checkpoint, interview question and exit gate was kept, and the six first-taught modules keep their full teaching on the page.
+
+Executed after the rewrite: `guide.html` was rebuilt from `guide.md` with the old page's figures and interactive blocks (the rebuild script reproduces the previous page byte for byte from the previous Markdown); `audit_stage.py --stage 1` passed; all 10 HTTP tests passed. Every site link was checked against the published lesson list. The stage ZIP was not rebuilt.
+
+A three-reviewer content review (technical correctness, teaching quality, HTML and labs) then ran on the rewrite. Its fixes are applied: p95 is defined before the requirements table uses it, the D2 networking topic gained a design exercise and a deep-dive link, the D3 estimation topic gained an exercise with an answer and a sixth exit gate, terms such as reconciliation policy, fail closed and ingress are defined where they first appear, repeated branch text was cut, and "Go deeper" lines note where a linked lesson differs from this stage's contract (for example `422` there, `409` here). Reports are in the gitignored `.system_design_review/stage-01/2026-12-21-simplify-pilot/`.
+
+An end-of-course review then corrected meaning drift, moved course rules out of Go deeper lines, simplified table cells and aligned shared formats across stages.
+
 ## Unchecked Boundaries
 
 Real identity/signature validation, TLS, DNS, ingress deadlines, hosted-model generation, billing/cancellation, production telemetry, workload/latency percentiles, abrupt failure recovery, backups, restore, and retention deletion were not tested. The provider timeout stub raises immediately; its elapsed time is unrelated to the browser timing model. No screen reader or exhaustive accessibility audit was run.

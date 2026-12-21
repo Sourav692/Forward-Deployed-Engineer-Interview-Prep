@@ -145,5 +145,6 @@
   ],
   "decisions": [
     "../../architecture/decisions/ADR-009-approved-inference-boundaries.md"
-  ]
+  ],
+  "teaching_revision": 1
 }

@@ -11,3 +11,13 @@ The complete archive preserves prerequisites, fixtures, transaction helper, loca
 Unverified: real inference/judge evaluation, representative statistical sample/calibration, production gate governance/attestation, control-plane identity, live shadow/canary/rollback deployment, real latency/usage/cost, collectors/dashboard/paging, screen-reader usability and learner mastery. The eight-case rubric cannot establish arbitrary semantic quality, entailment or adversarial robustness. Release control assumes trusted pipeline reports and does not replace runtime access/egress/budget gates.
 
 Executed result: fourteen Python tests, five JavaScript cases and 211 teaching-block parity checks passed. Every walkthrough branch/step, experiment case, Reset/keyboard, answer reveal, mobile, print and offline/no-JavaScript check passed. Render lint found zero failures/warnings with three documented long-document layout exceptions. The clean cumulative archive passed supporting-artifact/link checks and sequential prerequisite/current Python suites.
+
+## Teaching Revision (21 December 2026)
+
+The guide was rewritten for readability. Each part opens with a short "In this part" list, dense paragraphs became short lists and bold lead-ins, slash phrases and prose semicolons were removed, and jargon (slices, release bundle, digest, release gate, nearest-rank p95, model judge, canary, shadow call, compare-and-swap, cardinality) is defined at or before its first use. "Go deeper" lines link to site lessons. The inherited-platform section now recaps what each earlier stage contributes, with links back to the stages of the five revisited modules. Learner-facing bookkeeping sentences (curriculum, coverage, archive) were cut. Curly quotes became straight quotes.
+
+Every heading, table row, worked number, diagram, checkpoint, interview question, recall question and exit gate was kept, and the three first-taught D3 modules keep their full teaching on the page. No part grew outside its "In this part" list and "Go deeper" lines.
+
+Executed after the rewrite: `guide.html` was rebuilt from `guide.md` with `tools/render_stage.py`; `tools/check_stage.py` passed (247 teaching blocks, five phases, coverage, links, three SVGs, complete flow data); `audit_stage.py --stage 8` passed its structural checks; all fourteen Python tests passed. Every site link was checked against the published lesson list. The stage ZIP was not rebuilt.
+
+An end-of-course review then corrected meaning drift, moved course rules out of Go deeper lines, simplified table cells and aligned shared formats across stages.

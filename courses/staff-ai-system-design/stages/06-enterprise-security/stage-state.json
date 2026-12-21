@@ -74,5 +74,6 @@
   ],
   "decisions": [
     "../../architecture/decisions/ADR-006-trusted-enterprise-boundaries.md"
-  ]
+  ],
+  "teaching_revision": 1
 }
