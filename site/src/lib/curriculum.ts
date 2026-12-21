@@ -2650,6 +2650,8 @@ export const RENAMED: Record<string, string | null> = {
   ...RENAMED_T7,
   ...RENAMED_T8,
   ...RENAMED_T9,
+  // 2026-12-21: T18 left the page limit, so Stage 12's split-off interview lesson rejoined part 4.
+  'staff-platform/staff-platform-staff-interview-practice': 'staff-platform/staff-platform-think-like-a-staff-engineer',
   // 2026-11-08: the course's v2 layout moved these two lessons into its new M26 module.
   'react-agents-and-langchain-create-agent/applied-react-web-research-swe-and-computer-use-agents':
     'coding-computer-use-and-deep-agents/applied-react-web-research-swe-and-computer-use-agents',
@@ -2915,7 +2917,7 @@ export const INTERVIEW_ROUNDS: InterviewRound[] = [
       },
       {
         // The staff interview questions of the Staff AI System Design course (T18), one lesson
-        // per stage; Stage 12's sit in its own lesson because its part 4 is over the page limit.
+        // per stage, in each stage's "Think like a staff engineer" part.
         title: 'Staff platform questions',
         lessons: [
           'mvp-think-like-a-staff-engineer',
@@ -2929,7 +2931,7 @@ export const INTERVIEW_ROUNDS: InterviewRound[] = [
           'inference-gpu-think-like-a-staff-engineer',
           'fine-tuning-think-like-a-staff-engineer',
           'multi-region-think-like-a-staff-engineer',
-          'staff-platform-staff-interview-practice',
+          'staff-platform-think-like-a-staff-engineer',
         ],
       },
       { title: 'System design worksheets', lessons: DESIGN_WORKSHEETS },

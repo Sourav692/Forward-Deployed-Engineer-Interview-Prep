@@ -10,7 +10,7 @@ The course behind Learn track T18 (`staff-ai-system-design`, in the AI System De
 
 ## How it reaches the site
 
-- From `site/`, `npm run import:sd-course` (`scripts/sd-course-import.mjs`) splits each guide's five `## N.` parts into lessons in `learn/ai-system-design/staff-ai-system-design/<module>/<lesson>.md`. `SD_COURSE_PAGES` in `site/src/lib/sd-course.ts` maps each to the file name the import builds. A part over 2,500 words splits again before its first Interview heading, as Stage 12's does.
+- From `site/`, `npm run import:sd-course` (`scripts/sd-course-import.mjs`) splits each guide's five `## N.` parts into lessons in `learn/ai-system-design/staff-ai-system-design/<module>/<lesson>.md`. `SD_COURSE_PAGES` in `site/src/lib/sd-course.ts` maps each to the file name the import builds. Each part stays one lesson whatever its length: T18 is exempt from the site's 2,500-word page limit (owner decision, 21 December 2026).
 - It cuts each `guide.html`'s interactive blocks into `site/public/labs/system-design/`, and adds a "Run the code lab" section: Python only, with GitHub links to `labs/*.py` and the repo-root `test_*.py -v` command; no ZIPs, Codespaces or JavaScript.
 - Each ADR becomes a lesson of the track's last module, Architecture decision records (T18.14), and links to an ADR point there.
 - The import maps the course's own numbering to site codes ("Stage N" becomes T18.(N+1), topic codes and D0 to D3 depth tags become words), and cuts links to the course's bookkeeping files (stage plan, state, validation, progress maps).
@@ -24,4 +24,4 @@ The course behind Learn track T18 (`staff-ai-system-design`, in the AI System De
 2. From `site/`: `npm run import:sd-course`, `npm run sync`, `npm run check:content`.
 3. Commit the lessons, labs and diagrams in the same PR as the course change.
 
-The import fails on uncommitted course changes, a broken link or anchor, a placeholder or a page over the limit, and a second run gives no diff. `check:content` allows GitHub links into `courses/staff-ai-system-design/` only.
+The import fails on uncommitted course changes, a broken link or anchor or a placeholder, and a second run gives no diff. `check:content` allows GitHub links into `courses/staff-ai-system-design/` only.

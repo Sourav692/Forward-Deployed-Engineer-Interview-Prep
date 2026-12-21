@@ -37,8 +37,6 @@ type Stage = {
   practiceMinutes: number
   /** Lessons elsewhere on the site that teach a concept this stage applies (their canonical homes). */
   seeAlso?: string[]
-  /** Part 4 is over the page limit, so the import splits its interview questions into a lesson. */
-  interviewLesson?: true
 }
 
 const STAGES: Stage[] = [
@@ -166,7 +164,6 @@ const STAGES: Stage[] = [
     scope: 'Reference architecture, ADR portfolio, phased migration, platform abstractions, TCO, operating model and the final defence',
     probe: 'Defend the platform boundary',
     practiceMinutes: 435,
-    interviewLesson: true,
   },
 ]
 
@@ -199,12 +196,7 @@ const SECTIONS: { slug: string; title: string; whyItMatters: string }[] = [
 
 /** A stage's lessons: [slug suffix, title after the stage title, generated file name]. */
 const lessonsOf = (stage: Stage): [string, string, string][] =>
-  PARTS.flatMap(([part, title], k) => {
-    const lesson: [string, string, string] = [part, title, `0${k + 1}_${part.replaceAll('-', '_')}.md`]
-    return k === 3 && stage.interviewLesson
-      ? [lesson, ['staff-interview-practice', 'staff interview practice', '04b_staff_interview_practice.md']]
-      : [lesson]
-  })
+  PARTS.map(([part, title], k) => [part, title, `0${k + 1}_${part.replaceAll('-', '_')}.md`])
 
 /** Module slug: the stage folder name without its number (the import's lab links assume it). */
 const moduleSlug = (stage: Stage) => stage.dir.replace(/^\d{2}-/, '')

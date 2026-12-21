@@ -440,8 +440,6 @@
 - An exhausted error budget pauses risky rollout but never disables authorisation. Centralising contracts does not move regional on-call, because each cell's SRE owner still owns recovery.
 - Accepted ADRs stay immutable apart from supersession metadata. A new decision records the changed assumptions and references the old one rather than rewriting history.
 
-## 12_staff_platform/04b_staff_interview_practice.md
-
 - Centralise validation and contracts while data and execution stay in regional cells. A control-plane outage freezes new cutovers but not authorised work, and rollback still works through a local N+2 if the previous route is currently eligible.
 - Independent dual writes to old and new databases can fork saved answers and operation keys. Prefer one writer, additive schema changes and replayable projections, because a route rollback cannot restore a dropped column.
 - The payback case turns on the overlap. Six months gives break-even at month 33 and $12,000 saved over three years, while ten months moves break-even to month 45 and costs $36,000 more.
