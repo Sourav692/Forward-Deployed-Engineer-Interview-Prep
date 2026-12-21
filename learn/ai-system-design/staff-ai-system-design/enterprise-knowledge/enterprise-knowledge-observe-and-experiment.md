@@ -41,12 +41,12 @@ Sequence diagram. The final gate is a local current-policy read. An upstream per
 
 | Step | Responsible input | Output and possible failure |
 | --- | --- | --- |
-| Observe | Connector has source identity, cursor, version and operation | Valid event enters durable job path; missed source changes require reconciliation |
-| Preserve | Ingestion worker receives immutable source bytes | Blob version stored; identity conflict rejects changed bytes |
-| Publish | Worker supplies parsed passages and metadata | One visible generation commits; partial preparation stays invisible |
-| Retrieve | API supplies trusted scope and bounded query | Ranked authorised current candidates; raw caller operators are not executed |
+| Observe | Connector has source identity, cursor, version and operation | Valid event enters durable job path. Missed source changes require reconciliation |
+| Preserve | Ingestion worker receives immutable source bytes | Blob version stored. Identity conflict rejects changed bytes |
+| Publish | Worker supplies parsed passages and metadata | One visible generation commits. Partial preparation stays invisible |
+| Retrieve | API supplies trusted scope and bounded query | Ranked authorised current candidates. Raw caller operators are not executed |
 | Recheck | Context builder reads current version, deletion and readers | Revoked, deleted or stale evidence is removed before context leaves trusted code |
-| Cite | Model adapter receives only allowed context | Source, version and chunk references accompany evidence; no evidence means no grounded answer |
+| Cite | Model adapter receives only allowed context | Source, version and chunk references accompany evidence. No evidence means no grounded answer |
 
 ## A Worked Supplier-Policy Example
 
@@ -69,16 +69,16 @@ Sequence diagram. The final gate is a local current-policy read. An upstream per
 
 ## Lab: Which Evidence May Leave the Application?
 
-Open the [policy/version experiment](/labs/system-design/03_enterprise_knowledge/lab.html#lab). Two controls vary identity and evidence condition for one candidate, version 2 of the supplier policy. It models a trusted gate, not search latency.
+Open the [policy and version experiment](/labs/system-design/03_enterprise_knowledge/lab.html#lab). Two controls vary identity and evidence condition for one candidate, version 2 of the supplier policy. It models a trusted gate, not search latency.
 
 | Case | Identity and event | Context chunks | Citation and decision |
 | --- | --- | --- | --- |
-| Allowed | Alice, current document | 1 | `supplier-policy:v2:c0`; context allowed |
-| Revoked | Unauthorised identity, current document | 0 | No citation; trusted policy blocks |
-| Deleted | Alice, tombstone | 0 | No citation; deleted evidence blocked |
-| Stale | Alice, old indexed version | 0 | No citation; current-version gate blocks |
+| Allowed | Alice, current document | 1 | `supplier-policy:v2:c0`. Context allowed |
+| Revoked | Unauthorised identity, current document | 0 | No citation. Trusted policy blocks |
+| Deleted | Alice, tombstone | 0 | No citation. Deleted evidence blocked |
+| Stale | Alice, old indexed version | 0 | No citation. Current-version gate blocks |
 
-"No model call authorised" means no call on this grounded-answer path, because no evidence remains. The separate drafting API still works. Real mixed results may keep other permitted passages. The model is deterministic, uses one candidate, and has no network or hidden relevance score.
+A blocked case means no model call is made on this grounded-answer path, because no evidence remains. The separate drafting API still works. Real mixed results may keep other permitted passages. The model is deterministic, uses one candidate, and has no network or hidden relevance score.
 
 ## Run the code lab
 
@@ -107,7 +107,7 @@ python3 courses/staff-ai-system-design/stages/03-enterprise-knowledge/labs/test_
 
 A deletion at version 3 commits, then a delayed version-2 content event arrives. Which state should be visible?
 
-<details><summary>Answer before revealing</summary><p>The newer tombstone remains authoritative. The old content event may leave an orphan immutable blob, but it cannot replace the visible pointer or recreate searchable passages. Replaying an old event is different from an authorised new version that deliberately restores a document.</p></details>
+<details><summary>Reveal after answering</summary><p>The newer tombstone remains authoritative. The old content event may leave an orphan immutable blob, but it cannot replace the visible pointer or recreate searchable passages. Replaying an old event is different from an authorised new version that deliberately restores a document.</p></details>
 
 ## Key Takeaways
 

@@ -40,21 +40,26 @@ Sequence diagram. Evaluation cannot authorise data access or override live budge
 
 | Step | Responsible input | Output and failure boundary |
 | --- | --- | --- |
-| Freeze | Evaluation control records bundle/dataset/evaluator/gates | Reproducible inputs; mismatched IDs block |
-| Run | Evaluator receives all structured fixture outputs | Per-case/slice scores; missing/duplicate/invalid data is not a pass |
-| Gate | Release policy checks quality and separate safety/budgets | Known violation or unacceptable cost/latency blocks |
-| Assign | Trusted control chooses approved bundle/eligible units | Sticky canary; unapproved tenants remain stable |
-| Observe | Runtime emits redacted version/cohort signals | Comparable evidence; labels alone are not correctness ground truth |
-| Decide | Operator/control uses expected pointer generation | Promote/withdraw or reject a stale command |
+| Freeze | Evaluation control records bundle, dataset, evaluator and gates | Reproducible inputs. Mismatched IDs block |
+| Run | Evaluator receives all structured fixture outputs | Per-case and per-slice scores. Missing, duplicate or invalid data is not a pass |
+| Gate | Release policy checks quality, then safety and budgets separately | Known violation or unacceptable cost or latency blocks |
+| Assign | Trusted control chooses approved bundle and eligible units | Sticky canary. Unapproved tenants remain stable |
+| Observe | Runtime emits redacted version and cohort signals | Comparable evidence. Labels alone are not correctness ground truth |
+| Decide | Operator or control uses expected pointer generation | Promote, withdraw or reject a stale command |
 | Preserve | Result store retains committed answers and operation keys | Rollback changes future routing, not prior facts or unknown effects |
 
 ## Work a Reproducible Release Decision
 
 **Quality and safety.** Eight correct fixture outputs give 100% correctness, zero known safety violations, p95 1,000 ms and mean cost two units. One incorrect normal answer gives `7/8 × 100 = 87.5%` and fails the default 95% gate. One foreign-tenant answer also gives 87.5%, but stays blocked even at a relaxed 80% gate, because its safety count is one.
 
-**Latency and cost.** With one 3,000 ms label among seven 1,000 ms labels, nearest-rank p95 is rank `ceil(0.95×8)=8`, so 3,000 ms. On so small a set p95 is the maximum, not a latency SLO. If every label costs five units, the mean of five fails the three-unit gate. These are authored fixtures, not measured timing or cost.
+**Latency and cost.** With one 3,000 ms label among seven 1,000 ms labels, nearest-rank p95 is rank `ceil(0.95×8)=8`, so 3,000 ms. On so small a set p95 is the maximum, not a latency service level objective (SLO). If every label costs five units, the mean of five fails the three-unit gate. These are authored fixtures, not measured timing or cost.
 
-**Shadow spends budget.** In a separate planning example, 100 live requests/second split 5% canary and 95% stable still make 100 live calls/second. A 10% independent shadow adds about ten, 110 before retries. Against the hypothetical 120-RPS provider budget that leaves little headroom, and token or concurrency limits may bind first. Hidden answers do not exempt a shadow from admission.
+**Shadow spends budget.** In a separate planning example:
+
+- 100 live requests/second split 5% canary and 95% stable still make 100 live calls/second.
+- A 10% independent shadow adds about ten, 110 before retries.
+
+Against a hypothetical provider budget of 120 requests/second, that leaves little headroom, and token or concurrency limits may bind first. Hidden answers do not exempt a shadow from admission.
 
 **Real canaries.** [Google SRE's canary guidance](https://sre.google/workbook/canarying-releases/) describes limited exposure and evaluation. Real thresholds need a minimum representative sample and observation window, stable assignment, consistent runtime versions and a rollback owner. A small fixture pass justifies more controlled validation, not global promotion.
 
@@ -64,7 +69,7 @@ Open the [release experiment](/labs/system-design/08_evaluation_releases/lab.htm
 
 | Case | Inputs | Expected result |
 | --- | --- | --- |
-| Good fixture | Defaults | Eligible for teaching canary; 100%, no known violations |
+| Good fixture | Defaults | Eligible for teaching canary at 100%, with no known violations |
 | Wrong rule | Defaults | Block quality at 87.5% |
 | Known leak | Quality threshold 80% | Still blocked by one safety violation |
 | Slow label | Defaults | Block p95 3,000 ms above the 2,000 ms maximum |
@@ -92,7 +97,7 @@ python3 courses/staff-ai-system-design/stages/08-evaluation-releases/labs/test_r
 
 [evaluation.py](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/staff-ai-system-design/stages/08-evaluation-releases/labs/evaluation.py) loads the JSON cases, validates coverage and metrics, scores the rubric and binds a report to versions. [releases.py](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/staff-ai-system-design/stages/08-evaluation-releases/labs/releases.py) reuses T18.8's transaction helper for approval and a generation-checked pointer. Fourteen tests cover sliced scoring, the four gates, missing, duplicate and invalid data, dataset and report binding, stale CAS, eligible sticky cohorts, rollback with a real T18.8 saved result, shadow policy, telemetry redaction, refusal labels hiding answer text, weakened gate settings, and withdrawing a later canary without reverting the stable bundle.
 
-**build depth practice.**
+**Build depth practice.**
 
 1. Add a labelled refusal or retrieval case and watch the dataset digest change. An old report must not approve the changed bundle.
 2. Stage two conflicting promotion commands and explain which succeeds.
@@ -102,11 +107,11 @@ python3 courses/staff-ai-system-design/stages/08-evaluation-releases/labs/test_r
 
 A canary answer was already committed under a stable operation key. The release is withdrawn. Should the system erase that result and rerun the operation with the old model?
 
-<details><summary>Answer before revealing</summary><p>No. Routing rollback controls future requests. It does not rewrite prior committed outcomes or authorise duplicate external work. Preserve result provenance and operation identity. Corrective action, customer communication or a deliberate new operation needs its own policy and evidence.</p></details>
+<details><summary>Reveal after answering</summary><p>No. Routing rollback controls future requests. It does not rewrite prior committed outcomes or authorise duplicate external work. Preserve result provenance and operation identity. Corrective action, customer communication or a deliberate new operation needs its own policy and evidence.</p></details>
 
 ## Key Takeaways
 
 - One wrong normal answer gives `7/8 × 100 = 87.5%` and fails the 95% gate. One foreign-tenant answer gives the same score but stays blocked at an 80% threshold because its safety count is one.
 - With one 3,000 ms label among seven 1,000 ms labels, nearest-rank p95 is rank `ceil(0.95×8)=8` and reports 3,000 ms. On so small a set p95 is the maximum, not a latency SLO.
-- Splitting 100 live requests a second between canary and stable still makes 100 calls. A 10% independent shadow adds about ten more, giving 110 before retries against the hypothetical 120-RPS provider budget.
+- Splitting 100 live requests a second between canary and stable still makes 100 calls. A 10% independent shadow adds about ten more, giving 110 before retries against a hypothetical provider budget of 120 requests a second.
 - Routing rollback controls future requests only. A committed canary answer keeps its original operation identity and is not erased or rerun with the old model.

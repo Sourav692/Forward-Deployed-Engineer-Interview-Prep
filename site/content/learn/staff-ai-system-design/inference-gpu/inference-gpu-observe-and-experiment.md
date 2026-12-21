@@ -46,11 +46,11 @@ Sequence diagram. No branch creates a second provider call after an uncertain ou
 
 | Step | Owner and input | Output and possible failure |
 | --- | --- | --- |
-| Authorise | Gateway/current security receives identity and original/current source refs | Permitted evidence/audit or denial; a route cannot bypass access |
-| Select | Release pointer and trusted profile registry | Approved compatible private/ready route; unknown profile rejects |
-| Bound | Adapter validates input plus output and capability limits | Valid generation envelope; caller cannot downgrade tenant network policy |
-| Reserve | Operation store and shared budget guard | One durable operation/fresh grant; duplicates never dispatch again |
-| Execute | Approved hosted/self-host adapter | Fixture result or typed unknown outcome; no hardware/model runs |
+| Authorise | Gateway and current security receive identity and original and current source refs | Permitted evidence and audit, or denial. A route cannot bypass access |
+| Select | Release pointer and trusted profile registry | Approved compatible private and ready route. An unknown profile is rejected |
+| Bound | Adapter validates input plus output and capability limits | Valid generation envelope. The caller cannot downgrade tenant network policy |
+| Reserve | Operation store and shared budget guard | One durable operation and fresh grant. Duplicates never dispatch again |
+| Execute | Approved hosted or self-host adapter | Fixture result or typed unknown outcome. No hardware or model runs |
 | Persist | Operation store plus reservation settlement | Commit saved answer before success, or preserve uncertainty without automatic fallback |
 
 ## Work the Peak Memory Example
@@ -70,7 +70,7 @@ Sequence diagram. No branch creates a second provider call after an uncertain ou
 
 Real quantisation metadata, workspaces, padding, allocator fragmentation and engine overhead can differ. Changing weight bits does not quantise KV or preserve answer quality.
 
-**A latency worksheet.** Assume queue, verification and retrieval total 300 ms, prefill 200 ms, and decode 300 tokens at 30 ms per token. The total before final persistence is about 9.5 seconds. A first token near 500 ms does not establish a five-second saved-answer SLO. This is arithmetic, not a benchmark or a prediction for the memory example's hardware.
+**A latency worksheet.** Assume queue, verification and retrieval total 300 ms, prefill 200 ms, and decode 300 tokens at 30 ms per token. The total before final persistence is about 9.5 seconds. A first token near 500 ms does not establish a five-second saved-answer service level objective (SLO). This is arithmetic, not a benchmark or a prediction for the memory example's hardware.
 
 ## Lab: Change Memory Assumptions Without Claiming Speed
 
@@ -78,9 +78,9 @@ Open the [single-device memory experiment](/labs/system-design/09_inference_gpu/
 
 | Case | Assumptions | Arithmetic result |
 | --- | --- | --- |
-| Baseline | 4,096 tokens, 8 active, 16-bit weights, 24 GiB VRAM | Weights 14.90, KV 4, total 22.90 GiB; within assumed budget |
-| Longer contexts | 8,192 tokens, otherwise baseline | KV 8, total 26.90 GiB; exceeds assumed budget |
-| Four-bit weights only | Baseline context/active, 4-bit weights | Weights 3.73, KV still 4, total 11.73 GiB |
+| Baseline | 4,096 tokens, 8 active, 16-bit weights, 24 GiB VRAM | Weights 14.90, KV 4, total 22.90 GiB. Within assumed budget |
+| Longer contexts | 8,192 tokens, otherwise baseline | KV 8, total 26.90 GiB. Exceeds assumed budget |
+| Four-bit weights only | Baseline context and active count, 4-bit weights | Weights 3.73, KV still 4, total 11.73 GiB |
 | Smaller memory | Baseline with 16 GiB VRAM | Exceeds assumed budget |
 | One active sequence | 4,096 tokens, 1 active, 16-bit, 24 GiB | KV 0.5, total 19.40 GiB |
 
@@ -104,12 +104,25 @@ python3 courses/staff-ai-system-design/stages/09-inference-gpu/labs/test_inferen
 
 `-v` prints one line per test, and each test name states one behaviour. Read a test, change one value in the lab code, predict which test fails, and run it again.
 
-[inference.py](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/staff-ai-system-design/stages/09-inference-gpu/labs/inference.py) computes memory independently. [gateway.py](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/staff-ai-system-design/stages/09-inference-gpu/labs/gateway.py) composes the real Security, Gate and Releases fixtures with a durable operation table. Twelve tests check approved dispatch, readiness and private constraints, registry and provider denial, context and output bounds, quota before transport, unknown replay without retry, original bundle preservation across release changes, current revocation on saved replay, input conflicts, memory arithmetic, final-write failure without success or a second call, and partial revocation of original multi-source evidence.
+[inference.py](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/staff-ai-system-design/stages/09-inference-gpu/labs/inference.py) computes memory independently. [gateway.py](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/staff-ai-system-design/stages/09-inference-gpu/labs/gateway.py) composes the real Security, Gate and Releases fixtures with a durable operation table. Twelve tests check:
 
-1. **build depth gateway:** fail transport after a fresh grant, change the release pointer and retry the same key. It stays unknown or original and never invokes a new model.
-2. **build depth gateway:** fail the final result update. Replay must show incomplete `dispatching` evidence, not a completed answer.
-3. **design depth serving and orchestration:** write a deployment, readiness and drain checklist and a representative load-test plan.
-4. **explain depth GPU topics:** explain memory, placement and the trade-off, then stop.
+- approved dispatch
+- readiness and private constraints
+- registry and provider denial
+- context and output bounds
+- quota before transport
+- unknown replay without retry
+- original bundle preservation across release changes
+- current revocation on saved replay
+- input conflicts
+- memory arithmetic
+- final-write failure without success or a second call
+- partial revocation of original multi-source evidence.
+
+1. **Build depth gateway:** fail transport after a fresh grant, change the release pointer and retry the same key. It stays unknown or original and never invokes a new model.
+2. **Build depth gateway:** fail the final result update. Replay must show incomplete `dispatching` evidence, not a completed answer.
+3. **Design depth serving and orchestration:** write a deployment, readiness and drain checklist and a representative load-test plan.
+4. **Explain depth GPU topics:** explain memory, placement and the trade-off, then stop.
 
 ## Compare Economics With Explicit Variables
 
@@ -117,7 +130,13 @@ python3 courses/staff-ai-system-design/stages/09-inference-gpu/labs/test_inferen
 
 **Self-hosted.** Spread GPU and runtime cost, idle and reserved headroom, storage and network, maintenance and operator effort across successful approved requests. Count quality, refusal and reliability differences, not every token as useful work.
 
-**A dimensionless example.** An all-in serving replica costing `C=10` units/hour, with assumed busy capacity `q=20` successful requests/second and effective utilisation `u=0.5`, has an infrastructure allocation of `C/(3,600qu) ≈ 0.000278` units/request, before costs omitted from C. Neither C nor q is a current price or measured throughput. If bursty traffic lowers utilisation, idle cost per success rises. Do not make a purchase decision from this worksheet.
+**A dimensionless example.** Take an all-in serving replica with these assumptions:
+
+- cost `C=10` units/hour
+- busy capacity `q=20` successful requests/second
+- effective utilisation `u=0.5`.
+
+It completes `3,600 × q × u = 36,000` successful requests an hour, so its infrastructure allocation is `C/(3,600qu) ≈ 0.000278` units/request, before costs omitted from C. Neither C nor q is a current price or measured throughput. If bursty traffic lowers utilisation, idle cost per success rises. Do not make a purchase decision from this worksheet.
 
 **Go deeper:** [AI Cost Per Successful Task](/learn/fde-deploying-in-the-estate/reliability-performance-and-cost/ai-cost-per-successful-task) prices work per successful task rather than per token.
 
@@ -125,7 +144,7 @@ python3 courses/staff-ai-system-design/stages/09-inference-gpu/labs/test_inferen
 
 A permitted hosted request times out after dispatch. An available self-hosted route has spare memory. May the gateway automatically retry there with a new operation identity?
 
-<details><summary>Answer before revealing</summary><p>No. Memory fit does not establish that the first provider stopped or that a new route is policy- and quality-approved for this tenant. Preserve the stable operation and unknown outcome, then use a documented reconciliation or safe retry contract. Another endpoint is not evidence the original call had no effect.</p></details>
+<details><summary>Reveal after answering</summary><p>No. Memory fit does not establish that the first provider stopped or that a new route is policy- and quality-approved for this tenant. Preserve the stable operation and unknown outcome, then use a documented reconciliation or safe retry contract. Another endpoint is not evidence the original call had no effect.</p></details>
 
 ## Key Takeaways
 

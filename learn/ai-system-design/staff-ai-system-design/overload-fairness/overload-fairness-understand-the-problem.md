@@ -3,7 +3,7 @@
 
 Tenant A's automated supplier workflow floods a model provider shared with Tenants B and C. App replicas are available, but their shared dependency is finite. Keep requests and token work bounded, give tenants explicit service shares, and stop retrying work that cannot finish within its deadline.
 
-The same hypothetical procurement platform now has three hypothetical tenants. Earlier Tenant B fixtures become a broader rollout scenario, not evidence of a real customer launch. Workload rates, weights, quotas and deadlines remain authored assumptions. The runnable guard uses SQLite and logical time, and the scheduler uses equal one-second jobs. Neither deploys a gateway, broker, distributed quota service or GPU scheduler. Estimated time: seven to nine hours.
+The same hypothetical procurement platform now has three hypothetical tenants. Workload rates, weights, quotas and deadlines remain authored assumptions. The runnable guard uses SQLite and logical time, and the scheduler uses equal one-second jobs. Neither deploys a gateway, broker, distributed quota service or GPU scheduler. Estimated study time: seven to nine hours.
 
 **In this part:**
 
@@ -14,11 +14,15 @@ The same hypothetical procurement platform now has three hypothetical tenants. E
 
 ## Inherit the Actual Scale-Out Contract
 
-**What you need from earlier stages.** [T18.3](../distributed-execution/distributed-execution-understand-the-problem.md) made long work durable: the Queue, Workers, leases and epochs decide who owns a job, and one atomic database transaction lets only one worker claim it (modules 4.1 and 4.2). [T18.5](../application-scaling/application-scaling-understand-the-problem.md) added stateless app replicas over shared authority and a bounded immutable-body cache behind a live policy gate (6.2 and 12.1). It showed that planned capacity is the smallest budget. [Its snapshot](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/staff-ai-system-design/stages/04-application-scaling/architecture-after.md) and [ADR-004](../architecture-decisions/adr-004-stateless-scale-and-cache.md) are the before-state. Short drafting and history, stable operation keys, versioned ingestion, authorised retrieval and citations, and the model adapter all stay.
+**What you need from earlier stages.** These guarantees carry forward:
+
+- [T18.3](../distributed-execution/distributed-execution-understand-the-problem.md): long work is durable. The Queue, Workers, leases and epochs decide who owns a job, and one atomic database transaction lets only one worker claim it.
+- [T18.5](../application-scaling/application-scaling-understand-the-problem.md): stateless app replicas over shared authority, and a bounded immutable-body cache behind a live policy gate. Planned capacity is the smallest budget. [Its snapshot](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/staff-ai-system-design/stages/04-application-scaling/architecture-after.md) and [ADR-004](../architecture-decisions/adr-004-stateless-scale-and-cache.md) are the before-state.
+- Earlier stages: short drafting and history, stable operation keys, versioned ingestion, authorised retrieval and citations, and the model adapter all stay.
 
 What changes now for those revisited modules:
 
-- The same atomic-claim idea now protects budgets: many callers may race for the last slot, and one transaction wins.
+- The same atomic-claim idea now protects budgets: many callers may race for the last provider slot (one permitted simultaneous call), and one transaction wins.
 - Workers gain prefetch and retry limits, without any change to job ownership or completion.
 - A cache hit saves database reads but not the generation budget, so admission counts the full model call.
 - The provider is now the smallest budget, so more replicas cannot raise throughput.
@@ -41,30 +45,32 @@ Before diagram. App scaling and cache reuse add no model-provider slots or token
 
 | Observable need | Formal mechanism | What it does not do |
 | --- | --- | --- |
-| Refuse work the service cannot afford now | Admission control | It does not finish rejected work later by magic |
-| Bound incoming requests or tokens over time | Rate limit/token bucket | It does not bound how many long requests remain in flight |
+| Refuse work the service cannot afford now | Admission control | Rejected work is not finished later |
+| Bound incoming requests or tokens over time | Rate limit or token bucket | It does not bound how many long requests remain in flight |
 | Bound simultaneous provider calls | Concurrency limit | It does not by itself cap requests/minute or tokens/minute |
 | Store only a finite amount of waiting work | Bounded queue | It cannot increase downstream throughput |
 | Give other tenants turns even while A is busy | Fair scheduling | It allocates existing service, not new provider capacity |
-| Tell callers to slow down instead of hiding backlog | Backpressure | It requires callers/ingestion workers to respect the signal |
+| Tell callers to slow down instead of hiding backlog | Backpressure | It requires callers and ingestion workers to respect the signal |
 
 ## Coverage and Outcomes
 
 | Module | Treatment | Depth and evidence |
 | --- | --- | --- |
-| Rate limiting and admission control | Taught here | Build depth: separate request/token/concurrency budgets and atomic guard tests |
+| Rate limiting and admission control | Taught here | Build depth: separate request, token and concurrency budgets and atomic guard tests |
 | Queuing and queueing theory | Taught here | Design depth: backlog growth, stability, bounded wait, Little's law limitations |
-| Backpressure and overload management | Taught here | Build depth: finite queues, rejection/deadline/retry policy, failure exercises |
+| Backpressure and overload management | Taught here | Build depth: finite queues, rejection, deadline and retry policy, failure exercises |
 | Fair scheduling and workload prioritisation | Taught here | Design depth: FIFO, strict priority, RR, WRR, starvation and cost-normalised trade-offs |
 | AI workload management | Taught here | Build depth: token reservation, provider slots, workload classes and explicit unknown outcomes |
 | Concurrency fundamentals | Revisited from T18.3 | Build depth: apply atomic authority to simultaneous budget reservations |
-| Messaging and event streams | Revisited from T18.3 | Build depth: queue/prefetch/retry limits preserve durable completion and ownership |
+| Messaging and event streams | Revisited from T18.3 | Build depth: queue, prefetch and retry limits preserve durable completion and ownership |
 | Caching systems | Revisited from T18.5 | Design depth: hits save body work without bypassing admission or permission |
 | Scaling and traffic engineering | Revisited from T18.5 | Build depth: provider capacity stays binding while app replicas increase |
-| AI gateway and provider management | Context only | T18.10, Build depth: the guard protects a provider boundary; routing/fallback is not retaught here |
+| AI gateway and provider management | Context only | T18.10, Build depth: the guard protects a provider boundary. Routing and fallback are not retaught here |
 | Inference performance optimisation | Deferred | T18.10, Explain depth: no kernel, batching-engine, or GPU optimisation implementation |
 
-By the end you can tell the five budgets apart, enforce a race-safe provider reservation, reproduce noisy-neighbour outcomes, expire waiting work, and explain why retries and extra replicas cannot create capacity.
+Terms in this table are explained in Part 2.
+
+By the end you can tell apart the five budgets (tenant requests, global requests, tokens, concurrent calls, and queue size with deadline), enforce a race-safe provider reservation, reproduce noisy-neighbour outcomes, expire waiting work, and explain why retries and extra replicas cannot create capacity.
 
 ## Key Takeaways
 

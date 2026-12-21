@@ -10,11 +10,11 @@
 
 ## Operations and Security Failure Diagnosis
 
-**What to measure.** Authentication rejections by bounded reason, retired or unknown key rates, policy-source observation lag, epoch mismatches, stale authority denials, cross-tenant attempts, resource rejections, audit commit failures, denied provider destinations and secret-reference errors. Protect audit read access and retention: a tenant support operator never inherits a platform-wide dump permission.
+**What to measure.** Authentication rejections by bounded reason, retired or unknown key rates, policy-source observation lag, epoch mismatches, stale authority denials, cross-tenant attempts, resource rejections, audit commit failures, denied provider destinations and secret-reference errors. Protect audit read access and retention: a tenant support operator must never inherit a platform-wide dump permission.
 
-**Incidents.** When Alice is denied, record expired identity, missing membership, revoked document or stale policy internally, but never confirm externally that another tenant's document exists. During key rotation, inspect the verifier cache and accepted key set before extending trust. In an audit outage, keep the disclosure policy, recover durable writes, and never route around the sink with raw prompt logs.
+**Incidents.** When Alice is denied, record expired identity, missing membership, revoked document, or unavailable or stale policy internally, but never confirm externally that another tenant's document exists. During key rotation, inspect the verifier cache and accepted key set before extending trust. In an audit outage, keep the disclosure policy, recover durable writes, and never route around the sink with raw prompt logs.
 
-**Threat exercises.** Include forged tenant headers, guessed IDs, stale allow entries, hostile readable documents, overbroad worker credentials, an unapproved provider URL, wrong-tenant secret references, and privileged exports and restores. Configuration and operator access belong to the tenant boundary.
+**Threat exercises.** Include forged tenant headers, guessed IDs, stale allow entries, hostile readable documents, overbroad worker credentials, an unapproved provider URL, wrong-tenant secret references, and privileged exports and restores. Configuration and operator access belong to the tenant boundary. Local policy predicates do not prove production network enforcement or resistance to all model attacks.
 
 **Go deeper:** [Threat Model Each Request Path](/learn/production-ai/security-tenancy-prompt-injection/threat-model-each-request-path) shows how to run this exercise path by path.
 
@@ -52,7 +52,7 @@
 
 ## Key Takeaways
 
-- Measure authentication rejections by bounded reason, retired or unknown key rates, policy observation lag, epoch mismatches, cross-tenant attempts, audit commit failures and denied provider destinations. Protect audit read access so a support operator never inherits a platform-wide dump permission.
-- Internally, separate expired identity, missing membership, revoked document and stale policy as denial reasons. Externally, never confirm that another tenant's document exists.
+- Measure authentication rejections by bounded reason, retired or unknown key rates, policy observation lag, epoch mismatches, cross-tenant attempts, audit commit failures and denied provider destinations. Protect audit read access so a support operator must never inherit a platform-wide dump permission.
+- Internally, separate expired identity, missing membership, revoked document, and unavailable or stale policy as denial reasons. Externally, never confirm that another tenant's document exists.
 - A valid, unexpired signature does not authorise retrieval for a user removed yesterday. Membership, audience, policy epoch and resource access are checked separately, and stale or missing authority denies instead of promoting a cached allow.
 - Private subnets and mTLS do not replace per-resource checks. An allow audit event records a decision at a defined boundary and does not prove the provider processed the request once.

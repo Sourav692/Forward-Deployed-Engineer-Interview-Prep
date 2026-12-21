@@ -10,15 +10,17 @@
 
 ## Operations and Safe Replacement
 
-**What to measure.** Offered, admitted and completed rates separately, app CPU, in-flight requests, DB pool wait and query time, policy lookup time, provider latency and limits, and startup and drain time. Count cache hits, misses, evictions and lookups rejected as stale or forbidden: a high hit rate is not a safety metric. Never log cached source text or tokens by default.
+**What to measure.** Offered, admitted and completed rates separately, app CPU, in-flight requests, DB pool wait and query time, source and policy lookup time, provider latency and limits, and startup and drain time. Count cache hits, misses, evictions and lookups rejected as stale or forbidden: a high hit rate is not a safety metric. Protect per-tenant identifiers in telemetry, and never log cached source text or tokens by default.
 
 **Find the wait before you scale.** If p95 rises, DB pool wait with low CPU points to contention. Provider wait with low CPU points to dependency capacity. A miss spike just after scaling may be warmup. Removing the live authority gate to flatten a latency graph breaks the security contract.
 
-**Cache stampede.** A stampede is many requests missing one entry at once and all fetching it. Bounded single-flight (one fetch per key while others wait) and jittered expiry help, but never by serving forbidden or version-mismatched content. The fixture has a bounded LRU and a bypass flag, not a stampede solution. If authority fails, return the established refusal. Stale cache never becomes authority.
+**Cache stampede.** A stampede is many requests missing one entry at once and all fetching it. Bounded single-flight (one fetch per key while others wait), jittered expiry and a controlled stale-safe body strategy may help, but never by serving forbidden or version-mismatched content. The fixture has a bounded LRU and a bypass flag, not a stampede solution. If authority fails, return the established error or refusal. Stale cache never becomes authority.
 
-**Still unchecked.** Database migration, ingress, real provider deadlines, load generation and autoscaler stability.
+**Still unchecked.** Database migration, ingress, session identity, real provider deadlines, load generation and autoscaler stability.
 
-**Go deeper:** [Retries, Circuit Breakers, and Bulkheads](/learn/production-ai/scaling-and-reliability/retries-circuit-breakers-and-bulkheads) shows how to stop retries and slow dependencies multiplying load. Keep this course's rule that a retry reuses the same operation key.
+**Retries.** A retry reuses the same operation key. A timeout on a generation or side-effecting call is an unknown outcome, never retried automatically.
+
+**Go deeper:** [Retries, Circuit Breakers, and Bulkheads](/learn/production-ai/scaling-and-reliability/retries-circuit-breakers-and-bulkheads) shows how to stop retries and slow dependencies multiplying load. Its retry-on-timeout example applies only to calls known to be safe to repeat.
 
 ## Interview 1: What Does Stateless Mean?
 
@@ -56,5 +58,5 @@
 
 - Stateless means no replica owns the only copy of session, operation or history state. Losing its expendable cache changes cost or latency, never correctness.
 - When p95 rises, find the waiting time before scaling. DB pool waits with low CPU suggest connection contention, provider waits with low CPU suggest dependency capacity, and a miss spike just after scaling may be warmup.
-- A high hit rate is not a safety metric, so also count rejected stale or forbidden cache lookups. If authoritative storage fails, return the established error path rather than promote stale cache contents into authority.
+- A high hit rate is not a safety metric, so also count rejected stale or forbidden cache lookups. If authoritative storage fails, return the established error or refusal rather than promote stale cache contents into authority.
 - Starting each new replica with its own copy of the SQLite file creates independent authorities for history, keys and worker leases. Migrate with a controlled writer cutover and reconciliation, not casual dual writes.

@@ -3,13 +3,13 @@
 
 Alice in Tenant A needs supplier drafts with predictable fields and escalation language. The current approved model sometimes produces valid facts in the wrong structure. A new model must improve that behaviour without absorbing restricted supplier documents or bypassing the existing serving gate.
 
-All workloads, costs, and acceptance counts below are illustrative. The local exercise checks lifecycle metadata and approvals. It never trains or runs a model. Estimated integrated study: four to six hours. Learner mastery remains unassessed.
+All workloads, costs, and acceptance counts below are illustrative. The local exercise checks lifecycle metadata and approvals. It never trains or runs a model. Estimated study time: four to six hours.
 
-**In this part** you will:
+**In this part:**
 
-- name the guarantees every new model must keep
-- turn Alice's formatting problem into a testable acceptance gate
-- see which modules this stage teaches and which it revisits
+- Name the guarantees every new model must keep.
+- Turn Alice's formatting problem into a testable acceptance gate.
+- Decide when fine-tuning is worth trying after cheaper fixes fail.
 
 ## Inherit the Actual Runtime
 
@@ -21,7 +21,7 @@ All workloads, costs, and acceptance counts below are illustrative. The local ex
 - fair request, token and concurrency budgets
 - durable operation identity
 
-Short drafting and grounded supplier-policy answering stay separate routes. An unknown provider result still needs reconciliation, never regeneration under the old key by a new adapter.
+Short drafting and grounded supplier-policy answering stay separate routes. An unknown provider result still needs reconciliation, never regeneration under the old key by a different serving route.
 
 ```mermaid
 flowchart TD
@@ -45,18 +45,20 @@ Trial fine-tuning only if repeated behaviour misses survive cheaper fixes: the a
 
 | Module | Treatment | Depth, evidence, and boundary |
 | --- | --- | --- |
-| Background execution systems | Revisited from [T18.3](/learn/staff-ai-system-design/distributed-execution/distributed-execution-understand-the-problem) | Build depth: training intent/checkpoint recovery differs from unknown provider outcomes |
+| Background execution systems | Revisited from [T18.3](/learn/staff-ai-system-design/distributed-execution/distributed-execution-understand-the-problem) | Build depth: training intent and checkpoint recovery differs from unknown provider outcomes |
 | Object storage and data lifecycle | Revisited from [T18.4](/learn/staff-ai-system-design/enterprise-knowledge/enterprise-knowledge-understand-the-problem) | Explain depth: training snapshots and derived artefacts need retention and deletion lineage |
 | GPU architecture fundamentals | Revisited from [T18.10](/learn/staff-ai-system-design/inference-gpu/inference-gpu-understand-the-problem) | Explain depth: training memory includes gradients, activations and optimiser state |
 | Distributed GPU execution | Revisited from [T18.10](/learn/staff-ai-system-design/inference-gpu/inference-gpu-understand-the-problem) | Explain depth: replicated versus sharded state is contextual, not a distributed trainer |
 | GPU infrastructure and scheduling | Revisited from [T18.10](/learn/staff-ai-system-design/inference-gpu/inference-gpu-understand-the-problem) | Explain depth: reserve a bounded training pool without consuming serving headroom |
-| Fine-tuning fundamentals | Taught here | Design depth: behaviour versus knowledge, prompt/retrieval/adapter alternatives, holdout design and acceptance exercise |
-| Fine-tuning platform architecture | Taught here | Explain depth: job, tracking, checkpoint, registry and approval boundaries; no trainer service |
-| Distributed training infrastructure | Context only; awareness depth deferred specialisation | Awareness depth: six-sentence orientation only; distributed optimiser implementation deferred |
+| Fine-tuning fundamentals | Taught here | Design depth: behaviour versus knowledge, prompt, retrieval and adapter alternatives, holdout design and acceptance exercise |
+| Fine-tuning platform architecture | Taught here | Explain depth: job, tracking, checkpoint, registry and approval boundaries. No trainer service |
+| Distributed training infrastructure | Context only. Awareness depth deferred specialisation | Awareness depth: orientation only. Distributed optimiser implementation deferred |
 | Evaluation architecture | Revisited from [T18.9](/learn/staff-ai-system-design/evaluation-releases/evaluation-releases-understand-the-problem) | Build depth: supplier holdout and safety slices now bind the adapter identity |
 | Release management and experimentation | Revisited from [T18.9](/learn/staff-ai-system-design/evaluation-releases/evaluation-releases-understand-the-problem) | Build depth: new custom models still use approved immutable release bundles |
 | Model and data lifecycle infrastructure | Taught here | Design depth: immutable lineage, retirement, deletion and promotion checks |
-| Container and orchestration architecture | Revisited from [T18.10](/learn/staff-ai-system-design/inference-gpu/inference-gpu-understand-the-problem) | Design depth: pin training image/recipe and drain or restart at verified checkpoints |
+| Container and orchestration architecture | Revisited from [T18.10](/learn/staff-ai-system-design/inference-gpu/inference-gpu-understand-the-problem) | Design depth: pin training image and recipe and drain or restart at verified checkpoints |
+
+Terms in this table are explained in Part 2.
 
 Outcomes: choose a justified customisation path, explain dataset-to-release lineage, evaluate a frozen holdout, and block a candidate with unsafe or mismatched evidence.
 

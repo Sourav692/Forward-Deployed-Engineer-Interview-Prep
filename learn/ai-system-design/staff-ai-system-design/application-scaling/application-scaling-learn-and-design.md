@@ -30,10 +30,10 @@ Avoid casual dual writes to both databases: two authorities can break job owners
 
 | Option | Where it helps | Cost or failure | Decision |
 | --- | --- | --- | --- |
-| Larger single app instance | Modest CPU/memory growth, simple operation | One failure domain and a finite vertical ceiling | Baseline alternative, not enough for the modelled peak |
+| Larger single app instance | Modest CPU and memory growth, simple operation | One failure domain and a finite vertical ceiling | Baseline alternative, not enough for the modelled peak |
 | Stateless app replicas with shared durable state | Independent app CPU and replacement | DB pools, cold starts, load routing, shared dependency limits | Choose for application scaling |
 | Per-replica immutable-passage cache | Repeated source bytes with simple local fallback | Duplicated memory, cold misses, does not remove live policy checks | Choose a bounded local cache |
-| Distributed cache | Shared hit pool and larger central capacity | Network dependency, key isolation, outage/stampede operation | Defer until measured locality/memory justify it |
+| Distributed cache | Shared hit pool and larger central capacity | Network dependency, key isolation, outage and stampede operation | Defer until measured locality and memory justify it |
 | Cache final answers by question alone | Looks fast in an unsafe demo | Cross-tenant leaks, stale policy, user-specific and model-version mismatch | Reject |
 
 **The cache key.** A cache keeps a reusable value under a key. For exact passage bytes the key is `(tenant, document, source version, chunk)`, never a mutable "latest policy" pointer. The current policy, version and tombstone check runs before any cached text is returned. Changed content gets a new key, and a deleted or revoked document makes the old entry unusable even while its bytes stay in memory.
@@ -43,13 +43,19 @@ Avoid casual dual writes to both databases: two authorities can break job owners
 - **Least recently used (LRU) eviction:** a touched entry moves to the recent end, and the oldest goes when the cache is full. Production bounds should also count bytes.
 - **Time-to-live (TTL):** limits how long an entry is reused and held. It is not authorisation: a one-second-old entry can already be forbidden.
 
-**What never to cache.** Cache only immutable body data, never authentication, permission decisions, candidate ranking or final answers. Another user may reuse permitted bytes after passing their own live gate, but tenant identity stays in the key. If the cache is down, read the authoritative store with the same check. If the authority is down, the cache never decides access.
+**What never to cache.** Cache only immutable body data, never authentication, permission decisions, candidate ranking or final answers. Another user may reuse permitted bytes after passing their own live gate, but tenant identity stays in the key. A permission signature in the key never replaces the live check on every hit. If the cache is down, read the authoritative store with the same check. If the authority is down, the cache never decides access.
 
-**Cache patterns.** This stage uses cache-aside: the application checks the cache, fetches on a miss and fills the entry. A read-through cache service hides that fetch behind its own interface, adding a service boundary. Write-through updates cache and source together, and write-behind delays the source write. Neither may weaken the saved-history commit contract. Immutable entries never change in place, because a new version gets a new key. A negative-result cache, which remembers "not found", would need its own scope and freshness policy and is not built here.
+**Cache patterns.** This stage uses cache-aside: the application checks the cache, fetches on a miss and fills the entry. Three other patterns exist:
+
+- read-through: a cache service fetches on a miss behind its own interface, which adds a service boundary
+- write-through: a write updates the cache and the source together
+- write-behind: a write updates the cache now and the source later.
+
+None of them may weaken the saved-history commit contract. Immutable entries never change in place, because a new version gets a new key. A negative-result cache, which remembers "not found", would need its own scope and freshness policy and is not built here.
 
 **HTTP caches are a different layer.** Keep `Cache-Control: no-store` on sensitive request and history responses. [RFC 9111](https://www.rfc-editor.org/rfc/rfc9111.html) defines HTTP caching, which does not govern an application passage entry.
 
-**Go deeper:** [Caching in GenAI Systems](/learn/production-ai/cost-and-latency/caching-in-genai-systems) builds tenant-, permission- and version-aware keys and clears entries when sources change. It also covers answer caching, which this stage rejects until a richer scope contract exists.
+**Go deeper:** [Caching in GenAI Systems](/learn/production-ai/cost-and-latency/caching-in-genai-systems) builds tenant-, permission- and version-aware keys and clears entries when sources change. Unlike this stage, it also caches answers and retrieval results, and puts a permission signature in the key.
 
 ```mermaid
 flowchart TD
@@ -61,27 +67,27 @@ flowchart TD
  K --> M[Model adapter: fixed dependency budget]
 ```
 
-After diagram. The managed DB and load balancer are proposed roles. Local tests run several application objects on one host.
+After diagram. Each replica retains identity, policy and source-context boundaries. The managed DB and load balancer are proposed roles. Local tests run several application objects on one host.
 
 ## Checkpoint 1: Warm Is Not Authorised
 
 Alice loaded a passage one second ago. Her access is then revoked. Does a 30-second cache TTL allow using it for another 29 seconds?
 
-<details><summary>Answer before revealing</summary><p>No. Current trusted policy is checked on every cache use. TTL is not a grant of access. The entry may remain physically cached, but the gate blocks its return after the revocation is observed by authority.</p></details>
+<details><summary>Reveal after answering</summary><p>No. Current trusted policy is checked on every cache use. TTL is not a grant of access. The entry may remain physically cached, but the gate blocks its return after the revocation is observed by authority.</p></details>
 
 ## Scale-Out Is a Control Loop With Delay
 
 **Readiness and liveness.** A readiness check keeps a new replica out of routing until its dependencies and configuration work. A liveness check detects a process stuck beyond recovery, not every downstream timeout.
 
-**Cold replicas cost something.** Warming caches and opening pools add demand, so aggressive scaling can multiply database misses and connections.
+**Cold replicas cost something.** A cold replica can initially be slower than a warm one. Warming caches and opening pools add demand, so aggressive scaling can multiply database misses and connections.
 
 **An illustrative rule.** Scale out gradually when app utilisation stays above 70% with rising admitted-request latency, while database and provider budgets have headroom. Cap replicas and connections, watch warmup, and scale in on a slower stabilisation window.
 
-**Scale-in.** Remove readiness, drain bounded in-flight requests, and leave durable jobs to their lease protocol. Killing a pod does not cancel a charged provider call.
+**Scale-in.** Remove readiness, drain bounded in-flight requests, and leave durable jobs to their lease protocol. Never assume killing a replica's container cancels a charged provider call.
 
-**The delay.** A controller acts only after observation, decision, scheduling and warmup, so keep baseline headroom for shorter bursts. CPU-only autoscaling misses provider-wait saturation, and queue age alone can ask for workers the provider cannot serve. The [Kubernetes Horizontal Pod Autoscaler (HPA) documentation](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/) shows metric-driven scaling. No autoscaler is shipped here.
+**The delay.** A controller acts only after observation, decision, scheduling and warmup, so keep baseline headroom for shorter bursts. CPU-only autoscaling misses provider-wait saturation. Queue age alone can ask for workers the provider cannot serve. The [Kubernetes Horizontal Pod Autoscaler (HPA) documentation](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/) shows metric-driven scaling. No autoscaler is shipped here.
 
-**Go deeper:** [Choose a Runtime and Scale It](/learn/engineering-foundations/cloud-containers-deployment/choose-a-runtime-and-scale-it) covers scaling signals and load-balancer timeouts for slow model calls. Where it suggests sticky sessions for warm state, keep this stage's rule: history never depends on them.
+**Go deeper:** [Choose a Runtime and Scale It](/learn/engineering-foundations/cloud-containers-deployment/choose-a-runtime-and-scale-it) covers scaling signals and load-balancer timeouts for slow model calls. It suggests sticky sessions for warm state, which this stage never relies on for history.
 
 ## Key Takeaways
 

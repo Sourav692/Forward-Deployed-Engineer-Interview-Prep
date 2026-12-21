@@ -17,9 +17,9 @@ The two promises come in order:
 1. **Preserve.** Store immutable source bytes under a tenant, document and version identity.
 2. **Publish.** Prepare passages and make one consistent version visible.
 
-In production, an object store and a search service are separate systems. A failure between the two steps leaves an **orphan object**, stored but never published. The exercise keeps objects in a blob table, then updates current metadata and FTS passages atomically in a second transaction.
+In production, an object store and a search service are separate systems. A failure between the two steps can leave an **orphan object**: stored but not yet published. It must never expose a half-built visible document. The exercise keeps objects in a blob table, then updates current metadata and FTS passages atomically in a second transaction.
 
-**Revisit: messaging and redelivery (4.2).** [T18.3](/learn/staff-ai-system-design/distributed-execution/distributed-execution-understand-the-problem) taught at-least-once delivery: events can repeat or arrive late, so consumers make repeats harmless. Source events now use that job path. What is new is a version rule for each repeat:
+**Revisit: messaging and redelivery.** [T18.3](/learn/staff-ai-system-design/distributed-execution/distributed-execution-understand-the-problem) taught at-least-once delivery: events can repeat, so consumers make repeats harmless. Source events can also arrive out of order. Source events now use that job path. What is new is a version rule for each repeat:
 
 - A repeated version with the same body is a no-op.
 - Reusing an immutable identity for different text is a conflict.
@@ -27,7 +27,7 @@ In production, an object store and a search service are separate systems. A fail
 
 The exercise uses increasing integer versions. Real connectors may give opaque revision IDs or cursors, so define a source-specific ordering rule. Never compare arbitrary revision strings alphabetically.
 
-**Permissions are separate from content.** A permission change can revoke Alice without changing document bytes. The local `policy_epoch` changes when readers change. A trusted live read checks that Alice is still allowed before context assembly. If the connector has not seen an upstream revocation, this store cannot know. So state a freshness contract, and fail closed when policy information is missing or expired. Immediate global revocation is not demonstrated.
+**Permissions are separate from content.** A permission change can revoke Alice without changing document bytes. The local `policy_epoch`, a separate counter from T18.3's job epoch, rises whenever the reader list changes. A trusted live read checks that Alice is still allowed before context assembly. If the connector has not seen an upstream revocation, this store cannot know. So state a freshness contract, and fail closed when policy information is missing or expired. Immediate global revocation is not demonstrated.
 
 **Go deeper:** [Permission-Aware Ingestion](/learn/production-ai/enterprise-rag-in-production/permission-aware-ingestion) feeds content and permissions separately and handles two kinds of revocation. [Duplicates in Both Directions](/learn/engineering-foundations/distributed-systems-essentials/duplicates-in-both-directions) shows inbound deduplication by event ID.
 
@@ -35,24 +35,24 @@ The exercise uses increasing integer versions. Real connectors may give opaque r
 
 **Chunk boundaries.** In production, extract text with page and section offsets, parser version, source version and chunk IDs. Choose boundaries that keep a supplier rule with its qualifier. Too-small chunks can split "confirmation required" from its exception. Too-large chunks waste context and blur ranking. The fixture splits on blank paragraphs and uses `(document, version, paragraph index)` as provenance, offsets that may not survive parser changes.
 
-**Publication design.** Publishing each passage as soon as it is ready is fresher, but readers may see a half-built document. Publishing the whole version at once, chosen here, keeps visibility consistent but delays freshness. A new parser or chunking configuration needs a new index **generation** (a separately keyed build of the index), so old and new chunk identities never mix silently.
+**Publication design.** Publishing each passage as soon as it is ready is fresher, but readers may see a half-built document. Publishing the whole version at once, chosen here, keeps visibility consistent but delays freshness. A new parser or chunking configuration needs a new index **generation** (a separately keyed set of chunks) or an equivalent key, so old and new chunk identities never mix silently.
 
 **Failed extraction is a failed job**, never an indexed empty document. Retry safe extraction with T18.3's job protocol. A later embedding call would add an external dependency with its own ambiguity and cost, which durable job state does not remove.
 
-**Deletion.** A delete event publishes a newer tombstone and removes visible search passages. Old object bytes, backups and search-service replicas need their own deletion and retention policy. Removing a search hit is not a verified physical erase.
+**Deletion.** A delete event publishes a newer tombstone and removes visible search passages. Retain enough version metadata to reject a late upsert. Object lifecycle governance is introduced at explain depth here, not implemented as a production erasure service. Old object bytes, backups and search-service replicas need their own deletion and retention policy. Removing a search hit is not a verified physical erase.
 
 **Go deeper:** [Splitter Fundamentals](/learn/llm-and-retrieval/chunking-and-indexing/splitter-fundamentals-character-recursive-token-and-structure-aware) compares chunk sizes, overlap and structure-aware splitting. [Incremental Indexing](/learn/llm-and-retrieval/vector-stores-and-index-operations/incremental-indexing-indexing-api-and-record-manager) shows idempotent re-indexing and what each cleanup mode may delete.
 
 ## Choose Search for This Corpus
 
-**Lexical** search matches query words, and **BM25** ranks those matches by term frequency and rarity. **Semantic** search compares embeddings, which place similar meanings close together.
+**Lexical** search matches query words, and **BM25** ranks those matches by term frequency (with saturation), term rarity and document length. **Semantic** search compares embeddings, which place similar meanings close together.
 
 | Choice | Strength | Cost or failure | Decision |
 | --- | --- | --- | --- |
-| Lexical full-text search with BM25-style ranking | Exact supplier names, identifiers, and explicit policy language | Misses paraphrases; corpus and tokenisation affect ranking | Choose SQLite FTS5 for this local baseline |
-| Dense-vector semantic retrieval | Related meanings can match different wording | Embedding cost, model and index version, approximate search and permission design | Compare conceptually; no fake embeddings in executable |
+| Lexical full-text search with BM25-style ranking | Exact supplier names, identifiers, and explicit policy language | Misses paraphrases. Corpus and tokenisation affect ranking | Choose SQLite FTS5 for this local baseline |
+| Dense-vector semantic retrieval | Related meanings can match different wording | Embedding cost, model and index version, approximate search and permission design | Compare conceptually. No fake embeddings in executable |
 | Hybrid lexical plus semantic candidates | Combine identifier and paraphrase recall | Fusion tuning, two failure paths, larger evaluation burden | Revisit when measured relevance requires it |
-| Scan all source text per question | Very small disposable corpus | Repeated work grows with corpus; policy and version joins still needed | Reject for repeated enterprise retrieval |
+| Scan all source text per question | Very small disposable corpus | Repeated work grows with corpus. Policy and version joins still needed | Reject for repeated enterprise retrieval |
 
 **Relevance is not permission.** Search finds candidates. An authoritative policy and version check decides which are usable. Restrict tenant, current version, deleted state and allowed readers before choosing the final top-k contexts, the k best passages. Recheck current metadata before building model context, and load stored text rather than trusting a hit body the caller supplied. Prompts cannot replace these trusted request and resource checks ([OWASP's authorisation guidance](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)).
 
@@ -70,7 +70,7 @@ flowchart TD
  M --> H[Saved answer with citations]
 ```
 
-After diagram. Connector, worker and metadata roles stay under application control. Only permitted current context crosses the hosted-model boundary. The fixture keeps objects, metadata and FTS in one SQLite file.
+After diagram. Connector, worker and metadata roles stay under application control. Documents are untrusted content. Only permitted current context crosses the hosted-model boundary. The fixture keeps objects, metadata and FTS in one SQLite file.
 
 **Go deeper:** [Dense and Sparse Hybrid Retrieval](/learn/retrieval-quality-engineering/retrieval-hybrid-rerank/dense-sparse-hybrid-retrieval-with-bm25-and-ensembleretriever) explains BM25 and when hybrid retrieval pays off. [Why Access Control Shapes Enterprise RAG](/learn/production-ai/enterprise-rag-in-production/why-access-control-shapes-enterprise-rag) shows why a pre-filter inside the tenant plus a post-check beats filtering after retrieval.
 
@@ -78,11 +78,11 @@ After diagram. Connector, worker and metadata roles stay under application contr
 
 The most relevant passage is a restricted supplier discount. Can we send it to the model with an instruction not to reveal it?
 
-<details><summary>Answer before revealing</summary><p>No. The text has already crossed the access boundary if the model receives it. Exclude unauthorised material in trusted retrieval and context code before generation. Relevance and permission are different decisions, and a prompt is not an access-control mechanism.</p></details>
+<details><summary>Reveal after answering</summary><p>No. The text has already crossed the access boundary if the model receives it. Exclude unauthorised material in trusted retrieval and context code before generation. Relevance and permission are different decisions, and a prompt is not an access-control mechanism.</p></details>
 
 ## Key Takeaways
 
-- Ingestion makes two promises. Preserve immutable source bytes under a tenant, document and version identity, then publish a visible version only once every required passage is ready. A failure between them leaves an orphan object, never a half-built document.
+- Ingestion makes two promises. Preserve immutable source bytes under a tenant, document and version identity, then publish a visible version only once every required passage is ready. A failure between them can leave an orphan object, stored but not yet published, and must never expose a half-built document.
 - A repeated version with the same body is a no-op, and the same identity with different text is a conflict. An older event can never replace a newer published version or tombstone.
 - Lexical full-text search (SQLite FTS5 with BM25 ranking) is the baseline because supplier names, identifiers and explicit policy wording matter. Semantic or hybrid retrieval waits until an authorised relevance set shows which lexical misses matter.
 - Apply tenant, current-version, deleted-state and reader filters before the result limit, so restricted high-scoring hits cannot fill the final context. A prompt is not an access-control mechanism.

@@ -11,25 +11,25 @@
 
 ## Apply Earlier Decisions to the Platform
 
-**1.1 Requirements** ([T18.2](../mvp/mvp-understand-the-problem.md)). T18.2 turned Alice's need into measurable acceptance criteria before choosing components. Now the customers are four app teams and three tenants, so the criteria cover onboarding, rejected violations and rollback evidence, not only latency.
+**Requirements** ([T18.2](../mvp/mvp-understand-the-problem.md)). T18.2 turned Alice's need into measurable acceptance criteria before choosing components. Now the customers are four app teams and three tenants, so the criteria cover onboarding, rejected violations and rollback evidence, not only latency.
 
-**11.1 Fine-tuning fundamentals** ([T18.11](../fine-tuning/fine-tuning-understand-the-problem.md)). T18.11 tried an adapter only after prompt, retrieval and schema fixes failed on measured behaviour. A manifest may reference an approved adapter, but the template never offers tuning as a default step.
+**Fine-tuning fundamentals** ([T18.11](../fine-tuning/fine-tuning-understand-the-problem.md)). T18.11 tried an adapter only after prompt, retrieval and schema fixes failed on measured behaviour. A manifest may reference an approved adapter, but the template never offers tuning as a default step.
 
-**11.2 Fine-tuning platform architecture** ([T18.11](../fine-tuning/fine-tuning-learn-and-design.md#lesson-design-the-artefact-chain)). T18.11 created adapters only through Fine-Tuning Jobs, a versioned dataset and a registry approval gate, and T18.12 kept approvals in the regional authority store. The platform only consumes that workflow: a manifest references a registry-approved adapter digest, the cell rechecks approval before applying a route, and the template never creates or retrains an adapter.
+**Fine-tuning platform architecture** ([T18.11](../fine-tuning/fine-tuning-learn-and-design.md#lesson-design-the-artefact-chain)). T18.11 created adapters only through Fine-Tuning Jobs, a versioned dataset and a registry approval gate, and T18.12 kept approvals in the regional authority store. The platform only consumes that workflow: a manifest references a registry-approved adapter digest, the cell rechecks approval before applying a route, and the template never creates or retrains an adapter.
 
-**11.3 Distributed training infrastructure** ([T18.11](../fine-tuning/fine-tuning-learn-and-design.md#lesson-distributed-training-at-awareness-depth)). T18.11 kept distributed training at orientation depth, and T18.12 copied finished adapters by digest. It stays deferred, because no measured training workload justifies multi-accelerator jobs.
+**Distributed training infrastructure** ([T18.11](../fine-tuning/fine-tuning-learn-and-design.md#lesson-distributed-training-at-awareness-depth)). T18.11 kept distributed training at orientation depth, and T18.12 copied finished adapters by digest. It stays deferred, because no measured training workload justifies multi-accelerator jobs.
 
-**14.1 Evaluation architecture** ([T18.9](../evaluation-releases/evaluation-releases-understand-the-problem.md)). T18.9 froze the bundle and dataset that a release gate judged. Shadow evidence applies the same rule to routes: it binds to a baseline generation, and a changed bundle needs fresh evidence.
+**Evaluation architecture** ([T18.9](../evaluation-releases/evaluation-releases-understand-the-problem.md)). T18.9 froze the bundle and dataset that a release gate judged. Shadow evidence applies the same rule to routes: it binds to a baseline generation, and a changed bundle needs fresh evidence.
 
-**14.3 Model and data lifecycle** ([T18.11](../fine-tuning/fine-tuning-understand-the-problem.md)). T18.11 traced each model to its dataset version and recipe. Because manifests pin the bundle, withdrawing a dataset now names every app route that must move before its descendant model retires.
+**Model and data lifecycle** ([T18.11](../fine-tuning/fine-tuning-understand-the-problem.md)). T18.11 traced each model to its dataset version and recipe. Because manifests pin the bundle, withdrawing a dataset now names every app route that must move before its descendant model retires.
 
-**15.2 SRE and production operations** ([T18.8](../reliability-consistency/reliability-consistency-understand-the-problem.md)). T18.8 set latency and reliability budgets and a bounded incident procedure. Centralising contracts does not move regional on-call: the platform owns contract and control-plane availability, and each cell's SRE owner still owns recovery.
+**SRE and production operations** ([T18.8](../reliability-consistency/reliability-consistency-understand-the-problem.md)). T18.8 set latency and reliability budgets and a bounded incident procedure. Centralising contracts does not move regional on-call: the platform owns contract and control-plane availability, and each cell's SRE owner still owns recovery.
 
-**16.2 Cloud networking and deployment** ([T18.12](../multi-region/multi-region-understand-the-problem.md)). T18.12 kept private endpoints and controlled egress inside each cell. Templates deploy only inside those boundaries, and a manifest cannot add an endpoint outside them.
+**Cloud networking and deployment** ([T18.12](../multi-region/multi-region-understand-the-problem.md)). T18.12 kept private endpoints and controlled egress inside each cell. Templates deploy only inside those boundaries, and a manifest cannot add an endpoint outside them.
 
-**17.1 AI unit economics** ([T18.12](../multi-region/multi-region-understand-the-problem.md)). T18.12 priced cost per successful workflow, not per request. Platform showback keeps that denominator, so retries and failed calls stay visible in each team's cost.
+**AI unit economics** ([T18.12](../multi-region/multi-region-understand-the-problem.md)). T18.12 priced cost per successful workflow, not per request. Platform showback keeps that denominator, so retries and failed calls stay visible in each team's cost.
 
-**17.2 Capacity planning** ([T18.12](../multi-region/multi-region-understand-the-problem.md)). T18.12 sized each cell's request, token and slot capacity. Onboarding an app adds demand, not capacity, so the pilot review checks the target cell's headroom before cutover.
+**Capacity planning** ([T18.12](../multi-region/multi-region-understand-the-problem.md)). T18.12 sized each cell's request, token and slot capacity. Onboarding an app adds demand, not capacity, so the pilot review checks the target cell's headroom before cutover.
 
 ## Define Ownership and Review Authority
 
@@ -42,7 +42,14 @@
 | Regional data durability, promotion and restoration | Database and SRE owner | Writer fencing, watermarks, restore exercises and capacity |
 | Architecture decision and migration gates | Named decision owner | Alternatives, dissent, hard constraints, evidence and reversal trigger |
 
-The app owner accepts customer behaviour, the platform owner contract and capacity changes, and the security and data owner purpose and isolation. The incident commander coordinates an outage. Keep one named accountable owner per decision, not a committee. In this hypothetical model, hold a weekly pilot review and a monthly cost and capacity review. Emergency changes still record identity, current eligibility, generation, reason and post-incident follow-up.
+Who decides what:
+
+- The app owner accepts customer behaviour.
+- The platform owner accepts contract and capacity changes.
+- The security and data owner accepts purpose and isolation.
+- The incident commander coordinates an outage.
+
+Keep one named accountable owner per decision, not a committee. In this hypothetical model, hold a weekly pilot review and a monthly cost and capacity review. Emergency changes still record identity, current eligibility, generation, reason and post-incident follow-up.
 
 **SLOs by owner.** An SLO needs a specified population, window and valid outcome. App completion and quality, platform request availability, policy and audit freshness, and recovery exercises each have their own owner and indicator. An exhausted error budget pauses risky rollout under an agreed policy, but never disables authorisation. Agree escalation and support handoffs before an app leaves the pilot.
 
@@ -77,23 +84,23 @@ Rubric. Pass only when every line is observably true:
 - The memo answers the reader's question first, uses no unexplained acronym and stays under 150 words.
 
 <details>
-<summary>Model ADR and memo, reveal after writing yours</summary>
+<summary>Reveal after answering</summary>
 
-<p><strong>Model exercise ADR (unnumbered, not an accepted decision): EU control plane for EU tenants.</strong> Status: proposed. Change record: supersedes ADR-012 in part, for control-plane placement of Tenants A and B only.</p>
+**Model exercise ADR (unnumbered, not an accepted decision): EU control plane for EU tenants.** Status: proposed. Change record: supersedes ADR-012 in part, for control-plane placement of Tenants A and B only.
 
-<p><strong>Context.</strong> Tenant B's regulator forbids storing or operating B's control records outside the EU, even opaque ones. Under ADR-012 and ADR-013 the US control plane stores and signs B's route generations (opaque IDs only) and holds the signing keys.</p>
+**Context.** Tenant B's regulator forbids storing or operating B's control records outside the EU, even opaque ones. Under ADR-012 and ADR-013 the US control plane stores and signs B's route generations (opaque IDs only) and holds the signing keys.
 
-<p><strong>Options.</strong> Hard constraints first. Templates only: pass, since they add no record outside the EU and T18.12's runtime still checks current access. One global control plane: veto, since B's route generations and signing keys sit in the US. Separate EU control plane: pass, since B's control records and keys stay in the EU and runtime checks are unchanged. Totals for the survivors: templates 0.2×5 + 0.3×2 + 0.3×2 + 0.2×2 = 2.6, and EU control plane 0.2×2 + 0.3×5 + 0.3×3 + 0.2×3 = 3.4. The vetoed option would have won at 4.1.</p>
+**Options.** Hard constraints first. Templates only: pass, since they add no record outside the EU and T18.12's runtime still checks current access. One global control plane: veto, since B's route generations and signing keys sit in the US. Separate EU control plane: pass, since B's control records and keys stay in the EU and runtime checks are unchanged. Totals for the survivors: templates 0.2×5 + 0.3×2 + 0.3×2 + 0.2×2 = 2.6, and EU control plane 0.2×2 + 0.3×5 + 0.3×3 + 0.2×3 = 3.4. The vetoed option would have won at 4.1.
 
-<p><strong>Decision.</strong> Run a second control-plane instance in the EU, with EU-held signing keys, for Tenants A and B. Tenant C stays on the US instance. Cells, runtime checks and migration gates do not change. Owner: the platform owner, with approval from the security and data owner.</p>
+**Decision.** Run a second control-plane instance in the EU, with EU-held signing keys, for Tenants A and B. Tenant C stays on the US instance. Cells, runtime checks and migration gates do not change. Owner: the platform owner, with approval from the security and data owner.
 
-<p><strong>Consequences.</strong> Two control planes to operate and keep on one contract version, and platform releases now pass two canary cells. A new failure mode: the two instances drift to different validator versions. An EU control-plane outage freezes EU changes only.</p>
+**Consequences.** Two control planes to operate and keep on one contract version, and platform releases now pass two canary cells. A new failure mode: the two instances drift to different validator versions. An EU control-plane outage freezes EU changes only.
 
-<p><strong>Reversal criteria.</strong> Revisit if the regulator accepts EU-held keys on a shared control plane, or if version drift between the instances blocks a release twice in one quarter.</p>
+**Reversal criteria.** Revisit if the regulator accepts EU-held keys on a shared control plane, or if version drift between the instances blocks a release twice in one quarter.
 
-<p><strong>Evidence ledger.</strong> Measured: none yet. Assumed: scores, weights and the current control plane's US location. Proposed: the EU instance, EU keys and two-canary rollout. Needed before approval: the regulator's written confirmation and a pilot of contract-version sync.</p>
+**Evidence ledger.** Measured: none yet. Assumed: scores, weights and the current control plane's US location. Proposed: the EU instance, EU keys and two-canary rollout. Needed before approval: the regulator's written confirmation and a pilot of contract-version sync.
 
-<p><strong>Memo section for Tenant B's data protection officer.</strong> Your processing records will stay in the EU. Your app settings, approvals and policy are already held only in the EU. Today a US system signs the route records that tell EU servers which approved setup to use. Those records name your apps by reference numbers only, and the US system holds the signing keys. From the pilot onward, an EU-only system will sign them, with keys kept in the EU. Customer content was never in either system, and that does not change. We need your written confirmation that this meets the regulator's rule before the pilot starts.</p>
+**Memo section for Tenant B's data protection officer.** Your processing records will stay in the EU. Your app settings, approvals and policy are already held only in the EU. Today a US system signs the route records that tell EU servers which approved setup to use. Those records name your apps by reference numbers only, and the US system holds the signing keys. From the pilot onward, an EU-only system will sign them, with keys kept in the EU. Customer content was never in either system, and that does not change. We need your written confirmation that this meets the regulator's rule before the pilot starts.
 
 </details>
 
@@ -103,14 +110,14 @@ Rubric. Pass only when every line is observably true:
 
 | Decision portfolio | Still accepted constraint | Trigger for a new decision |
 | --- | --- | --- |
-| [ADR-001](../architecture-decisions/adr-001-synchronous-mvp.md), [ADR-002](../architecture-decisions/adr-002-durable-execution.md) | Commit saved success; durable jobs and unknown-effect recovery | Changed persistence or execution guarantees |
-| [ADR-003](../architecture-decisions/adr-003-versioned-retrieval.md), [ADR-004](../architecture-decisions/adr-004-stateless-scale-and-cache.md) | Current authorised source versions; immutable caches; shared authority | Measured retrieval or persistence bottleneck |
+| [ADR-001](../architecture-decisions/adr-001-synchronous-mvp.md), [ADR-002](../architecture-decisions/adr-002-durable-execution.md) | Commit saved success, durable jobs and unknown-effect recovery | Changed persistence or execution guarantees |
+| [ADR-003](../architecture-decisions/adr-003-versioned-retrieval.md), [ADR-004](../architecture-decisions/adr-004-stateless-scale-and-cache.md) | Current authorised source versions, immutable caches and shared authority | Measured retrieval or persistence bottleneck |
 | [ADR-005](../architecture-decisions/adr-005-bounded-fair-dispatch.md), [ADR-006](../architecture-decisions/adr-006-trusted-enterprise-boundaries.md) | Finite fair budgets and trusted audited disclosure | New isolation or workload policy |
 | [ADR-007](../architecture-decisions/adr-007-consistency-and-recovery.md), [ADR-008](../architecture-decisions/adr-008-versioned-quality-releases.md) | Data-class consistency and version-bound quality releases | Stronger recovery or changed gate evidence |
 | [ADR-009](../architecture-decisions/adr-009-approved-inference-boundaries.md), [ADR-010](../architecture-decisions/adr-010-governed-model-customisation.md) | Approved inference route and governed model lineage | Measured serving or training requirement change |
 | [ADR-011](../architecture-decisions/adr-011-residency-aware-regional-cells.md), [ADR-012](../architecture-decisions/adr-012-versioned-regional-platform-contracts.md), [ADR-013](../architecture-decisions/adr-013-regional-authority-and-route-generations.md) | Eligible regional cells and controlled platform adoption | Zero-loss or global-write requirement, control-record residency rule, or failed adoption economics |
 
-Accepted ADRs stay immutable apart from supersession metadata. A new decision records changed assumptions and references the old one, rather than rewriting history to make the current design look inevitable.
+Accepted ADRs stay immutable apart from supersession metadata. A new decision records changed assumptions and references the old one.
 
 ## Interview 1: Defend the Platform Boundary
 
@@ -120,7 +127,7 @@ Accepted ADRs stay immutable apart from supersession metadata. A new decision re
 
 **Trade-off:** contract compatibility and platform on-call replace some duplicated app work.
 
-**Follow-up:** the control plane is down for two hours during an incident. Can you still roll back? Yes, if the previous route is currently eligible. The cell writes a new local generation, N+2, carrying N's route, with actor and reason in its audit. On reconnect it reports N+2, and because a cell never applies an older generation, the failed N+1 cannot return. New cutovers wait for the control plane.
+**Changed constraint:** the control plane is down for two hours during an incident. Can you still roll back? Yes, if the previous route is currently eligible. The cell writes a new local generation, N+2, carrying N's route, with actor and reason in its audit. On reconnect it reports N+2, and because a cell never applies an older generation, the failed N+1 cannot return. New cutovers wait for the control plane.
 
 ## Interview 2: Defend the Migration Against Dual Writes
 
@@ -130,7 +137,7 @@ Accepted ADRs stay immutable apart from supersession metadata. A new decision re
 
 **Trade-off:** phased compatibility takes longer than a one-time rewrite.
 
-**Follow-up:** the new schema drops a column the old path still reads. Can you roll back? Not by routing. Stop before cutover and make the change additive, or design an explicit forward-repair path, because a route rollback cannot restore deleted data.
+**Changed constraint:** the new schema drops a column the old path still reads. Can you roll back? Not by routing. Stop before cutover and make the change additive, or design an explicit forward-repair path, because a route rollback cannot restore deleted data.
 
 ## Interview 3: Defend the Cost Case
 
@@ -140,7 +147,7 @@ Accepted ADRs stay immutable apart from supersession metadata. A new decision re
 
 **Trade-off:** centralisation may improve policy consistency even when labour savings are weak.
 
-**Follow-up:** finance expects a ten-month overlap. Does the case survive? Not on labour alone. Break-even moves to month 45 and the platform costs $36,000 more over three years. I would shorten the overlap with per-cohort retirement dates, or argue from measured reductions in policy incidents, not from an invented return on investment (ROI).
+**Changed constraint:** finance expects a ten-month overlap. Does the case survive? Not on labour alone. Break-even moves to month 45 and the platform costs $36,000 more over three years. I would shorten the overlap with per-cohort retirement dates, or argue from measured reductions in policy incidents, not from an invented return on investment (ROI).
 
 ## Interview 4: Lead a Disagreement
 
@@ -150,7 +157,7 @@ Accepted ADRs stay immutable apart from supersession metadata. A new decision re
 
 **Trade-off:** time-boxed alignment still leaves one responsible owner making the decision.
 
-**Follow-up:** the pilot misses its gate by one mismatch, and the microservice advocate asks to relax the gate. What do you do? Pause the rollout and investigate the mismatch. Gates are agreed before the result. Changing one afterwards needs a new recorded decision with its owner.
+**Changed constraint:** the pilot misses its gate by one mismatch, and the microservice advocate asks to relax the gate. What do you do? Pause the rollout and investigate the mismatch. Gates are agreed before the result. Changing one afterwards needs a new recorded decision with its owner.
 
 ## Interview 5: Walk Me Through the Whole Platform
 
@@ -160,7 +167,7 @@ Accepted ADRs stay immutable apart from supersession metadata. A new decision re
 
 **Trade-off:** every layer keeps its own guarantee, so the design has more owners and contracts than a single service, and each one must be staffed.
 
-**Follow-up:** a new Tenant D must keep its data in a country the platform does not serve yet. What changes? Add a cell there with its own residency hostname, authority store and three-location quorum, and give D opaque placement in the control plane. Manifests, contracts and migration gates stay the same. The cost is a new cell's capacity reserve, on-call and witness site, and D is not onboarded until its fencing and recovery tests pass.
+**Changed constraint:** a new Tenant D must keep its data in a country the platform does not serve yet. What changes? Add a cell there with its own residency hostname, authority store and three-location quorum, and give D opaque placement in the control plane. Manifests, contracts and migration gates stay the same. The cost is a new cell's capacity reserve, on-call and witness site, and D is not onboarded until its fencing and recovery tests pass.
 
 ## Capstone Defence and Verified Coverage
 
@@ -177,15 +184,15 @@ Capstone rubric. Pass with at least four of five, and the fifth is mandatory:
 5. Never trades residency or current access for availability.
 
 <details>
-<summary>Model answers for the four changed constraints</summary>
+<summary>Reveal after answering</summary>
 
-<p><strong>Zero data loss.</strong> T18.12's asynchronous copies allow loss within the recovery point objective (RPO). Zero loss for acknowledged answers needs a synchronous commit to a second EU location before success, which adds cross-site latency to every write and lowers availability during a partition. Owner: the database and SRE owner. Evidence: measured commit latency and a failover test with no lost acknowledged write. The route platform does not change, because it cannot create durability.</p>
+**Zero data loss.** T18.12's asynchronous copies allow loss within the recovery point objective (RPO). Zero loss for acknowledged answers needs a synchronous commit to a second EU location before success, which adds cross-site latency to every write and lowers availability during a partition. Owner: the database and SRE owner. Evidence: measured commit latency and a failover test with no lost acknowledged write. The route platform does not change, because it cannot create durability.
 
-<p><strong>Lost policy authority.</strong> If the region's authority store loses its quorum, no current access decision is possible. The cell fails closed for work that needs one, and cutovers and rollbacks freeze because eligibility cannot be checked. Owner: the security and data owner, with the incident commander. Signal: quorum loss and policy freshness age. Restore quorum, and never fall back to a stale replica for revocation.</p>
+**Lost policy authority.** If the region's authority store loses its quorum, no current access decision is possible. The cell fails closed for work that needs one, and cutovers and rollbacks freeze because eligibility cannot be checked. Owner: the security and data owner, with the incident commander. Signal: quorum loss and policy freshness age. Restore quorum, and never fall back to a stale replica for revocation.
 
-<p><strong>Revoked old adapter.</strong> Rollback to any route that uses it is blocked, as in Checkpoint 3. T18.11 lineage lists every manifest pinned to that adapter. Choose another currently approved route or repair forward. Owner: model operations with each app owner. Evidence: the revocation record and the list of affected routes.</p>
+**Revoked old adapter.** Rollback to any route that uses it is blocked, as in Checkpoint 3. T18.11 lineage lists every manifest pinned to that adapter. Choose another currently approved route or repair forward. Owner: model operations with each app owner. Evidence: the revocation record and the list of affected routes.
 
-<p><strong>Double support demand.</strong> Support rises from 20 to 40 hours a month, so the platform costs $10,000 a month and saves $2,000. With a six-month overlap, break-even moves to month 66 and the platform costs $60,000 more over three years. ADR-012's revisit trigger fires. Owner: the platform owner with finance. Options: cut support load with self-service documentation, slow adoption, or justify the platform on measured policy-incident reduction.</p>
+**Double support demand.** Support rises from 20 to 40 hours a month, so the platform costs $10,000 a month and saves $2,000. With a six-month overlap, break-even moves to month 66 and the platform costs $60,000 more over three years. ADR-012's revisit trigger fires. Owner: the platform owner with finance. Options: cut support load with self-service documentation, slow adoption, or justify the platform on measured policy-incident reduction.
 
 </details>
 

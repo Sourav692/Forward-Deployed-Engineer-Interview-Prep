@@ -3,7 +3,7 @@
 
 Alice, a procurement analyst in Tenant A, needs to answer a supplier question using current internal policy, draft a reply, and reopen the saved result. A tenant is one customer organisation with its own users, policy, data and resource budget. Other employees and tenants need the same workflow with their own permissions, documents, budgets and approved processing regions. The twelve stages build the platform that supports this journey.
 
-Read this orientation before T18.2. You do not need to understand every component yet. T18.1 previews the destination. T18.2 still starts with no system and builds the smallest useful drafting path. The enterprise case is hypothetical: requirements and numbers are teaching assumptions, and production integrations remain unverified.
+Read this orientation before T18.2. Estimated study time: 25 to 35 minutes, including the walkthrough and recall questions. You do not need to understand every component yet. T18.1 previews the destination. T18.2 still starts with no system and builds the smallest useful drafting path. The enterprise case is hypothetical: requirements and numbers are teaching assumptions, and production integrations remain unverified.
 
 **In this part:**
 
@@ -23,7 +23,7 @@ Employees need approved AI tools that keep confidential documents out of unmanag
 
 | Person or team | Job in the supplier workflow | Required outcome |
 | --- | --- | --- |
-| Alice, enterprise user in Tenant A | Ask what confirmation is needed before promising a delivery date; prepare a supplier reply | A permitted, cited policy answer and a saved draft |
+| Alice, enterprise user in Tenant A | Ask what confirmation is needed before promising a delivery date. Prepare a supplier reply | A permitted, cited policy answer and a saved draft |
 | Another employee in Tenant A | Use the same application with a different document permission set | Shared infrastructure does not expose Alice's private history or restricted evidence |
 | Tenant B and Tenant C | Run their own supplier-assistance workflows | Separate customer data and fair access to finite shared capacity |
 | Tenant administrator and data owner | Connect approved sources and manage access, retention, and data purpose | Updated and deleted documents do not remain usable through stale indexes |
@@ -61,10 +61,10 @@ Starting diagram. Text alternative: today Alice copies policy by hand into a dra
 | Enterprise knowledge | Ingest changing sources, publish versioned passages, and retrieve current permitted evidence | T18.4 and T18.7 |
 | Shared service at higher demand | Scale the application while bounding requests, tokens, queues, and tenant shares | T18.5 and T18.6 |
 | Recoverable operations | Preserve operation identity and distinguish committed, stale, failed, and unknown outcomes | T18.8 |
-| Controlled AI changes | Evaluate task and safety slices; approve immutable bundles; canary and roll back eligible routes | T18.9 |
+| Controlled AI changes | Evaluate task and safety slices. Approve immutable bundles. Canary and roll back eligible routes | T18.9 |
 | Model choice | Select an approved hosted route or assess a justified self-hosted alternative | T18.10 |
-| Governed custom behaviour | Compare prompting and retrieval with a bounded tuning trial; track data-to-model lineage | T18.11 |
-| Approved regional service | Keep data and processing inside tenant policy; recover only to an eligible regional cell | T18.12 |
+| Governed custom behaviour | Compare prompting and retrieval with a bounded tuning trial. Track data-to-model lineage | T18.11 |
+| Approved regional service | Keep data and processing inside tenant policy. Recover only to an eligible regional cell | T18.12 |
 | Reusable internal platform | Onboard applications through versioned contracts with named owners and controlled migration | T18.13 |
 
 ## Non-Functional Requirements and Planning Targets
@@ -78,18 +78,18 @@ The numbers are workload scenarios from different stages, not measurements of on
 
 | Requirement or assumption | Illustrative target or rule | Source and limit |
 | --- | --- | --- |
-| Pilot demand and latency | One active pilot user, 200 requests per eight-hour day, brief 0.5 requests/second peak; healthy p95 below five seconds | [T18.2](../mvp/mvp-understand-the-problem.md); a proposed target, not a measured service |
-| Result durability | A completed saved-success response follows committed answer and history state | [T18.2](../mvp/mvp-understand-the-problem.md); the provider is outside the database transaction |
-| Isolation and current access | Trusted services enforce tenant, user, resource access, approved egress, and audit | [T18.7](../enterprise-security/enterprise-security-understand-the-problem.md); model text cannot grant permission |
-| Overload | Bound queues and independent request, token and concurrency budgets; apply explicit tenant shares | [T18.6](../overload-fairness/overload-fairness-understand-the-problem.md); scheduling cannot create provider capacity |
-| Custom behaviour gate | At least 196 of 200 frozen schema cases pass, with zero known safety violations | [T18.11](../fine-tuning/fine-tuning-understand-the-problem.md); supplied fixture counts do not prove real model safety |
-| Regional recovery | A and B content stays in approved EU cells; C has a US home; assumed RPO ≤60 seconds and RTO ≤600 seconds | [T18.12](../multi-region/multi-region-understand-the-problem.md); unavailable authority or unsafe promotion can miss the target |
-| Recovery capacity scenario | Combined A and B peak of 60 requests/second, 1,000 tokens/request, and two-second active slots | [T18.12](../multi-region/multi-region-understand-the-problem.md); plan app replicas, token budget, and slots separately |
-| Economics | Count failed attempts, idle reserve, storage, networking, and operating labour per successful workflow | [T18.12](../multi-region/multi-region-understand-the-problem.md) and [12](../staff-platform/staff-platform-understand-the-problem.md); prices and savings are assumptions |
+| Pilot demand and latency | One active pilot user, 200 requests per eight-hour day, brief 0.5 requests/second peak. Healthy p95 below five seconds | [T18.2](../mvp/mvp-understand-the-problem.md). A proposed target, not a measured service |
+| Result durability | A completed saved-success response follows committed answer and history state | [T18.2](../mvp/mvp-understand-the-problem.md). The provider is outside the database transaction |
+| Isolation and current access | Trusted services enforce tenant, user, resource access, approved egress, and audit | [T18.7](../enterprise-security/enterprise-security-understand-the-problem.md). Model text cannot grant permission |
+| Overload | Bound queues and independent request, token and concurrency budgets. Apply explicit tenant shares | [T18.6](../overload-fairness/overload-fairness-understand-the-problem.md). Scheduling cannot create provider capacity |
+| Custom behaviour gate | At least 196 of 200 frozen schema cases pass, with zero known safety violations | [T18.11](../fine-tuning/fine-tuning-understand-the-problem.md). Supplied fixture counts do not prove real model safety |
+| Regional recovery | A and B content stays in approved EU cells. C has a US home. Assumed RPO ≤60 seconds and RTO ≤600 seconds | [T18.12](../multi-region/multi-region-understand-the-problem.md). Unavailable authority or unsafe promotion can miss the target |
+| Recovery capacity scenario | Combined A and B peak of 60 requests/second, 1,000 tokens/request, and two-second active slots | [T18.12](../multi-region/multi-region-understand-the-problem.md). Plan app replicas, token budget, and slots separately |
+| Economics | Count failed attempts, idle reserve, storage, networking, and operating labour per successful workflow | [T18.12](../multi-region/multi-region-understand-the-problem.md) and [12](../staff-platform/staff-platform-understand-the-problem.md). Prices and savings are assumptions |
 
 A regional switch is complete only when permitted customer work succeeds, not when a route changes.
 
-**Go deeper:** [Define Working With SLIs and SLOs](/learn/production-ai/observability-and-diagnosis/define-working-with-slis-and-slos) shows how a latency target like this p95 is defined and measured. [Backups, RTO, RPO and Restore Drills](/learn/fde-deploying-in-the-estate/releases-cutover-and-recovery/backups-rto-rpo-and-restore-drills) shows how recovery targets drive a recovery design.
+**Go deeper:** [Define Working With SLIs and SLOs](/learn/production-ai/observability-and-diagnosis/define-working-with-slis-and-slos) shows how a latency target like this p95 is defined and measured.
 
 ## How to Read This Course
 
@@ -111,6 +111,15 @@ Each stage adds one change that a new customer pressure forces. Read the stages 
 | [T18.13: Staff-Level Platform Architecture](../staff-platform/staff-platform-understand-the-problem.md) | How do several application teams reuse the platform safely? |
 
 Every stage has the same five parts: understand the problem, learn and design, observe and experiment, think like a Staff engineer, then validate and carry forward. Each part opens with an "In this part" list.
+
+**Depth tags.** Each topic has a target depth:
+
+- **Build depth**: explain it, choose between designs, build a representative slice, observe its failure and mitigate it.
+- **Design depth**: explain it, place it in the architecture and complete a small design exercise.
+- **Explain depth**: explain its purpose, its boundary, one example and one limitation.
+- **Awareness depth**: a short orientation, with a link for specialists.
+
+Each stage records its main design choice in an **architecture decision record (ADR)**: a one-page note of a design choice and its reasons.
 
 **"Go deeper" links are optional.** They point to lessons elsewhere on this site, or to official documentation, that cover a topic in more depth. The stage page alone is enough to pass its exit gates.
 

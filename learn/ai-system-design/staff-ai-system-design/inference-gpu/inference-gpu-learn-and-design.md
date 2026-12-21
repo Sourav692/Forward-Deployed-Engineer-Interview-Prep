@@ -18,31 +18,31 @@
 
 **Replay keeps the original.** A completed same-key operation returns its original saved result and bundle once its original sources pass current access checks. A changed release pointer never selects a new model. If the original evidence is now forbidden, the fixture refuses replay. That is a choice for protected grounded results, not the general drafting endpoint. Conflicting parameters need a new operation identity.
 
-**Unknown stays unknown.** Persist an unknown transport outcome with its conservative reservation, and never fall back automatically. A failed final write cannot return success. Claim, grant, dispatch, result and settlement stay separate. An incomplete `prepared` or `dispatching` record needs inspection and can strand capacity until reconciliation. The fixture handles its typed unknown explicitly. Other failures propagate with durable incomplete evidence.
+**Unknown stays unknown.** Save an unknown transport outcome as unknown, and keep its budget reservation at the worst-case size. Never fall back to another route automatically. This course chooses a route only before dispatch: a call that timed out after dispatch keeps its unknown outcome. If the final write fails, the gateway cannot report success. Five steps are recorded separately: claim, grant, dispatch, result and settlement, which charges or releases the reservation once the outcome is known. A record left at `prepared` or `dispatching` needs inspection, and its capacity stays held until reconciliation. The fixture handles its typed unknown outcome explicitly. Other failures propagate and leave durable incomplete evidence.
 
-**Go deeper:** [What a Model Gateway Owns](/learn/production-ai/scaling-and-reliability/what-a-model-gateway-owns) lists the gateway's duties and a stable internal contract. [Production LLM Gateway](/design/production-llm-gateway) works a full gateway design. [Route From Evidence and Fall Back With Care](/learn/production-ai/scaling-and-reliability/route-from-evidence-and-fall-back-with-care) treats a fallback as a different system. Both pages fall back to another provider after retries or a timeout. This course chooses a route only before dispatch: a call that timed out after dispatch keeps its unknown outcome.
+**Go deeper:** [What a Model Gateway Owns](/learn/production-ai/scaling-and-reliability/what-a-model-gateway-owns) lists the gateway's duties and a stable internal contract. [Production LLM Gateway](/design/production-llm-gateway) works a full gateway design, and [Route From Evidence and Fall Back With Care](/learn/production-ai/scaling-and-reliability/route-from-evidence-and-fall-back-with-care) treats a fallback as a different system. Unlike this course, those two fall back to another provider after retries or a timeout.
 
 ## Choose Hosted Versus Self-Hosted for a Reason
 
 | Design | Benefit | Operational cost or failure | Decision criterion |
 | --- | --- | --- | --- |
-| Approved hosted model | Managed engine/hardware operations, quick capacity access | Provider quotas, data/network constraints, usage price and opaque performance changes | Retain when approved policy and measured service meet needs |
-| Self-hosted approved model | Control model/engine/placement and potentially data path | GPU idle cost, capacity/availability, warmup, patching, model quality and on-call burden | Add only with quality, policy and utilisation evidence |
-| Multiple approved providers | Dependency diversity and workload routing options | Semantic/version differences, duplicated budgets and uncertainty on fallback | Select before dispatch under explicit policy; no blind retry after unknown effects |
+| Approved hosted model | Managed engine and hardware operations, quick capacity access | Provider quotas, data and network constraints, usage price and opaque performance changes | Retain when approved policy and measured service meet needs |
+| Self-hosted approved model | Control of model, engine and placement, and potentially the data path | GPU idle cost, capacity and availability, warmup, patching, model quality and on-call burden | Add only with quality, policy and utilisation evidence |
+| Multiple approved providers | Dependency diversity and workload routing options | Semantic and version differences, duplicated budgets and uncertainty on fallback | Select before dispatch under explicit policy. No blind retry after unknown effects |
 | One replica per model on a single GPU | Simpler serving when peak memory fits | One failure domain and finite active context | Useful baseline to profile, not a throughput guarantee |
-| Model sharded over several GPUs | Fit larger models or change execution profile | Communication/topology, rollout and failure coordination | Use only after model/engine support and profiling justify it |
+| Model sharded over several GPUs | Fit larger models or change execution profile | Communication and topology, rollout and failure coordination | Use only after model and engine support and profiling justify it |
 
 A lower per-token price alone does not justify migration. Weigh quality and refusals, source handling, tenant policy, burst headroom, operations and utilisation. A self-hosted route is a new evaluated bundle, not an endpoint alias. T18.9 gates still apply, and an older hosted result stays its original operation.
 
 ## Understand Execution Without Studying Kernels
 
-**Prefill and decode.** Prefill reads the input tokens and builds attention state. Decode generates one token at a time, reusing the key/value state. Long retrieved context adds prefill work and KV memory. Long output grows the cache and holds a slot longer. The context window is an interface limit, not a performance promise.
+**Prefill and decode.** Prefill reads the input tokens and builds attention state. Decode generates one token at a time, reusing the cached keys and values (the KV cache). Long retrieved context adds prefill work and KV memory. Long output grows the cache and holds a slot longer. The context window is an interface limit, not a performance promise.
 
-**TTFT and ITL.** TTFT covers queueing, scheduling and prefill. ITL covers the tokens after the first. Total latency adds verification, retrieval and the final save. Streaming improves perceived progress, but success still waits for the commit. A dropped stream does not prove generation stopped, so inspect the operation.
+**TTFT and ITL.** TTFT includes queueing, scheduling and prefill. ITL covers the tokens after the first. Total latency adds verification, retrieval, the final save and audit. Streaming improves perceived progress, but success still waits for the commit. A dropped stream does not prove generation stopped, so inspect the operation.
 
 **Batching.** Batching groups work for engine efficiency. Static batches make short requests wait for long ones. Continuous batching swaps sequences in as others finish, within engine and memory limits. Bigger batches may raise throughput but worsen latency.
 
-**Prefix reuse.** Reusing a cached prompt prefix needs compatible model, tokenisation and engine state and an approved isolation policy. It is not T18.5's immutable-body cache and never grants document access. [vLLM's paged-attention design](https://docs.vllm.ai/en/latest/design/paged_attention/) is a reference implementation, not a dependency.
+**Prefix reuse.** Reusing a cached prompt prefix needs compatible model, tokenisation and engine state and an approved isolation policy. It is not T18.5's immutable-body cache and never grants document access. [vLLM's paged attention design](https://docs.vllm.ai/en/latest/design/paged_attention/), which stores the KV cache in fixed-size blocks, is a reference implementation, not a dependency.
 
 **Optimisation at explain depth.** Know the decision boundaries:
 
@@ -50,7 +50,7 @@ A lower per-token price alone does not justify migration. Weigh quality and refu
 - KV quantisation is a separate choice.
 - Cache management and batching cut waste but cannot create bandwidth or unlimited context.
 
-[Transformers optimisation guidance](https://huggingface.co/docs/transformers/main/en/llm_optims) gives examples. Profile the approved model, dtype (number format such as FP16), engine and workload instead of copying a speed claim.
+[Transformers optimisation guidance](https://huggingface.co/docs/transformers/main/en/llm_optims) gives examples. Profile the approved model, dtype (number format such as FP16, 16-bit floating point), engine and workload instead of copying a speed claim.
 
 **Go deeper:** [Latency: Prefill, Decode, Streaming, and the Tail](/learn/production-ai/cost-and-latency/latency-prefill-decode-streaming-and-the-tail) separates the two phases and shows why streaming helps perception, not speed.
 
@@ -68,7 +68,7 @@ KV partitioning depends on attention layout and engine, so never divide every me
 
 **Placement.** Placement weighs model and dtype compatibility, peak memory, interconnect topology when sharded, warm capacity and tenant isolation. Time-sharing or a shared process is not strong isolation. Hardware partitioning or virtualisation may offer other boundaries, not shown here. T18.6 admission and fair queues still limit active work before device scheduling.
 
-**Go deeper:** [Self-hosted Inference Capacity](/learn/fde-building-in-the-estate/choosing-the-ai-approach/self-hosted-inference-capacity) budgets one GPU's memory and compares the levers when it runs out. [LLM Inference Serving](/design/llm-inference-serving) works a full serving design. It lets unstreamed requests retry under a budget. This gateway does not retry a dispatched call whose outcome is unknown.
+**Go deeper:** [Self-hosted Inference Capacity](/learn/fde-building-in-the-estate/choosing-the-ai-approach/self-hosted-inference-capacity) budgets one GPU's memory and compares the levers when it runs out. [LLM Inference Serving](/design/llm-inference-serving) works a full serving design. Unlike this gateway, it lets unstreamed requests retry under a budget.
 
 ```mermaid
 flowchart TD
@@ -85,13 +85,13 @@ After diagram. Self-hosting is a proposed option behind the existing gates, not 
 
 The raw FP16 weights fit in an assumed 24 GiB allocation. Can you admit any number of 8,192-token active sequences?
 
-<details><summary>Answer before revealing</summary><p>No. KV state grows with total cached tokens and active sequences, and workspaces and runtime also need memory. Bound the envelope and concurrency using the actual model and engine layout, then profile. Weight fit alone proves neither full-request memory fit nor useful latency.</p></details>
+<details><summary>Reveal after answering</summary><p>No. KV state grows with total cached tokens and active sequences, and workspaces and runtime also need memory. Bound the envelope and concurrency using the actual model and engine layout, then profile. Weight fit alone proves neither full-request memory fit nor useful latency.</p></details>
 
 ## Container and Serving Lifecycle at design depth
 
 **Package and pin.** Package the tested engine and runtime, and pin the model artefact. Never fetch a mutable model revision at startup. Resolve secrets through runtime identity, restrict artefact and egress access, and check driver compatibility. Resource declarations must match schedulable devices and placement constraints. [Kubernetes GPU scheduling documentation](https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/) is an example, not a requirement or a deployment made here.
 
-**Startup is not readiness.** A started process may still be loading weights, warming kernels and caches, or missing dependencies. Readiness reflects the intended model revision and supported envelope before the gateway routes work. Liveness must not keep killing a slow but healthy load. Give cold replicas a startup budget and admission headroom.
+**Startup is not readiness.** A started process may still be loading weights, warming kernels and caches, or missing dependencies. Readiness reflects the intended model revision and supported envelope before the gateway routes work. A liveness check (the probe that restarts a process it judges stuck) must not keep killing a slow but healthy load. Give cold replicas a startup budget and admission headroom.
 
 **Drain.** On replacement or scale-in, stop new routing, drain bounded active requests and preserve unknown external outcomes. A new replica needs its own capacity and warm-state assumptions. Multi-device groups need compatible versions and joint readiness, since one missing shard can make the model unavailable.
 

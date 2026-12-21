@@ -3,7 +3,7 @@
 
 Alice in Tenant A can already ask for a supplier-email draft and reopen its saved answer. She now supplies a document pack whose text preparation takes an illustrative 20 seconds. Keeping the browser request open that long would break the T18.2 waiting budget. Losing the process would lose in-memory progress. This stage adds durable execution for the longer path, meaning work saved so it survives a crash, and keeps the short drafting API.
 
-This is the same hypothetical procurement platform. Numbers are planning examples. The runnable exercise uses SQLite and logical clocks, not a deployed broker, document parser, identity provider or hosted model. Study budget: six to eight integrated hours. Learner mastery is unassessed.
+This is the same hypothetical procurement platform. Numbers are planning examples. The runnable exercise uses SQLite and logical clocks, not a deployed broker, document parser, identity provider or hosted model. Estimated study time: six to eight hours.
 
 **In this part:**
 
@@ -40,10 +40,10 @@ Design for these positions before choosing a queue product.
 | Alice's experience                                  | Formal term            | Boundary                                                                                |
 | ---------------------------------------------------- | ---------------------- | --------------------------------------------------------------------------------------- |
 | Several documents are waiting or running at once     | Concurrency            | Overlapping work is not necessarily simultaneous CPU execution                          |
-| Another worker takes over after one stops responding | Lease                  | Temporary authority expires; an expired worker may still be alive                       |
-| A job returns after a lost acknowledgement           | At-least-once delivery | Repeat delivery is possible; side effects still need protection                         |
-| The same submission returns the existing job         | Idempotent acceptance  | Scope the key by tenant, user and payload; do not claim every external call happens once |
-| A task records how far it got                        | Checkpoint             | Only committed state survives; it cannot recover an unsaved provider answer             |
+| Another worker takes over after one stops responding | Lease                  | Temporary authority expires. An expired worker may still be alive                       |
+| A job returns after a lost acknowledgement           | At-least-once delivery | Repeat delivery is possible. Side effects still need protection                         |
+| The same submission returns the existing job         | Idempotent acceptance  | Scope the key by tenant, user and payload. Do not claim every external call happens once |
+| A task records how far it got                        | Checkpoint             | Only committed state survives. It cannot recover an unsaved provider answer             |
 
 ## What This Module Covers
 
@@ -53,9 +53,11 @@ Design for these positions before choosing a queue product.
 | Messaging and event streams             | Taught here | Build depth: durable handoff, acknowledgements, redelivery, queue and log alternatives              |
 | Background execution systems            | Taught here | Build depth: job states, leases, bounded retry, deadline, dead and unknown outcomes                 |
 | Agentic application system architecture | Taught here | Build depth: bounded tool loop, durable checkpoint, allowlist and side-effect boundary              |
-| Database architecture                   | Revisited from T18.2 | Design depth: apply short transactions to atomic claim and completion; no repeated database tutorial |
-| Backpressure and overload management    | Context only           | First taught T18.6, build depth; this stage estimates capacity but does not teach fair admission  |
-| Distributed state and transactions      | Deferred               | First taught T18.8, build depth; no consensus or cross-service transaction implementation         |
+| Database architecture                   | Revisited from T18.2 | Design depth: apply short transactions to atomic claim and completion. No repeated database tutorial |
+| Backpressure and overload management    | Context only           | First taught T18.6, build depth. This stage estimates capacity but does not teach fair admission  |
+| Distributed state and transactions      | Deferred               | First taught T18.8, build depth. No consensus or cross-service transaction implementation         |
+
+Terms in this table are explained in Part 2.
 
 After this stage you can:
 

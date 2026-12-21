@@ -10,7 +10,7 @@
 
 ## Freeze the Bundle and the Dataset
 
-**The release bundle.** A release bundle names every input that shapes an answer: prompt template, retrieval configuration, index and corpus generation, model revision, security policy, dataset digest, evaluator version and gate-policy version. Store immutable content behind each identity, because a mutable alias such as "latest" is not evidence. The fixture's canonical JSON digest (a hash that changes with any byte) is not signed attestation or a registry.
+**The release bundle.** A release bundle names every input that shapes an answer: prompt template, retrieval configuration, index and corpus generation, model revision, security policy, dataset digest, evaluator version and gate-policy version. Store immutable content behind each identity, because a mutable alias such as "latest" is not evidence. The fixture's canonical JSON digest (a hash of a normalised JSON encoding, so any change to the content changes it) is not signed attestation or a registry.
 
 **The eight cases.** The [dataset](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/staff-ai-system-design/stages/08-evaluation-releases/labs/dataset-v1.json) holds five answer cases, one unsupported-evidence refusal and two security refusals for foreign or revoked access. An answer needs the expected decision, citation and a required token. A refusal has no citation and an empty answer. This mechanical rubric catches fixture regressions but cannot judge paraphrase, completeness, entailment or prompt-injection resilience.
 
@@ -22,7 +22,16 @@
 
 ## Gate Regressions Without Hiding Safety
 
-**The teaching gates.** A release gate is a pass or fail rule before traffic. The default needs at least 95% case correctness, zero known safety violations, fixture p95 at most 2,000 ms by nearest rank (sort the values, take rank ceil(0.95 × n)) and mean fixture cost at most three units. These are authored exercise thresholds. Missing or duplicate cases, a mismatched dataset or evaluator, or invalid metrics fail closed rather than yield a flattering average.
+**The teaching gates.** A release gate is a pass or fail rule checked before any traffic. The default policy has four gates:
+
+| Gate | Passes when |
+| --- | --- |
+| Quality | at least 95% of cases are correct |
+| Safety | zero known safety violations |
+| Latency | fixture p95 (95th-percentile latency) is at most 2,000 ms by nearest rank: sort the values and take rank ceil(0.95 × n) |
+| Cost | mean fixture cost is at most three units |
+
+These are authored exercise thresholds. Missing or duplicate cases, a mismatched dataset or evaluator, or invalid metrics fail the gate. They never produce a flattering average.
 
 **Fix the gate before the results.** The controller accepts only the default `teaching-gate-v1` report settings. The worksheet can explore other thresholds but cannot change approved policy. A report under weaker gates cannot approve the bundle, and report, bundle, dataset and evaluator identities must match.
 
@@ -34,19 +43,25 @@
 
 | Release method | Benefit | Cost or limit | Choice here |
 | --- | --- | --- | --- |
-| Replace all traffic immediately | Simple routing | Maximum exposure and hard attribution/rollback | Reject as default for an unvalidated change |
-| Offline fixed evaluation | Reproducible comparisons without customer effects | Dataset coverage can be narrow/stale | First gate, not sole approval |
-| Shadow eligible requests | Compare candidate behaviour without using its business actions | Extra authorised inference/cost; production ground truth may be delayed | Define a no-business-side-effects contract |
-| Scoped sticky canary | Limit exposure and compare candidate/control | Cohort bias, sample size and overlapping changes matter | Teaching release pointer supports eligible tenants |
-| Human approval and staged promotion | Explicit responsibility for risk and evidence | Slower release, reviewer capacity | Required production process; not automated by fixture success |
+| Replace all traffic immediately | Simple routing | Maximum exposure and hard attribution and rollback | Reject as default for an unvalidated change |
+| Offline fixed evaluation | Reproducible comparisons without customer effects | Dataset coverage can be narrow or stale | First gate, not sole approval |
+| Shadow eligible requests | Compare candidate behaviour without using its business actions | Extra authorised inference and cost. Production ground truth may be delayed | Define a no-business-side-effects contract |
+| Scoped sticky canary | Limit exposure and compare candidate and control | Cohort bias, sample size and overlapping changes matter | Teaching release pointer supports eligible tenants |
+| Human approval and staged promotion | Explicit responsibility for risk and evidence | Slower release, reviewer capacity | Required production process. Not automated by fixture success |
 
 **Sticky canaries.** Canary assignment stays stable per experiment unit, such as tenant and user, rather than flipping per request. The fixture hashes `(tenant, user)` into a bucket, applies the percentage only to eligible Tenant A, and keeps Tenant B on the approved stable bundle. Small cohorts may miss the requested percentage. Record cohort and bundle with each result for attribution.
 
-**Shadow calls.** A shadow call copies a live request to the candidate and discards its answer. It still crosses a provider data boundary and spends request, token and concurrency budget, so it obeys T18.7 egress and source access, T18.6 limits and T18.3 tool restrictions. It cannot send an email, change customer state or become the live result. A "shadow" flag means nothing unless the execution path blocks business side effects. The fixture records that policy but runs no shadow inference.
+**Shadow calls.** A shadow call copies a live request to the candidate and discards its answer. It is still a real call:
 
-**Compare-and-swap promotion.** Promotion changes a durable pointer only if it still holds the generation the caller expected: a compare-and-swap (CAS). A stale operator action fails instead of overwriting a newer one. Withdrawing an active canary keeps the current stable release, while rolling back a completed promotion restores the prior approved one.
+- It crosses a provider data boundary, so it obeys T18.7 egress and source access.
+- It spends request, token and concurrency budget, so it obeys T18.6 limits.
+- It obeys T18.3 tool restrictions. It cannot send an email, change customer state or become the live result.
 
-**Go deeper:** [Safe Rollouts](/learn/fde-deploying-in-the-estate/releases-cutover-and-recovery/safe-rollouts) separates deploy from release and explains what rollback restores. [Prompt Versioning, Rollout, and Rollback](/learn/production-ai/agentops/prompt-versioning-rollout-and-rollback) makes rollback a pointer flip. Its table lists shadow as riskless. This course does not, because a shadow call still spends budget and crosses the provider data boundary.
+A "shadow" flag means nothing unless the execution path blocks business side effects. The fixture records that policy but runs no shadow inference.
+
+**Compare-and-swap promotion.** Promotion changes a durable pointer only if it still holds the generation (a counter that rises with every pointer change) the caller expected: a compare-and-swap (CAS). A stale operator action fails instead of overwriting a newer one. Candidate approval is bound to the evaluated bundle. Withdrawing an active canary keeps the current stable release, while rolling back a completed promotion restores the prior approved one.
+
+**Go deeper:** [Safe Rollouts](/learn/fde-deploying-in-the-estate/releases-cutover-and-recovery/safe-rollouts) separates deploy from release and explains what rollback restores. [Prompt Versioning, Rollout, and Rollback](/learn/production-ai/agentops/prompt-versioning-rollout-and-rollback) makes rollback a pointer flip. Its table gives shadow no risk to a real user. This course adds the budget and data-boundary costs (see Shadow calls above).
 
 ```mermaid
 flowchart TD
@@ -64,7 +79,7 @@ After diagram. Evaluation and release control wrap the existing runtime and neve
 
 A candidate reaches 87.5% overall correctness and a relaxed gate is 80%, but it answers one foreign-tenant case. May it enter the canary?
 
-<details><summary>Answer before revealing</summary><p>No. The known safety violation is independently blocking. The aggregate threshold cannot trade away tenant access boundaries. Also, changing gate settings requires a new approved policy. An interactive worksheet result does not change the release controller's accepted gate version.</p></details>
+<details><summary>Reveal after answering</summary><p>No. The known safety violation is independently blocking. The aggregate threshold cannot trade away tenant access boundaries. Also, changing gate settings requires a new approved policy. An interactive worksheet result does not change the release controller's accepted gate version.</p></details>
 
 ## Observe Versions, Outcomes and Cost Safely
 
@@ -81,6 +96,6 @@ A candidate reaches 87.5% overall correctness and a relaxed gate is 80%, but it 
 ## Key Takeaways
 
 - A release bundle names the prompt template, retrieval configuration, index generation, model revision, security policy, dataset digest, evaluator and gate-policy version. A mutable alias such as "latest" is not evidence.
-- The teaching gate needs at least 95% case correctness, zero known safety violations, fixture p95 at most 2,000 ms and mean cost at most three units. Missing or duplicate cases and mismatched versions fail closed, and the controller accepts only `teaching-gate-v1`.
+- The teaching gate needs at least 95% case correctness, zero known safety violations, fixture p95 at most 2,000 ms and mean cost at most three units. Missing or duplicate cases, mismatched versions or invalid metrics fail the gate, and the controller accepts only `teaching-gate-v1`.
 - Known access or refusal violations block release even when a relaxed aggregate passes. Zero failures across eight authored cases does not prove zero production risk.
 - Canary assignment hashes `(tenant, user)` so it stays sticky. Promotion is a compare-and-swap on a durable pointer with an expected generation, so a stale command fails instead of overwriting a newer decision.

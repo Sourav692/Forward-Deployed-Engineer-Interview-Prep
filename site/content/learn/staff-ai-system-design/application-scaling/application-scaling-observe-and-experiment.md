@@ -41,12 +41,12 @@ Sequence diagram. Cache reuse changes byte-fetch cost, not the source of permiss
 
 | Step | Input and owner | Output and possible failure |
 | --- | --- | --- |
-| Route | Load balancer sees healthy-ready replica set | Request selects a ready instance; failed instances are drained |
-| Establish scope | App verifies caller and operation identity | Trusted scope; sticky state is not required for history |
-| Read authority | App reads current source/policy and durable operation state | Forbidden/stale evidence rejected even if cached |
-| Reuse bytes | Cache looks up immutable scoped passage key | Warm hit or trusted-store miss; outage bypasses cache only |
-| Persist | App shares authoritative requests/jobs database | Committed saved result across replicas; no independent local DB fork |
-| Respond | App returns saved answer or original scoped refusal/error | Lost response reuses the same key; it is not a new operation |
+| Route | Load balancer sees healthy-ready replica set | Request selects a ready instance. Failed instances are drained |
+| Establish scope | App verifies caller and operation identity | Trusted scope. Sticky state is not required for history |
+| Read authority | App reads current source and policy and durable operation state | Forbidden or stale evidence rejected even if cached |
+| Reuse bytes | Cache looks up immutable scoped passage key | Warm hit or trusted-store miss. An outage bypasses only the cache |
+| Persist | App shares authoritative requests and jobs database | Committed saved result across replicas. No independent local DB fork |
+| Respond | App returns saved answer or original scoped refusal or error | Lost response reuses the same key. It is not a new operation |
 
 ## Calculate Three Budgets in the Same Units
 
@@ -72,10 +72,10 @@ Open the [capacity experiment](/labs/system-design/04_application_scaling/lab.ht
 
 | Case | Inputs | Planned capacity | Meaning |
 | --- | --- | --- | --- |
-| Single app | 1 replica, 0% hits, 100 offered, 120 provider | 28 RPS; 72 unserved | App budget limits first |
-| More replicas only | 4 replicas, 0% hits, 100 offered, 120 provider | 83.33 RPS; 16.67 unserved | Database becomes the limit |
-| Reuse immutable bytes | 4 replicas, 80% hits, 100 offered, 120 provider | 112 RPS; 0 unserved | Modelled demand fits the planned budgets |
-| Provider ceiling | 8 replicas, 80% hits, 100 offered, 60 provider | 60 RPS; 40 unserved | More app CPU cannot create provider capacity |
+| Single app | 1 replica, 0% hits, 100 offered, 120 provider | 28 RPS, 72 unserved | App budget limits first |
+| More replicas only | 4 replicas, 0% hits, 100 offered, 120 provider | 83.33 RPS, 16.67 unserved | Database becomes the limit |
+| Reuse immutable bytes | 4 replicas, 80% hits, 100 offered, 120 provider | 112 RPS, 0 unserved | Modelled demand fits the planned budgets |
+| Provider ceiling | 8 replicas, 80% hits, 100 offered, 60 provider | 60 RPS, 40 unserved | More app CPU cannot create provider capacity |
 
 **Unserved offered rate** is `max(0, offered − planned capacity)`: a steady demand shortfall, not a latency percentile or a rejection count. Queued indefinitely, it would grow backlog at that rate until a finite limit stepped in.
 
@@ -96,7 +96,7 @@ python3 courses/staff-ai-system-design/stages/04-application-scaling/labs/test_s
 
 `-v` prints one line per test, and each test name states one behaviour. Read a test, change one value in the lab code, predict which test fails, and run it again.
 
-[scaling.py](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/staff-ai-system-design/stages/04-application-scaling/labs/scaling.py) adds bounded cache behaviour and capacity arithmetic. The tests run the actual T18.2 application on a shared SQLite file to check cross-replica history and key replay. They use the actual T18.4 store to check warm policy checks, update, delete, revocation, tenant key separation, TTL, eviction, cache outage and bottleneck boundaries. None of this is a benchmark.
+[scaling.py](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/staff-ai-system-design/stages/04-application-scaling/labs/scaling.py) adds bounded cache behaviour and capacity arithmetic. The tests run the actual T18.2 application on a shared SQLite file to check cross-replica history and key replay. They use the actual T18.4 store to check warm policy checks, update, delete, revocation, tenant key separation, TTL, eviction, cache outage and bottleneck boundaries. None of this is a benchmark or a managed-database migration test.
 
 **Exercises.** For build depth, instrument offered versus completed requests and dependency time under a controlled local load, with no paid model calls. Predict the limiting budget first. Swap a warm replica for a cold one and record misses and DB calls, keeping measurements apart from assumed capacity. For design depth caching, say which property comes from the key, the live gate, TTL and eviction.
 
@@ -104,7 +104,7 @@ python3 courses/staff-ai-system-design/stages/04-application-scaling/labs/test_s
 
 Eight app replicas are mostly waiting on a provider capped at 60 RPS. Incoming traffic is 100 RPS. Should you double app replicas to recover the missing 40 RPS?
 
-<details><summary>Answer before revealing</summary><p>No. The dependency cap remains 60 RPS. Extra replicas can increase waiting, connections, and retries without increasing completions. Preserve bounded demand now, then use explicit admission and dependency-capacity decisions rather than calling more idle app CPU a fix.</p></details>
+<details><summary>Reveal after answering</summary><p>No. The dependency cap remains 60 RPS. Extra replicas can increase waiting, connections, and retries without increasing completions. Preserve bounded demand now, then use explicit admission and dependency-capacity decisions rather than calling more idle app CPU a fix.</p></details>
 
 ## Key Takeaways
 

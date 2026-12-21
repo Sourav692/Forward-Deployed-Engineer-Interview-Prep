@@ -45,12 +45,12 @@ Sequence diagram. The job store and quota guard are separate local transactions.
 
 | Step | Responsible input | Output and possible failure |
 | --- | --- | --- |
-| Validate | Identity/Policy and API validate scope, key, tokens, deadline | Invalid/expired work stops before provider execution |
-| Admit | Controller checks tenant/global queue and request budgets | Bounded acceptance or explicit rejection; never fake 202 |
-| Select | Scheduler chooses an eligible tenant turn | Fair dispatch opportunity; expired queued work is dropped |
-| Reserve | Guard checks current request/token/concurrency budgets | Fresh atomic grant or no provider call; duplicates are inspection/replay |
-| Execute | Worker/model adapter uses remaining deadline and epoch | Known result or explicit external ambiguity |
-| Settle | Durable state records outcome and reservation knowledge | Known completion frees slot; unknown retains safety evidence |
+| Validate | Identity/Policy and API validate scope, key, tokens, deadline | Invalid or expired work stops before provider execution |
+| Admit | Controller checks tenant and global queue and request budgets | Bounded acceptance or explicit rejection. Never a fake 202 |
+| Select | Scheduler chooses an eligible tenant turn | Fair dispatch opportunity. Expired queued work is dropped |
+| Reserve | Guard checks current request, token and concurrency budgets | Fresh atomic grant or no provider call. Duplicates are inspected or replayed |
+| Execute | Worker and model adapter uses remaining deadline and epoch | Known result or explicit external ambiguity |
+| Settle | Durable state records outcome and reservation knowledge | Known completion frees slot. Unknown retains safety evidence |
 
 ## Work the Units and Waiting Budget
 
@@ -68,7 +68,7 @@ Sequence diagram. The job store and quota guard are separate local transactions.
 
 Open the [fair-scheduling experiment](/labs/system-design/05_overload_fairness/lab.html#lab). It varies policy, Tenant A burst (0–60 jobs), provider slots (1–6 one-second jobs), unsafe retry copies (0–2) and a common deadline (1–10 seconds). B and C each offer six jobs. All arrive at time zero in A-then-B-then-C insertion order, which FIFO keeps. Priority serves B before C before A.
 
-This is a simplified provider-call class, separate from T18.3's illustrative 20-second document preparation and 90-second durable-job deadline.
+This is a simplified provider-call class, separate from T18.3's illustrative 20-second document preparation and 90-second durable-job deadline. Mixed production classes need separate cost and deadline analysis before mapping them to service shares.
 
 **Model rules.**
 
@@ -78,14 +78,14 @@ This is a simplified provider-call class, separate from T18.3's illustrative 20-
 - Queues are sampled after each second's service and deadline sweep, over a ten-second horizon.
 - Weights are fixed at 2:1:1, and empty tenant turns are skipped.
 
-| Policy/case | A/B/C completed by the 4-second deadline | Other default outcomes |
+| Policy or case | A/B/C completed by the 4-second deadline | Other default outcomes |
 | --- | --- | --- |
-| FIFO | 12 / 0 / 0 | 18 rejected; 12 expired; peak queue 24 |
-| Strict priority B then C then A | 0 / 6 / 6 | Same total capacity; A misses the finite waiting window |
+| FIFO | 12 / 0 / 0 | 18 rejected, 12 expired, peak queue 24 |
+| Strict priority B then C then A | 0 / 6 / 6 | Same total capacity. A misses the finite waiting window |
 | RR | 4 / 4 / 4 | Equal request shares, 12 total completions |
 | WRR 2:1:1 | 6 / 3 / 3 | Weighted request shares, 12 total completions |
-| WRR, two unsafe fresh-key retry copies | 6 / 3 / 3 | 78 rejected instead of 18; no extra service capacity |
-| WRR, one-second deadline | 2 / 1 / 0 | Only three completions fit; 21 admitted jobs expire |
+| WRR, two unsafe fresh-key retry copies | 6 / 3 / 3 | 78 rejected instead of 18. No extra service capacity |
+| WRR, one-second deadline | 2 / 1 / 0 | Only three completions fit. Another 21 admitted jobs expire |
 | WRR, six fixed slots | 12 / 6 / 6 | 24 completions fit four seconds because physical capacity was changed explicitly |
 
 **Reading the defaults.** Defaults are A=30, B=6, C=6, three slots, no retry copies and a four-second deadline. Admitted work is 12+6+6=24, but the window permits at most `3×4=12` completions. Queue history is `21,18,15,0,0,0,0,0,0,0`, and the remaining 12 expire at time four. A policy changes the allocation, not that bound.
@@ -116,15 +116,15 @@ python3 courses/staff-ai-system-design/stages/05-overload-fairness/labs/test_ove
 
 **Exercises.**
 
-- **build depth guard:** make a call expire after reservation but before the provider starts, and explain which durable evidence would safely release its slot. Then inject loss after the external call starts, and show why that release rule is now unsafe. Never "fix" saturation by deleting reservations.
-- **design depth fairness:** compare normalised shares with the weights, and explain why equal request counts do not prove equal compute for mixed lengths.
-- **design depth queueing:** using `Q/μ`, find the largest queue a tenant at 1.5 jobs/s can hold within a four-second deadline, then name two things that estimate ignores.
+- **Build depth guard:** make a call expire after reservation but before the provider starts, and explain which durable evidence would safely release its slot. Then inject loss after the external call starts, and show why that release rule is now unsafe. Never "fix" saturation by deleting reservations.
+- **Design depth fairness:** compare normalised shares with the weights, and explain why equal request counts do not prove equal compute for mixed lengths.
+- **Design depth queueing:** using `Q/μ`, find the largest queue a tenant at 1.5 jobs/s can hold within a four-second deadline, then name two things that estimate ignores.
 
 ## Checkpoint 2: Retry Amplification Is Not Recovery
 
 A rejected client creates a new operation key and immediately retries twice. Is it helping recover service for the original request?
 
-<details><summary>Answer before revealing</summary><p>It creates three separately admissible operations rather than one inspected and replayed operation. Under overload this increases offered work and can repeat generation. Preserve the original key, use a bounded retry and deadline policy only where safe, and treat rejection as a demand signal rather than free capacity.</p></details>
+<details><summary>Reveal after answering</summary><p>It creates three separately admissible operations rather than one inspected and replayed operation. Under overload this increases offered work and can repeat generation. Preserve the original key, use a bounded retry and deadline policy only where safe, and treat rejection as a demand signal rather than free capacity.</p></details>
 
 ## Key Takeaways
 

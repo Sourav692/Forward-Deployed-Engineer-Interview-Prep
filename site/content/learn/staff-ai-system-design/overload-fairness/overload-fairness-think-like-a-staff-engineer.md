@@ -16,7 +16,16 @@
 
 **Find the binding resource.** If token limits bind, trimming approved context and output limits or changing the request mix may help. More replicas cannot change a fixed provider quota, and a cache hit still needs a full generation budget. Never drop tenant checks or use stale permission authority to degrade.
 
-**The production dispatcher.** It must coordinate fair selection, durable claims, budget grants, policy revalidation, deadlines and settlement. The slice tests these together on one happy path and separately under guard races, with no atomic distributed dispatch. A crash between claim, grant, start and commit can strand capacity. Failing conservatively beats repeating a charged call, but needs an operational recovery policy.
+**The production dispatcher.** It must coordinate six things:
+
+1. Fair selection.
+2. Durable claims.
+3. Budget grants.
+4. Policy revalidation.
+5. Deadlines.
+6. Settlement and reconciliation.
+
+The slice tests these together on one happy path and separately under guard races, with no atomic distributed dispatch. A crash between claim, grant, start and commit can strand capacity or leave an unknown outcome. Failing conservatively beats repeating a charged call, but needs an operational recovery policy.
 
 ## Interview 1: Why Limit More Than Requests?
 

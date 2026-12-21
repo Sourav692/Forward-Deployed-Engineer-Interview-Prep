@@ -3,7 +3,7 @@
 
 Four internal teams now copy Alice's supplier workflow, each with its own route configuration and rollout scripts. One copy omits the EU placement pre-check. T18.12's destination admission still rejects its requests at runtime, so no data leaves the EU, but the team debugs at runtime a failure that a shared deploy-time check would have caught. Another copy changes the model alias without binding evaluation evidence. The platform team needs shared contracts and a migration path that keeps tenant guarantees, while application teams keep control of supplier behaviour.
 
-The team counts, hours, costs, thresholds and schedules are illustrative design inputs. This capstone builds on the authored T18.2–T18.12 and their local test boundaries. It does not turn those fixtures into a deployed platform. Estimated integrated study: eight to ten hours. Learner mastery remains unassessed.
+The team counts, hours, costs, thresholds and schedules are illustrative design inputs. This capstone builds on the authored T18.2 to T18.12 and their local test boundaries. It does not turn those fixtures into a deployed platform. Estimated study time: eight to ten hours.
 
 **In this part:**
 
@@ -13,7 +13,7 @@ The team counts, hours, costs, thresholds and schedules are illustrative design 
 
 ## Start From the Actual T18.12 System
 
-Read [T18.12](../multi-region/multi-region-understand-the-problem.md) first. Alice and Tenant B use approved EU cells, self-contained regional copies of the runtime. Tenant C uses its US-home cell. The regional worksheet is not a network deployment.
+**What you need from earlier stages.** Read [T18.12](../multi-region/multi-region-understand-the-problem.md) first. Alice and Tenant B use approved EU cells, self-contained regional copies of the runtime. Tenant C uses its US-home cell. The regional worksheet is not a network deployment.
 
 Carry these guarantees forward unchanged:
 
@@ -41,7 +41,7 @@ Acceptance criteria (design and test criteria, not production measurements):
 
 - every onboarded app has an accountable owner and a versioned manifest, the file that declares the app
 - every seeded cross-tenant, residency or approval violation rejects
-- a lost cutover acknowledgement leaves inspectable state
+- a lost acknowledgement of a cutover, the recorded switch of an app to its new route, leaves inspectable state
 - an injected pre-commit failure changes neither route nor generation, the counter that rises on each route change
 - a pilot reconciles per-success cost and shadow outcomes, from a no-effect trial run, before rollout
 
@@ -54,20 +54,20 @@ A one-day onboarding objective would need a later measured pilot.
 | Distributed architecture patterns | Taught here | Design depth: modular service, cell, event, and control-plane versus data-plane patterns with failure boundaries |
 | Fine-tuning fundamentals | Revisited from [T18.11](../fine-tuning/fine-tuning-understand-the-problem.md) | Design depth: an adapter stays conditional on behaviour evidence |
 | Fine-tuning platform architecture | Revisited from [T18.11](../fine-tuning/fine-tuning-understand-the-problem.md) | Explain depth: model creation is a separate governed workflow behind the platform contract |
-| Distributed training infrastructure | Revisited from [T18.11](../fine-tuning/fine-tuning-understand-the-problem.md) | Awareness depth: reminder only; training specialisation remains deferred |
+| Distributed training infrastructure | Revisited from [T18.11](../fine-tuning/fine-tuning-understand-the-problem.md) | Awareness depth: reminder only. Training specialisation remains deferred |
 | Evaluation architecture | Revisited from [T18.9](../evaluation-releases/evaluation-releases-understand-the-problem.md) | Build depth: contract and outcome gates accompany migration comparisons |
-| Model and data lifecycle infrastructure | Revisited from [T18.11](../fine-tuning/fine-tuning-understand-the-problem.md) | Design depth: the manifest pins model and data lineage; retirement follows descendants |
+| Model and data lifecycle infrastructure | Revisited from [T18.11](../fine-tuning/fine-tuning-understand-the-problem.md) | Design depth: the manifest pins model and data lineage. Retirement follows descendants |
 | Site reliability engineering (SRE) and production operations | Revisited from [T18.8](../reliability-consistency/reliability-consistency-understand-the-problem.md) | Build depth: regional service level objective (SLO) and runbook ownership continue after centralisation |
 | Cloud networking and deployment | Revisited from [T18.12](../multi-region/multi-region-understand-the-problem.md) | Design depth: deployment targets respect T18.12 cell and network boundaries |
 | Internal AI developer platforms | Taught here | Build depth: versioned app contract, paved workflow, per-cell route authority and a durable migration-controller slice |
 | AI unit economics | Revisited from [T18.12](../multi-region/multi-region-understand-the-problem.md) | Build depth: per-success cost persists in showback and platform adoption |
 | Infrastructure capacity planning | Revisited from [T18.12](../multi-region/multi-region-understand-the-problem.md) | Design depth: cell capacity is planned independently of developer onboarding |
-| Architecture economics | Taught here | Build depth: three-year total cost of ownership (TCO) with dual-run overlap, break-even and sensitivity; opportunity value stays qualitative |
+| Architecture economics | Taught here | Build depth: three-year total cost of ownership (TCO) with dual-run overlap, break-even and sensitivity. Opportunity value stays qualitative |
 | Architecture decision-making | Taught here | Build depth: weighted options, hard-constraint veto, architecture decision record (ADR) and reversal triggers |
 | Platform evolution and migration | Taught here | Build depth: inventory, bound shadow evidence, single-writer cutover, rollback with history, and retirement, with fault tests |
 | Technical leadership through system design | Taught here | Build depth: ownership, review, incident authority, disagreement resolution and a scored capstone defence |
 
-Revisits get a short reminder in [Apply Earlier Decisions to the Platform](staff-platform-think-like-a-staff-engineer.md#lesson-apply-earlier-decisions-to-the-platform).
+Terms in this table are explained in Part 2. Revisits get a short reminder in [Apply Earlier Decisions to the Platform](staff-platform-think-like-a-staff-engineer.md#lesson-apply-earlier-decisions-to-the-platform).
 
 ## Key Takeaways
 

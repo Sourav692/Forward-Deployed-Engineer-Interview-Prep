@@ -3,7 +3,7 @@
 
 Alice's supplier workflow now has an approved behaviour and release process. But hosted generation cost, queueing and data-path constraints motivate a comparison with self-hosted inference, where the platform runs the model on its own GPUs. Keep the Model Gateway responsible for approved routes and stable operations. Do not replace an uncertain hosted call with an automatic second call merely because another GPU or endpoint is available.
 
-This is the same hypothetical platform. The gateway executes injected fixture transport while composing actual T18.6 budget, T18.7 security and T18.9 release code. The GPU worksheet performs memory arithmetic only. No model, GPU, tokeniser, container cluster or real provider runs. All architecture sizes, utilisation and costs are assumptions, not benchmarks or current prices. Estimated integrated study: six to eight hours. Mastery remains unassessed.
+This is the same hypothetical platform. The gateway executes injected fixture transport while composing actual T18.6 budget, T18.7 security and T18.9 release code. The GPU worksheet performs memory arithmetic only. No model, GPU, tokeniser, container cluster or real provider runs. All architecture sizes, utilisation and costs are assumptions, not benchmarks or current prices. Estimated study time: six to eight hours.
 
 **In this part:**
 
@@ -15,14 +15,14 @@ This is the same hypothetical platform. The gateway executes injected fixture tr
 
 **What you need from earlier stages.** The coverage table says what changes for each idea.
 
-- [T18.2](/learn/staff-ai-system-design/mvp/mvp-understand-the-problem): estimation (1.2).
-- [T18.3](/learn/staff-ai-system-design/distributed-execution/distributed-execution-understand-the-problem): bounded concurrency and "unknown" remote outcomes (4.1).
-- [T18.4](/learn/staff-ai-system-design/enterprise-knowledge/enterprise-knowledge-understand-the-problem): retrieval with access checks and provenance (8.2).
+- [T18.2](/learn/staff-ai-system-design/mvp/mvp-understand-the-problem): estimation.
+- [T18.3](/learn/staff-ai-system-design/distributed-execution/distributed-execution-understand-the-problem): bounded concurrency and "unknown" remote outcomes.
+- [T18.4](/learn/staff-ai-system-design/enterprise-knowledge/enterprise-knowledge-understand-the-problem): retrieval with access checks and provenance.
 - [T18.5](/learn/staff-ai-system-design/application-scaling/application-scaling-understand-the-problem): safe immutable caches.
-- [T18.6](/learn/staff-ai-system-design/overload-fairness/overload-fairness-understand-the-problem): admission, queues, backpressure, fair shares and token budgets (5.1 to 5.5).
-- [T18.7](/learn/staff-ai-system-design/enterprise-security/enterprise-security-understand-the-problem): trusted routes, current policy, audit and egress (2.3).
-- [T18.8](/learn/staff-ai-system-design/reliability-consistency/reliability-consistency-understand-the-problem): read consistency and critical-path latency (12.3).
-- [T18.9](/learn/staff-ai-system-design/evaluation-releases/evaluation-releases-understand-the-problem) and [ADR-008](/learn/staff-ai-system-design/architecture-decisions/adr-008-versioned-quality-releases): evaluated bundles, release pointers and versioned telemetry (14.2, 15.1).
+- [T18.6](/learn/staff-ai-system-design/overload-fairness/overload-fairness-understand-the-problem): admission, queues, backpressure, fair shares and token budgets.
+- [T18.7](/learn/staff-ai-system-design/enterprise-security/enterprise-security-understand-the-problem): trusted routes, current policy, audit and egress.
+- [T18.8](/learn/staff-ai-system-design/reliability-consistency/reliability-consistency-understand-the-problem): read consistency and critical-path latency.
+- [T18.9](/learn/staff-ai-system-design/evaluation-releases/evaluation-releases-understand-the-problem) and [ADR-008](/learn/staff-ai-system-design/architecture-decisions/adr-008-versioned-quality-releases): evaluated bundles, release pointers and versioned telemetry.
 
 ```mermaid
 flowchart TD
@@ -47,7 +47,7 @@ Each pressure needs its own evidence:
 | --- | --- | --- |
 | Read the input once before generating | Prefill | It is not the whole request duration |
 | Produce the next token using prior attention state | Decode | Equal token counts do not imply identical latency on every workload |
-| Keep attention key/value state for active tokens | KV cache | This is inference state, not an authorisation/content cache |
+| Keep attention key and value state for active tokens | KV cache | This is inference state, not an authorisation or content cache |
 | Wait until visible generation starts | Time to first token (TTFT) | Good first-token timing does not prove total completion or saved success |
 | Time between generated tokens | Inter-token latency (ITL) | High aggregate throughput can coexist with poor per-user token latency |
 | Split or replicate a serving model | Inference parallelism | More devices do not guarantee proportional speed or automatic safe memory sharding |
@@ -56,27 +56,29 @@ Each pressure needs its own evidence:
 
 | Module | Treatment | Assigned depth and scope |
 | --- | --- | --- |
-| AI gateway and provider management | Taught here | Build depth: approved route policy, envelopes, budgets, durable replay and unknown/commit-failure tests |
-| LLM execution and inference fundamentals | Taught here | Design depth: prefill/decode, tokens, TTFT/ITL and peak context/memory exercise |
-| Model serving architecture | Taught here | Design depth: gateway/engine separation, readiness, batching and deployment alternatives |
-| Inference performance optimisation | Taught here | Explain depth: quantisation/batching/prefix-cache implications and profiling boundary, not kernel tuning |
-| GPU architecture fundamentals | Taught here | Explain depth: VRAM versus bandwidth/compute and practical memory accounting |
-| Distributed GPU execution | Taught here | Explain depth: replicas versus tensor/pipeline sharding and communication cost |
-| GPU infrastructure and scheduling | Taught here | Explain depth: placement, memory reservations, sharing/isolation and finite capacity |
-| Container and orchestration architecture | Taught here | Design depth: image/model identity, startup/readiness/drain, device resources and lifecycle exercise |
+| AI gateway and provider management | Taught here | Build depth: approved route policy, envelopes, budgets, durable replay, and unknown-outcome and commit-failure tests |
+| LLM execution and inference fundamentals | Taught here | Design depth: prefill and decode, tokens, TTFT and ITL, and a peak context and memory exercise |
+| Model serving architecture | Taught here | Design depth: gateway and engine separation, readiness, batching and deployment alternatives |
+| Inference performance optimisation | Taught here | Explain depth: quantisation, batching and prefix caching implications and profiling boundary, not kernel tuning |
+| GPU architecture fundamentals | Taught here | Explain depth: VRAM versus bandwidth and compute and practical memory accounting |
+| Distributed GPU execution | Taught here | Explain depth: replicas versus tensor or pipeline sharding and communication cost |
+| GPU infrastructure and scheduling | Taught here | Explain depth: placement, memory reservations, sharing and isolation and finite capacity |
+| Container and orchestration architecture | Taught here | Design depth: image and model identity, startup, readiness and drain, device resources and lifecycle exercise |
 | Estimation and capacity planning | Revisited from T18.2 | Build depth: inference memory, tokens, utilisation and conditional economics |
-| Gateway and service communication | Revisited from T18.7 | Build depth: provider/private-route constraints remain trusted policy |
+| Gateway and service communication | Revisited from T18.7 | Build depth: provider and private-route constraints remain trusted policy |
 | Concurrency fundamentals | Revisited from T18.3 | Build depth: active sequences and remote calls are bounded independently of app replicas |
-| Admission; 5.2 queueing; 5.3 backpressure; 5.4 fair scheduling; 5.5 AI workload management | Revisited from T18.6 | Build depth/design depth/build depth/design depth/Build depth: apply token/slot/queue/share budgets to inference; do not repeat those tutorials |
-| Search architecture | Revisited from T18.4 | Build depth: retrieved context changes token/memory demand while access and provenance remain mandatory |
+| Admission, 5.2 queueing, 5.3 backpressure, 5.4 fair scheduling and 5.5 AI workload management | Revisited from T18.6 | Build depth, design depth, build depth, design depth and Build depth: apply token, slot, queue and share budgets to inference. Do not repeat those tutorials |
+| Search architecture | Revisited from T18.4 | Build depth: retrieved context changes token and memory demand while access and provenance remain mandatory |
 | Latency and performance | Revisited from T18.8 | Build depth: separate queue, prefill, decode and final persistence in the critical path |
-| Release management and experimentation | Revisited from T18.9 | Build depth: only approved bundles enter eligible routes; preserve saved operations on change |
-| Observability systems | Revisited from T18.9 | Build depth: correlate model/engine/bundle, token phases and redacted outcomes |
+| Release management and experimentation | Revisited from T18.9 | Build depth: only approved bundles enter eligible routes. Preserve saved operations on change |
+| Observability systems | Revisited from T18.9 | Build depth: correlate model, engine and bundle, token phases and redacted outcomes |
 | Fine-tuning fundamentals | Deferred | T18.11, Design depth: no training, adapters or optimisation research added here |
+
+Terms in this table are explained in Part 2.
 
 ## Key Takeaways
 
 - A required data path, a reproducible model revision, rising time to first token at an unchanged request rate and long contexts filling memory are different reasons to change architecture. Each needs its own evidence.
-- Prefill reads the input once and decode produces each next token from prior attention state. The KV cache holds that key/value state and is inference state, never an authorisation or content cache.
+- Prefill reads the input once and decode produces each next token from prior attention state. The KV cache holds those cached keys and values and is inference state, never an authorisation or content cache.
 - Time to first token (TTFT) and inter-token latency (ITL) measure different things. Good first-token timing does not prove a saved success, and high aggregate throughput can coexist with poor per-user token latency.
 - The Model Gateway stays responsible for approved routes. An uncertain hosted call is never replaced with an automatic second call because another GPU or endpoint is free.

@@ -10,19 +10,27 @@
 
 ## Establish Identity Before Trusting Scope
 
-**Real verification.** In deployment, use the corporate identity provider and a maintained verifier. Pin the issuer, expected audience, approved algorithms and key source, handle expiry and not-before, and keep token types separate. A decodable token is not a verified identity, and a token meant for another service stays invalid here even when the same organisation signed it. [RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html) explains these verification and audience-confusion boundaries.
+**Real verification.** In deployment, use the corporate identity provider and a maintained verifier. Pin the issuer, the expected audience (the service the token was issued for), approved algorithms and key source, handle expiry and not-before, and keep token types separate. A decodable token is not a verified identity, and a token meant for another service stays invalid here even when the same organisation signed it. [RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html) explains these verification and audience-confusion boundaries.
 
-**The lab fixture.** The lab uses a smaller signed JSON envelope with a server-chosen fixed HMAC algorithm and a local allowlisted key ID. It checks signature, issuer, service audience, expiry, not-before, principal shape and action list. All keys are public fixtures. It demonstrates decision boundaries and negative tests, and must never be deployed as authentication.
+**The lab fixture.** The lab uses a smaller signed JSON envelope with a fixed HMAC (keyed-hash signature) algorithm chosen by the server and a local allowlisted key ID. It checks signature, issuer, service audience, expiry, not-before, principal shape and action list. All keys are public fixtures. It demonstrates decision boundaries and negative tests, not a production token format or an identity bootstrap, and must never be deployed as authentication.
 
 **Where tenant scope comes from.** Derive tenant and subject only from verified identity plus authoritative membership, never from caller-supplied forwarding headers. The gateway strips spoofable inbound identity headers before creating a trusted internal representation. If a service should accept that representation only through authenticated gateway channels, enforce that in deployment as well as in code.
 
 **Service identity is not user identity.** Mutual TLS (mTLS) authenticates the calling workload. It does not grant that workload access to every tenant. A worker capability names its service audience, permitted actions, tenant and subject delegation, expiry and policy epoch. Never forward a broad browser bearer token to every tool, or expose the provider secret to the model. The fixture's `ingestion-worker` audience, allowed only `extract`, cannot be reused as an `ai-app` generation credential.
 
-**Go deeper:** [Identity Verification with SSO and OIDC](/learn/production-ai/security-tenancy-prompt-injection/identity-verification-with-sso-and-oidc) walks through real token validation and group mapping. This stage adds one rule on top: current membership is checked separately from the token. [Delegated Authority and Zero Ambient Authority](/learn/production-ai/security-tenancy-prompt-injection/delegated-authority-and-zero-ambient-authority) shows how to carry the user's authority through every hop.
+**Go deeper:** [Identity Verification with SSO and OIDC](/learn/production-ai/security-tenancy-prompt-injection/identity-verification-with-sso-and-oidc) walks through real token validation and group mapping. [Delegated Authority and Zero Ambient Authority](/learn/production-ai/security-tenancy-prompt-injection/delegated-authority-and-zero-ambient-authority) shows how to carry the user's authority through every hop.
 
 ## Make Current Policy and Freshness Explicit
 
-**Identity is not current access.** A valid token says who Alice is, not that she may still read this document. Before returning context, check active membership, a current policy epoch, the action, the current source version and tombstone, and the document readers. An epoch mismatch means re-establishing authority, never "try the cached allow". The T18.4 context builder already reloads trusted stored text and rejects forged hit bodies.
+**Identity is not current access.** A valid token says who Alice is, not that she may still read this document. Before returning context, check:
+
+- active membership
+- a current policy epoch
+- the action
+- the current source version and tombstone
+- the document readers.
+
+An epoch mismatch means re-establishing authority, never "try the cached allow". The T18.4 context builder already reloads trusted stored text and rejects forged hit bodies.
 
 **How fresh is fresh enough.** The simulator's illustrative maximum membership-policy age of 30 seconds is a local rule, not measured upstream revocation latency. If source polling takes five minutes, a 30-second cache age cannot promise 30-second corporate revocation. Track source observation lag, publication lag, authority-read age and cache reuse separately. On this protected path, missing or expired authority denies disclosure.
 
@@ -37,9 +45,9 @@
 | Isolation design | Strength | Operational cost or risk | Choice for this teaching baseline |
 | --- | --- | --- | --- |
 | Shared tables with explicit tenant predicates | Low unit cost, common migrations | One missing predicate can expose another tenant | Retain predicates and comprehensive negative tests |
-| Database row-level policy as defence in depth | Central resource filter can reduce omission risk | Correct session identity, connection pooling and admin bypass still matter | Proposed production reinforcement; not installed in SQLite |
-| Schema or database per tenant | Clearer restore/migration and some isolation boundaries | More migrations, pools, backups and tenant routing | Consider for stronger enterprise needs |
-| Dedicated service/data plane | Stronger failure/compute boundaries | Highest fleet cost and slower pooled utilisation | Justify for contractual requirements rather than assume it by default |
+| Database row-level policy as defence in depth | Central resource filter can reduce omission risk | Correct session identity, connection pooling and admin bypass still matter | Proposed production reinforcement. Not installed in SQLite |
+| Schema or database per tenant | Clearer restore and migration and some isolation boundaries | More migrations, pools, backups and tenant routing | Consider for stronger enterprise needs |
+| Dedicated service and data plane | Stronger failure and compute boundaries | Highest fleet cost and slower pooled utilisation | Justify for contractual requirements rather than assume it by default |
 
 **Separate the boundaries.** Logical access, compute fairness and encryption differ. T18.6 fair queues are not tenant authorisation. A shared encryption key does not make rows public, but some customers may need tenant-specific key administration or dedicated storage.
 
@@ -47,7 +55,7 @@
 
 **Moving to stronger isolation.** Use a trusted tenant-to-destination directory, never a caller header, plus a versioned schema and cutover and restore tests. Keep stable operation and source IDs and worker scope across the move. Test list, item, search, cache, job status, export and audit retrieval with another tenant's identity: one passing negative item test does not prove every path is safe.
 
-**Go deeper:** [Tenant Isolation Levels](/learn/production-ai/security-tenancy-prompt-injection/tenant-isolation-levels) compares the levels and argues for making the store enforce the tenant, which matches the row-level reinforcement proposed here. The SQLite fixture still relies on predicates plus negative tests.
+**Go deeper:** [Tenant Isolation Levels](/learn/production-ai/security-tenancy-prompt-injection/tenant-isolation-levels) compares the levels and argues the store must enforce the tenant, where this stage proposes row-level policy only as defence in depth over predicates.
 
 ## Protect the Model and Network Boundary
 
@@ -75,7 +83,7 @@ After diagram. The identity provider, audit sink, secret manager and private rou
 
 Bob reaches the application through a private network and supplies Tenant A's document ID. Is the private route sufficient to return its text?
 
-<details><summary>Answer before revealing</summary><p>No. Network reachability and workload identity do not grant resource access. Verify the caller, derive trusted tenant scope, check current membership, action and document policy, and deny the cross-tenant resource even on a private path.</p></details>
+<details><summary>Reveal after answering</summary><p>No. Network reachability and workload identity do not grant resource access. Verify the caller, derive trusted tenant scope, check current membership, action and document policy, and deny the cross-tenant resource even on a private path.</p></details>
 
 ## Key Takeaways
 

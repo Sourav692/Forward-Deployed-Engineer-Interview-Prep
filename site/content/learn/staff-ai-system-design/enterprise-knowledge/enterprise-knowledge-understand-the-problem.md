@@ -3,7 +3,14 @@
 
 Alice in Tenant A asks, "What confirmation do we need before promising a supplier delivery date?" T18.2 could draft from supplied text. T18.3 could prepare a document asynchronously. Neither could find a current policy Alice is allowed to read. This stage adds the path from a changing source document to authorised, versioned context before an answer is generated.
 
-The procurement customer remains hypothetical, and all corpus sizes, timings and capacity figures are illustrative. The executable uses text fixtures, SQLite FTS5 (SQLite's built-in full-text search) and current local metadata. It calls no hosted model, embedding API (a service that turns text into number vectors, called embeddings), real document connector (the component that reads a source system) or PDF parser. Estimated integrated study: six to eight hours. Learner mastery is unassessed.
+The procurement customer remains hypothetical, and all corpus sizes, timings and capacity figures are illustrative. The executable uses text fixtures, current local metadata and SQLite FTS5, SQLite's built-in full-text search. It calls none of these:
+
+- a hosted model
+- an embedding API, a service that turns text into number vectors called embeddings
+- a real document connector, the component that reads a source system
+- a PDF parser.
+
+Estimated study time: six to eight hours.
 
 **In this part:**
 
@@ -38,11 +45,11 @@ Asking the model to hide a restricted paragraph after it receives it is already 
 
 | Concrete change | Formal term | Consequence |
 | --- | --- | --- |
-| Keep the exact bytes from each observed source version | Immutable object/version | Reproduce what was indexed; old bytes need retention and deletion policy |
-| Split a policy into passages with source references | Chunking | Retrieval can choose passages; boundaries can lose surrounding meaning |
-| Build a lookup structure rather than scan every document | Search index | Faster candidate discovery; publication and freshness become an operational boundary |
+| Keep the exact bytes from each observed source version | Immutable object and version | Reproduce what was indexed. Old bytes need retention and deletion policy |
+| Split a policy into passages with source references | Chunking | Retrieval can choose passages. Boundaries can lose surrounding meaning |
+| Build a lookup structure rather than scan every document | Search index | Faster candidate discovery. Publication and freshness become an operational boundary |
 | Record that a document was deleted, including its newer version | Tombstone | A late older event cannot silently bring it back |
-| Attach source, version, and passage to returned text | Provenance/citation | A reader can inspect the evidence; a citation alone does not prove the generated claim follows it |
+| Attach source, version, and passage to returned text | Provenance and citation | A reader can inspect the evidence. A citation alone does not prove the generated claim follows it |
 
 ## Coverage and Outcomes
 
@@ -52,8 +59,10 @@ Asking the model to hide a restricted paragraph after it receives it is already 
 | Document ingestion and indexing | Taught here | Build depth: versioned events, extraction and chunks, replay, update and delete, and partial failure tests |
 | Search architecture | Taught here | Build depth: lexical, semantic and hybrid choice, permission-filtered ranking, relevance fixture and context construction |
 | Messaging and event streams | Revisited from T18.3 | Build depth: apply redelivery to idempotent version publication and out-of-order source events |
-| Enterprise retrieval governance | Context only | T18.7, Build depth: baseline trusted filtering now; enterprise policy lifecycle later |
+| Enterprise retrieval governance | Context only | T18.7, Build depth: baseline trusted filtering now, enterprise policy lifecycle later |
 | Evaluation architecture | Deferred | T18.9, Build depth: a local relevance fixture is not a versioned production evaluation or release platform |
+
+Terms in this table are explained in Part 2.
 
 After this stage you can:
 

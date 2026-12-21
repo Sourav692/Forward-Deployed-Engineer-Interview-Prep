@@ -45,40 +45,45 @@ sequenceDiagram
  end
 ```
 
-Sequence diagram. The full target also rechecks resource access and audits protected disclosure. A duplicate of a completed request returns the original answer and bundle, and revalidates its evidence. Releases affect future operations, never saved facts.
+Sequence diagram. The full target also rechecks resource access and audits protected disclosure. A duplicate of a completed request keeps the original answer and bundle, and revalidates its original evidence before replaying it. Releases affect future operations, never saved facts.
 
 | Step | Responsible component | Input and resulting state | Failure or boundary to remember |
 | --- | --- | --- | --- |
 | 1. Identify and place | API Gateway and Identity/Policy Service | Verified principal and trusted tenant resolve an allowed regional ingress | Reject spoofed scope or wrong-region processing before protected data crosses the boundary |
-| 2. Inspect and admit | AI App Service, operation store, admission | Stable tenant, user and key identify new work or a duplicate; queues and deadlines are bounded | A conflicting payload rejects; a duplicate is inspection or replay, not a new model attempt |
-| 3. Gather evidence | Retrieval with current policy and Metadata DB | Read current permitted versioned passages, such as `supplier-policy:v1:c0` | Deleted, stale, or forbidden content cannot enter model context; no evidence means no grounded policy answer |
+| 2. Inspect and admit | AI App Service, operation store, admission | Stable tenant, user and key identify new work or a duplicate. Queues and deadlines are bounded | A conflicting payload is rejected. A duplicate is inspection or replay, not a new model attempt |
+| 3. Gather evidence | Retrieval with current policy and Metadata DB | Read current permitted versioned passages, such as `supplier-policy:v1:c0` | Deleted, stale, or forbidden content cannot enter model context. No evidence means no grounded policy answer |
 | 4. Select and reserve | Model Gateway, approved release and shared budget guard | Bind model, route and configuration, and reserve finite request, token and slot capacity before dispatch | An unapproved or unavailable route does not become eligible because another endpoint is healthy |
-| 5. Generate | Approved serving adapter | Send permitted context and bounded output request through the approved provider path | A lost response can mean the provider already executed and charged; do not automatically call another model |
+| 5. Generate | Approved serving adapter | Send permitted context and bounded output request through the approved provider path | A lost response can mean the provider already executed and charged. Do not automatically call another model |
 | 6. Commit | Operation and result store | Save known answer, original bundle, and source references before saved success | A failed final write cannot acknowledge a completed saved result |
-| 7. Reopen and observe | Scoped history, current policy, audit and Telemetry | Alice reopens the permitted result; operations correlate outcome and usage evidence | Another tenant cannot read it; protected replay may be blocked after original-source access is revoked |
+| 7. Reopen and observe | Scoped history, current policy, audit and Telemetry | Alice reopens the permitted result. Operations correlate outcome and usage evidence | Another tenant cannot read it. Protected replay may be blocked after original-source access is revoked |
 
 **A good answer** says Alice needs written supplier confirmation before promising a delivery date, cites the exact passage, and drafts a request for it. A valid schema never licenses an invented date. A citation identifies evidence, and only evaluation checks the answer follows it.
 
 ## The Supporting Flows That Make This Possible
 
-A **tombstone** records a deletion, so a late older update cannot bring the document back.
+Four terms for the table below:
+
+- A **tombstone** records a deletion, so a late older update cannot bring the document back.
+- A **manifest** is an app's declared configuration.
+- A **shadow** run copies live requests to a candidate and discards its answers.
+- A **cutover** switches traffic from the old path to the new one.
 
 | Flow | End-to-end path | Connection to Alice's request |
 | --- | --- | --- |
-| Document change | Approved source event; durable ingestion job; bounded parser and extractor; immutable versioned passages; current metadata or tombstone; published index | Supplies current permitted evidence. A deletion or newer version must invalidate old visibility even if cached text remains |
-| Prompt or model release | Frozen task and safety cases; immutable prompt, retriever and model configuration; bound evaluation report; trusted approval; eligible canary; controlled release pointer | Supplies the specific approved behaviour bundle used by new requests. Rollback keeps current access and saved-result identity |
-| Optional customisation | Separately approved training data; immutable dataset splits; pinned base and recipe; training and checkpoints; candidate registry; evaluation and approval; existing serving gate | Attempts to improve stable behaviour after simpler options fail. It does not replace retrieval for changing facts or permissions |
-| Regional outage | Detect failure; fence old writer; check allowed destination, current policy and audit; verify copies, artefacts and capacity; promote once; reconcile uncertain operations | Restores only eligible service. If no allowed region is safe, return unavailable rather than route A and B content to C's US cell |
-| New internal application | Named app owner; versioned manifest; contract checks; eligible read-only shadow; pilot; generation-checked cutover; observe; eligible reversal | Reuses the supplier platform while the app team still owns task behaviour and outcomes |
+| Document change | Approved source event, then durable ingestion job, then bounded parser and extractor, then immutable versioned passages, then current metadata or tombstone, then published index | Supplies current permitted evidence. A deletion or newer version must invalidate old visibility even if cached text remains |
+| Prompt or model release | Frozen task and safety cases, then immutable prompt, retriever and model configuration, then bound evaluation report, then trusted approval, then eligible canary, then controlled release pointer | Supplies the specific approved behaviour bundle used by new requests. Rollback keeps current access and saved-result identity |
+| Optional customisation | Separately approved training data, then immutable dataset splits, then pinned base and recipe, then training and checkpoints, then candidate registry, then evaluation and approval, then existing serving gate | Attempts to improve stable behaviour after simpler options fail. It does not replace retrieval for changing facts or permissions |
+| Regional outage | Detect failure, then fence old writer, then check allowed destination, current policy and audit, then verify copies, artefacts and capacity, then promote once, then reconcile uncertain operations | Restores only eligible service. If no allowed region is safe, return unavailable rather than route A and B content to C's US cell |
+| New internal application | Named app owner, then versioned manifest, then contract checks, then eligible read-only shadow, then pilot, then generation-checked cutover, then observe, then eligible reversal | Reuses the supplier platform while the app team still owns task behaviour and outcomes |
 
-**Go deeper:** [Permission-Aware Ingestion](/learn/production-ai/enterprise-rag-in-production/permission-aware-ingestion) follows the document-change flow, including revocation. [Release Gates: Safety, Quality, and Cost](/learn/production-ai/evaluation-and-release-gates/release-gates-safety-quality-and-cost) covers the release flow and how to read a canary result.
+**Go deeper:** [Permission-Aware Ingestion](/learn/production-ai/enterprise-rag-in-production/permission-aware-ingestion) follows the document-change flow, including revocation.
 
 ## A Capacity Preview With Correct Units
 
 T18.12's recovery scenario, not a new benchmark, sizes each limit in its own unit:
 
 1. **Tokens.** At 60 requests/second and 1,000 budgeted tokens/request, demand is 60 × 1,000 × 60 = 3.6 million tokens/minute.
-2. **Active slots.** At two assumed active seconds/request, the steady-state estimate is 60 × 2 = 120.
+2. **Active slots.** An active slot is one model call that may still be running, and the provider caps how many run at once. At two assumed active seconds per request, the steady-state estimate is 60 × 2 = 120.
 3. **App replicas.** One replica supports an assumed 20 requests/second. Planning at 70% utilisation gives 14 requests/second each, so ceil(60/14) = 5 replicas.
 
 More replicas cannot fix a provider quota below the token budget. Database and search capacity, request and token quotas, active slots and ready model capacity are separate limits for later stages.
@@ -96,7 +101,7 @@ Inspect the original operation using its stable scoped identity. If the answer c
 
 </details>
 
-**Go deeper:** [Idempotent Writes and Long-running Jobs](/learn/engineering-foundations/apis-and-backend/idempotent-writes-and-long-running-jobs) explains why a timeout is an unknown outcome and how a stable key makes a retry safe. Its in-progress keys expire and allow a retry. This course holds a started model call with an unknown outcome for reconciliation instead.
+**Go deeper:** [Idempotent Writes and Long-running Jobs](/learn/engineering-foundations/apis-and-backend/idempotent-writes-and-long-running-jobs) explains why a timeout is an unknown outcome and how a stable key makes a retry safe. Unlike this course, it lets an expired in-progress key be retried.
 
 ## Key Takeaways
 

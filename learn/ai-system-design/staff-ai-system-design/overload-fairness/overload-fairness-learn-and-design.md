@@ -10,11 +10,14 @@
 
 ## Put Safety Limits Before the Expensive Boundary
 
-**Check before generating.** Authenticate and validate the caller, request size, operation identity, estimated input and output budget, and deadline before expensive generation. A short interactive route rejects work whose remaining waiting and execution budget cannot fit. A durable job route commits acceptance only into an explicitly bounded waiting policy, then reserves provider resources before dispatch. Durable `202` acceptance is still not saved-answer completion.
+**Check before generating.** Authenticate and validate the caller, request size, operation identity, estimated input and output budget, and deadline before expensive generation. Then each route admits work its own way:
 
-**Four budgets.** A tenant request limit stops one noisy caller. A global request limit protects shared endpoints. A token budget covers variable model work. A concurrency cap limits simultaneous provider calls. The executable guard reserves these last-hop budgets in one transaction before a simulated provider call. Only a fresh `accepted` reservation authorises a new call: `duplicate:active`, `duplicate:completed` and `conflict` do not.
+- **Short interactive route:** rejects work whose remaining waiting and execution budget cannot fit.
+- **Durable job route:** commits acceptance only into an explicitly bounded waiting policy, then reserves provider resources before dispatch. Durable `202` acceptance is still not saved-answer completion.
 
-**What the caller sees.** A proposed HTTP facade returns `429` for a caller or tenant rate or budget rejection, with a bounded reason and optional `Retry-After` guidance. Global unavailability uses the established `503` contract. Neither means acceptance or later completion, and `Retry-After` reserves no capacity. [RFC 6585](https://www.rfc-editor.org/rfc/rfc6585.html) defines `429`. The local guard returns policy outcomes, not HTTP responses.
+**Four last-hop budgets.** A tenant request limit stops one noisy caller. A global request limit protects shared endpoints. A token budget covers variable model work. A concurrency cap limits simultaneous provider calls. The executable guard reserves these last-hop budgets in one transaction before a simulated provider call. Only a fresh `accepted` reservation authorises a new call: `duplicate:active`, `duplicate:completed` and `conflict` do not.
+
+**What the caller sees.** A proposed HTTP facade returns `429` for a caller or tenant rate or budget rejection, with a bounded reason and optional `Retry-After` guidance. Global unavailability can use the established `503` contract. Neither means acceptance or later completion, and `Retry-After` reserves no capacity. [RFC 6585](https://www.rfc-editor.org/rfc/rfc6585.html) defines `429`. The local guard returns policy outcomes, not HTTP responses.
 
 ## Token Buckets and Slots Use Different Units
 
@@ -34,26 +37,26 @@
 
 **Backpressure in ingestion.** When downstream capacity is unavailable, slow new source-job admission, or pause consumption within source cursor and retention limits. Bound worker prefetch and in-flight claims so one worker cannot hoard queued jobs. [RabbitMQ consumer prefetch](https://www.rabbitmq.com/docs/consumer-prefetch) is a primary example of limiting outstanding deliveries. It is not a global provider-concurrency guard.
 
-**Retries.** Blind retries turn backpressure into amplification. For failures known safe to retry, keep the same operation key, cap attempts, respect the remaining deadline, and back off with jitter (a random spread in the wait). Retry at one controlled layer, not at every nested hop. Never auto-retry the T18.3 unknown external region. [AWS's retry guidance](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/) explains the load and side-effect risks. The fixture uses deterministic logical time and does not test a production jitter distribution.
+**Retries.** Blind retries turn backpressure into amplification. For failures known safe to retry, keep the same operation key, cap attempts, respect the remaining deadline, and back off with jitter (a random spread in the wait). Retry at one controlled layer, not at every nested hop. Never auto-retry after a timeout or other unknown outcome, such as the T18.3 unknown external region. [AWS's retry guidance](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/) explains the load and side-effect risks. The fixture uses deterministic logical time and does not test a production jitter distribution.
 
 **Degradation.** [Google SRE's overload chapter](https://sre.google/sre-book/handling-overload/) motivates explicit limits, rejection and degradation. Here, degrading may trim optional context or output, keeping citations and authorisation, or return a clear refusal. It never bypasses policy and version checks, reveals another tenant's cached answer, or weakens saved-success semantics.
 
-**Go deeper:** [Latency, Queues and Load Tests](/learn/fde-deploying-in-the-estate/reliability-performance-and-cost/latency-queues-and-load-tests) works through drain time and backpressure with numbers. [Retries, Circuit Breakers, and Bulkheads](/learn/production-ai/scaling-and-reliability/retries-circuit-breakers-and-bulkheads) covers jittered backoff and breakers. Add this course's rules: same operation key, one retrying layer.
+**Go deeper:** [Latency, Queues and Load Tests](/learn/fde-deploying-in-the-estate/reliability-performance-and-cost/latency-queues-and-load-tests) works through drain time and backpressure with numbers. It suggests `429` or `503` with `Retry-After`. This course's status rules are in "What the caller sees" above. [Retries, Circuit Breakers, and Bulkheads](/learn/production-ai/scaling-and-reliability/retries-circuit-breakers-and-bulkheads) covers jittered backoff and breakers. Its retry-on-timeout example applies only to calls known to be safe to repeat.
 
 ## Choose How to Share Existing Service
 
-| Policy | How it chooses | When it helps | Failure/trade-off |
+| Policy | How it chooses | When it helps | Failure or trade-off |
 | --- | --- | --- | --- |
-| FIFO | Oldest accepted arrival first | Simple within one workload/class | A large earlier burst can occupy everyone's waiting window |
-| Strict priority | Highest class first, FIFO within class | Explicit urgent/control work | Sustained higher-priority demand can starve lower classes |
-| Round-robin (RR) | One eligible job per tenant turn | Equal request-count shares for equal-cost work | Equal job counts are not equal token/compute shares |
-| Weighted round-robin (WRR) | Repeated tenant turns according to weight | Contracted relative shares | More policy/configuration; still not cost-fair for variable jobs |
+| FIFO | Oldest accepted arrival first | Simple within one workload or class | A large earlier burst can occupy everyone's waiting window |
+| Strict priority | Highest class first, FIFO within class | Explicit urgent or control work | Sustained higher-priority demand can starve lower classes |
+| Round-robin (RR) | One eligible job per tenant turn | Equal request-count shares for equal-cost work | Equal job counts are not equal token or compute shares |
+| Weighted round-robin (WRR) | Repeated tenant turns according to weight | Contracted relative shares | More policy and configuration. Still not cost-fair for variable jobs |
 
 **The choice.** Use bounded tenant queues and WRR for the equal-cost teaching workload, with weights A:B:C = 2:1:1. When all three are continuously backlogged, expected dispatch shares are 50%, 25% and 25%. An idle tenant's empty queue is skipped so others use the service: the policy is work-conserving. Weights are explicit hypothetical entitlements, not a reward for A being noisy.
 
 **Unequal job sizes.** When token cost or duration varies, request-count fairness can mislead. One 20,000-token job per turn consumes far more than one 200-token job. Before promising token-normalised shares, compare estimated-cost credits, per-class concurrency, token reservations and deficit round-robin, which carries unused credit across turns so a larger job can eventually fit. This design depth comparison implements no GPU scheduler and proves no latency guarantee for arbitrary job sizes.
 
-**Go deeper:** [Fair Sharing Between Tenants](/learn/production-ai/security-tenancy-prompt-injection/fair-sharing-between-tenants) separates the rate-limit ceiling from the fair-queue order and adds per-tenant spend caps.
+**Go deeper:** [Fair Sharing Between Tenants](/learn/production-ai/security-tenancy-prompt-injection/fair-sharing-between-tenants) separates the rate-limit ceiling from the fair-queue order and adds per-tenant spend caps. Its project uses a fixed-window limiter, while this stage uses token buckets.
 
 ```mermaid
 flowchart TD
@@ -71,11 +74,11 @@ After diagram. Admission and scheduling are logical trusted roles. The executabl
 
 At ten arrivals/second and six completions/second, does increasing a queue from 12 to 1,200 jobs make the system stable?
 
-<details><summary>Answer before revealing</summary><p>No. In the simple sustained model backlog still grows by four jobs/second. A larger queue increases how long overload can hide and often how long callers wait. Reduce admitted work, increase real downstream service, or change the workload. Apply a deadline and rejection policy rather than treating stored backlog as throughput.</p></details>
+<details><summary>Reveal after answering</summary><p>No. In the simple sustained model backlog still grows by four jobs/second. A larger queue increases how long overload can hide and often how long callers wait. Reduce admitted work, increase real downstream service, or change the workload. Apply a deadline and rejection policy rather than treating stored backlog as throughput.</p></details>
 
 ## Key Takeaways
 
 - Keep separate budgets for tenant requests, global requests, model tokens and concurrent provider calls. The guard checks them all and records the reservation in one transaction, and only a fresh `accepted` reservation authorises a provider call.
 - Reserve known input plus an upper bound on output tokens before generation. Release a concurrency slot only when termination is known, because a local timeout does not prove the provider stopped computing or billing.
-- Bound each tenant's queue, expire unstarted work past its deadline and carry one overall deadline through every hop. Retries keep the same operation key and a capped attempt count, with jittered backoff at one controlled layer.
+- Bound each tenant's queue, expire unstarted work past its deadline and carry one overall deadline through every hop. Retries keep the same operation key and a capped attempt count, with jittered backoff at one controlled layer. Never retry automatically after a timeout or other unknown outcome.
 - Weighted round-robin at 2:1:1 gives continuously backlogged tenants 50%, 25% and 25% of dispatches and skips empty queues. Equal job counts are not equal token shares when job sizes vary.

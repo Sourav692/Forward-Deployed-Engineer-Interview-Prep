@@ -43,24 +43,31 @@ Sequence diagram. A lost response never grants a new provider attempt automatica
 
 | Step | Responsible input | Output and possible failure |
 | --- | --- | --- |
-| Verify authority | App checks identity/current policy/audit prerequisites | Current decision or deny; history replica is not policy authority |
+| Verify authority | App checks identity, current policy and audit prerequisites | Current decision or deny. A history replica is not policy authority |
 | Commit | Primary receives stable scoped operation and computed result | Result and outbox intent commit together or both roll back |
-| Acknowledge | App returns durable ID/minimum sequence | Lost response leaves uncertainty to inspect under the same key |
-| Deliver | Consumer receives potentially repeated/out-of-order events | Projection and applied identity commit; gaps cannot fake catch-up |
+| Acknowledge | App returns durable ID and minimum sequence | Lost response leaves uncertainty to inspect under the same key |
+| Deliver | Consumer receives potentially repeated or out-of-order events | Projection and applied identity commit. Gaps cannot fake catch-up |
 | Read | Read gate compares required minimum with contiguous watermark | Eligible replica or primary fallback, bounded by remaining time |
-| Recover | Operator/controller inspects failures and evidence | Reconcile/restore without deleting unknown effects or widening policy |
+| Recover | Operator or controller inspects failures and evidence | Reconcile or restore without deleting unknown effects or widening policy |
 
 ## Worked Latency and Reliability Budgets
 
 **A serial path.** Take modelled, unmeasured spans: identity and policy 20 ms, retrieval 80 ms, cache and body 10 ms, queue wait 500 ms, provider 600 ms, final commit and audit 10 ms, for 1,220 ms in total. Queue wait is over six times retrieval, so a new database index may miss the dominant delay.
 
-**Parallel spans.** The critical path, the chain of steps that must run in sequence, sets end-to-end time. With independent parallel subtasks it nears the slowest branch plus join overhead, not the sum of overlapping spans. Nor do component p95 values sum to an end-to-end p95. Correlate per-request spans and inspect the tail. [OpenTelemetry traces](https://opentelemetry.io/docs/concepts/signals/traces/) defines spans and context propagation.
+**Parallel spans.** The critical path, the chain of steps that must run in sequence, sets end-to-end time. With independent parallel subtasks it nears the slowest branch plus join overhead, not the sum of overlapping spans. Nor do component p95 values (95th-percentile latency) sum to an end-to-end p95. Correlate per-request spans and inspect the tail. [OpenTelemetry traces](https://opentelemetry.io/docs/concepts/signals/traces/) defines spans and context propagation.
 
-**Error budgets.** An error budget is the failure allowance an objective leaves. An illustrative 99.9% successful eligible-request objective allows 1,000 failures in a million eligible requests. A time-based 99.9% objective over 30 days allows 43.2 minutes, a different indicator and population. Define valid requests, dependency errors, timeouts and policy denials explicitly. Count rejected traffic in customer impact, so overload cannot hide. Keep safety, security and quota-rejection indicators separate.
+**Error budgets.** An error budget is the failure allowance a service level objective (SLO) leaves. The same illustrative 99.9% target gives different allowances for different indicators and populations:
 
-**Burn rate.** Burn rate is spending speed against the sustainable pace. At a 1% observed error fraction, a 0.1% allowance burns ten times too fast for that window. Short windows catch spikes. Long windows confirm persistence and ignore tiny samples. [Google SRE's SLO guidance](https://sre.google/workbook/implementing-slos/) gives the framework, but real thresholds and paging need workload calibration.
+| Indicator | Population | Allowance at 99.9% |
+| --- | --- | --- |
+| Successful eligible requests | one million eligible requests | 1,000 failures |
+| Time available | 30 days | 43.2 minutes |
 
-**Recovery objectives.** Recovery time objective (RTO) is how long recovery may take. Recovery point objective (RPO) is how much committed data may be lost. Promoting an async replica can lose unreplicated acknowledged writes. Zero-loss claims need the real acknowledgement, storage and quorum protocol under tested failures, not a standby box. The local exercise measures neither objective.
+Define valid requests, dependency errors, timeouts and policy denials explicitly. Do not exclude all rejected traffic from customer impact, or overload can hide. Keep safety, security and quota-rejection indicators separate.
+
+**Burn rate.** Burn rate is spending speed against the sustainable pace. At a 1% observed error fraction, a 0.1% allowance burns ten times too fast for that window. Short windows catch spikes. Long windows confirm persistence and avoid reacting to a tiny sample alone. [Google SRE's SLO guidance](https://sre.google/workbook/implementing-slos/) gives the framework, but real thresholds and paging need workload calibration.
+
+**Recovery objectives.** Recovery time objective (RTO) is how long recovery may take. Recovery point objective (RPO) is how much committed data may be lost. Promoting an async replica (making it the new primary) can lose unreplicated acknowledged writes. Zero-loss claims need the real acknowledgement, storage and quorum protocol under tested failures, not a standby box. The local exercise measures neither objective.
 
 **Go deeper:** [SLOs and Alerts that Match Impact](/learn/fde-deploying-in-the-estate/operating-after-go-live/slos-and-alerts-that-match-impact) works error-budget arithmetic and pages on burn. [Backups, RTO, RPO and Restore Drills](/learn/fde-deploying-in-the-estate/releases-cutover-and-recovery/backups-rto-rpo-and-restore-drills) chooses a recovery design and proves it with a drill. [Finding the Real Bottleneck](/learn/fde-deploying-in-the-estate/reliability-performance-and-cost/finding-the-real-bottleneck) measures where the time goes before adding capacity.
 
@@ -70,10 +77,10 @@ Open the [consistency and deadline experiment](/labs/system-design/07_reliabilit
 
 | Case | Inputs | Expected decision |
 | --- | --- | --- |
-| Caught up history | History, lag 0, remaining 1,000 ms | Replica covers minimum; 800 ms dependency allowance |
-| Lagged history | History, lag 5, remaining 1,000 ms | Primary fallback; same 800 ms allowance |
+| Caught up history | History, lag 0, remaining 1,000 ms | Replica covers minimum, with an 800 ms dependency allowance |
+| Lagged history | History, lag 5, remaining 1,000 ms | Primary fallback, with the same 800 ms allowance |
 | Authority | Authority, lag 0 or 10, remaining 1,000 ms | Primary current authority only |
-| Exhausted | Either class, remaining 200 ms | No new read/generation; zero dependency allowance |
+| Exhausted | Either class, remaining 200 ms | No new read or generation, and zero dependency allowance |
 
 Lag zero stands for a proven minimum version in this toy model, since wall time alone cannot measure replication freshness. Disclosure still needs T18.7 gates, and an authority outage denies it even when old bytes exist elsewhere.
 
@@ -96,7 +103,7 @@ python3 courses/staff-ai-system-design/stages/07-reliability-consistency/labs/te
 
 [reliability.py](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/staff-ai-system-design/stages/07-reliability-consistency/labs/reliability.py) builds separate primary and projection files, explicit event delivery and a logical breaker. Twelve tests cover outbox rollback, lost acknowledgement and replay, payload conflict and tenant scope, lag fallback, duplicate and out-of-order projection, unavailable authority, durable recreation, breaker opening and recovery, a failed probe and concurrent probes. The saved result is a fixture and no hosted model runs, so no test shows exactly-once provider generation.
 
-**build depth practice.**
+**Build depth practice.**
 
 1. Fail before commit, after commit, and between delivery and apply acknowledgement. Keep the operation key and inspect result, outbox and projection separately.
 2. Introduce a missing sequence and show why advancing the watermark by hand is unsafe.
@@ -106,7 +113,7 @@ python3 courses/staff-ai-system-design/stages/07-reliability-consistency/labs/te
 
 The membership primary is unavailable, but the replica says Alice was allowed five minutes ago. May the app use that value to keep its success rate high?
 
-<details><summary>Answer before revealing</summary><p>No. This protected path requires current authority within its declared freshness contract. A stale allow cannot replace it. Report the authority failure without restricted disclosure. Fix the availability architecture without quietly changing the security guarantee.</p></details>
+<details><summary>Reveal after answering</summary><p>No. This protected path requires current authority within its declared freshness contract. A stale allow cannot replace it. Report the authority failure without restricted disclosure. Fix the availability architecture without quietly changing the security guarantee.</p></details>
 
 ## Key Takeaways
 

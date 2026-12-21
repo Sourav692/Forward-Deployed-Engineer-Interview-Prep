@@ -7,11 +7,11 @@ This is an educational design for a hypothetical customer. Every workload, laten
 
 Before this lesson, read the [T18.1 overview](../enterprise-overview/enterprise-overview-understand-the-problem.md) for the complete customer journey and target architecture. Then return here to build the first saved-draft path.
 
-**In this part** you will:
+**In this part:**
 
-- turn Alice's request into five promises and seven testable requirements
-- see which six topics this stage teaches, and at what depth
-- watch the obvious design break, and fix it by moving one boundary
+- Turn Alice's request into five promises and seven testable requirements.
+- See which six topics this stage teaches, and at what depth.
+- Watch the obvious design break, and fix it by moving one boundary.
 
 ## 1. Before This Stage
 
@@ -23,7 +23,7 @@ flowchart LR
     R --> N[No API, model adapter, or request store exists]
 ```
 
-Before diagram. Text alternative: Alice has a requirement; the platform has no implemented components.
+Before diagram. Text alternative: Alice has a requirement. The platform has no implemented components.
 
 The smallest useful outcome has four properties:
 
@@ -40,11 +40,11 @@ Each moment in Alice's workflow maps to one engineering idea. Learn the conseque
 
 | Supplier-email moment | Name for the idea | Guarantee and limit |
 | --- | --- | --- |
-| Alice proves which account she uses; Bob still cannot open her saved draft | Authentication identifies the caller; authorisation checks access | Trusted code checks tenant and user on every history read; model text cannot grant access |
-| Alice is willing to wait about five seconds for a saved draft | Service-level objective (SLO) | A measured target for a defined request population; a fast example does not prove it |
-| Saving the answer and its completed label must agree | Database transaction | Local changes commit together or roll back; the separate provider is not inside that transaction |
-| Alice double-clicks Submit after a network pause | Idempotency | Reusing the same scoped key can return the existing result; it does not guarantee one provider execution after every possible crash |
-| Alice sees "saved" and expects to reopen the answer | Acknowledgement boundary | Report completion after the answer commit; partial or unsaved text is not a completed saved draft |
+| Alice proves which account she uses. Bob still cannot open her saved draft | Authentication identifies the caller. Authorisation checks access | Trusted code checks tenant and user on every history read. Model text cannot grant access |
+| Alice is willing to wait about five seconds for a saved draft | Service-level objective (SLO) | A measured target for a defined request population. A fast example does not prove it |
+| Saving the answer and its completed label must agree | Database transaction | Local changes commit together or roll back. The separate provider is not inside that transaction |
+| Alice double-clicks Submit after a network pause | Idempotency | Reusing the same scoped key can return the existing result. It does not guarantee one provider execution after every possible crash |
+| Alice sees "saved" and expects to reopen the answer | Acknowledgement boundary | Report completion after the answer commit. Partial or unsaved text is not a completed saved draft |
 
 **The five-second target** is a proposed SLO, not something this lesson has proved. It rests on four measurements:
 
@@ -59,11 +59,11 @@ The requirements turn the five moments into testable criteria:
 | --- | --- | --- |
 | Draft from supplied text | One authenticated POST returns an answer and request ID | Synchronous API with a model adapter |
 | Reopen a draft | A committed completed answer can be read by its owner | Durable relational request history |
-| Isolate history | Tenant B cannot list or fetch Tenant A requests | Trusted tenant/user predicates on every read |
+| Isolate history | Tenant B cannot list or fetch Tenant A requests | Trusted tenant and user predicates on every read |
 | Stay responsive | Healthy pilot p95 below five seconds | Deadline hierarchy and measured latency breakdown |
 | Bound spending | Expected 1,200 input and at most 300 output tokens | Provider token limits and usage counters in the real integration |
-| Protect supplied text | Only approved non-sensitive pilot text; credentials stay on server | Explicit provider boundary, no prompt/token logging |
-| Retain briefly | Proposed 30-day history policy | Deletion/backup policy must be implemented before a real pilot |
+| Protect supplied text | Only approved non-sensitive pilot text. Credentials stay on server | Explicit provider boundary, no prompt or token logging |
+| Retain briefly | Proposed 30-day history policy | Deletion and backup policy must be implemented before a real pilot |
 
 **The scope.** One active pilot user sends 200 requests during an eight-hour workday, with a brief peak of 0.5 requests per second. Tenant B is a negative-test fixture, not a second launched customer. Before a real pilot, confirm demand, how the provider handles text, the deployment region and identity requirements.
 
@@ -71,30 +71,30 @@ The requirements turn the five moments into testable criteria:
 
 ## 3. What This Module Covers
 
-Each topic has a target depth. **build depth** means you can explain it, choose between designs, build a representative slice, observe its failure and mitigate it. **design depth** means you can explain it, place it in the architecture and complete a small design exercise.
+Each topic has a target depth. **Build depth** means you can explain it, choose between designs, build a representative slice, observe its failure and mitigate it. **Design depth** means you can explain it, place it in the architecture and complete a small design exercise. **Explain depth** and **Awareness depth** are defined in the [T18.1 reading guide](../enterprise-overview/enterprise-overview-understand-the-problem.md#lesson-how-to-read-this-course).
 
 | Topic | Depth | What you should be able to do |
 | --- | --- | --- |
 | Requirements and architecture methodology | Build depth | Turn user outcomes into boundaries, alternatives, and failure tests |
 | Estimation and capacity planning | Build depth | Compute demand and identify which limit the units describe |
 | Networking fundamentals | Design depth | Locate DNS, connection, TLS, and HTTP failures on the path |
-| APIs and streaming protocols | Build depth | Build/debug a request contract and defend JSON versus streaming |
+| APIs and streaming protocols | Build depth | Build and debug a request contract and defend JSON versus streaming |
 | Database architecture | Design depth | Explain keys, indexes, transactions, and the external-call gap |
 | End-to-end AI application design | Build depth | Implement the representative auth-to-model-to-history slice |
 
-Learner mastery still needs the exit gates. T18.2 revisits no modules.
+These six topics are everything T18.2 teaches. A row marked taught describes the lesson and its exercises, and learner mastery still needs the exit gates. T18.2 revisits no earlier topics.
 
 Nearby concepts appear only as context here:
 
 | Module | Treatment here | Where it is taught |
 | --- | --- | --- |
-| Design documentation and communication | Context only: use an ADR, without teaching a documentation portfolio | T18.13, build depth |
-| Gateway and service communication | Context only: name an ingress role; do not teach service-to-service architecture | T18.7, build depth |
+| Design documentation and communication | Context only: use an architecture decision record (ADR), without teaching a documentation portfolio | T18.13, build depth |
+| Gateway and service communication | Context only: name an ingress role. Do not teach service-to-service architecture | T18.7, build depth |
 | Identity and access control | Context only: trusted caller scope and fixture checks | T18.7, build depth |
 | Background execution systems | Deferred: no durable jobs or worker recovery | T18.3, build depth |
 | Document ingestion and indexing | Deferred: supplied text only, no internal knowledge pipeline | T18.4, build depth |
 
-You need to read basic Python, JSON, SQL and HTTP. Stop at the MVP boundary: retrieval, durable workers, caches, Kubernetes, GPU hosting and tenant scheduling wait until a requirement motivates them.
+Estimated study time: seven to nine hours. You need to read basic Python, JSON, SQL and HTTP. Stop at the MVP boundary: retrieval, durable workers, caches, Kubernetes, GPU hosting and tenant scheduling wait until a requirement motivates them.
 
 ## 4. First Walk Through the Failure
 

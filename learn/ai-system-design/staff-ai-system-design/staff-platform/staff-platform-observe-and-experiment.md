@@ -49,11 +49,11 @@ Migration sequence. CAS prevents stale metadata updates. It does not stop an unf
 
 | Step | Responsible component and input | Output and possible failure |
 | --- | --- | --- |
-| Propose | Regional migration controller receives manifest and key | Durable proposed record in the tenant region; invalid scope, region or bundle rejects |
-| Compare | Shadow runner receives eligible read-only examples | Evidence appended with its baseline route and generation; side-effectful work is forbidden |
-| Review | App and platform owners inspect evidence and current eligibility | Pilot decision; low sample, any mismatch or stale evidence blocks |
-| Cut over | Cell route authority receives the signed generation, checks current eligibility in its authority store, and holds the expected generation | CAS to the new generation with a history row; an unsigned, older or ineligible generation, or a stale CAS, rejects |
-| Observe | Regional runtime serves existing stable operations | Customer outcome evidence; old uncertain calls are not replayed |
+| Propose | Regional migration controller receives manifest and key | Durable proposed record in the tenant region. An invalid scope, region or bundle is rejected |
+| Compare | Shadow runner receives eligible read-only examples | Evidence appended with its baseline route and generation. Side-effectful work is forbidden |
+| Review | App and platform owners inspect evidence and current eligibility | Pilot decision. A low sample, any mismatch or stale evidence blocks |
+| Cut over | Cell route authority receives the signed generation, checks current eligibility in its authority store, and holds the expected generation | CAS to the new generation with a history row. An unsigned, older or ineligible generation, or a stale CAS, is rejected |
+| Observe | Regional runtime serves existing stable operations | Customer outcome evidence. Old uncertain calls are not replayed |
 | Roll back | Operator verifies the previous route is still eligible | New local generation N+2 carrying the previous route, with actor and reason, or an explicit block |
 
 ## Migrate in Phases With Reversal Evidence
@@ -64,8 +64,8 @@ Migration sequence. CAS prevents stale metadata updates. It does not stop an unf
 | Week 2: validate manifests and generate plans | Platform team | Invalid scope, region, model and quota requests reject | Keep existing runtime authoritative |
 | Week 3: shadow eligible read-only supplier flows | App owner plus security | Bounded test population, no business effects, critical slices match | Stop shadow and keep the evidence |
 | Week 4: one app pilot in one approved cell | Release owner and SRE | Current eligibility, capacity and rollback rehearsal | Roll back by a new generation if the old route is eligible |
-| Months 2 to 6: expand cohorts while old paths stay live | App leads and platform owner | Outcome and cost agreement, no unresolved unknown effects | Pause adoption; keep original IDs and data |
-| After the last cohort: retire duplicated paths | Platform owner | No traffic on old scripts for one reversal window | Retirement clears the rollback pointer; going back needs a fresh, gated change |
+| Months 2 to 6: expand cohorts while old paths stay live | App leads and platform owner | Outcome and cost agreement, no unresolved unknown effects | Pause adoption. Keep original IDs and data |
+| After the last cohort: retire duplicated paths | Platform owner | No traffic on old scripts for one reversal window | Retirement clears the rollback pointer. Going back needs a fresh, gated change |
 
 **Strangler migration.** Route selected new work through the new contract while the old path serves the rest. Keep one authoritative writer and stable operation IDs. Avoid dual writes to two independent result stores, where one can commit while the other fails. An outbox plus a replayable projection is safer where eventual views suffice.
 
@@ -85,7 +85,7 @@ Inputs, over three years without discounting:
 
 - **Common serving:** $20,000 a month in both options.
 - **Duplicated work:** four teams at 30 hours a month each, at a loaded planning rate of $100 an hour: 120 × $100 = $12,000 a month.
-- **Shared platform:** 50 hours a month of operations plus 20 of adoption support, $7,000, plus $1,000 of control-plane infrastructure: $8,000 a month.
+- **Shared platform:** 50 hours a month of operations plus 20 of adoption support, 70 × $100 = $7,000, plus $1,000 of control-plane infrastructure: $8,000 a month.
 - **Saving once the old paths retire:** $12,000 − $8,000 = $4,000 a month.
 - **Migration:** 600 one-time hours, $60,000.
 
@@ -114,7 +114,7 @@ Per-cohort retirement dates, which shorten the overlap, are the strongest lever.
 
 [ADR-012](../architecture-decisions/adr-012-versioned-regional-platform-contracts.md) records the no-overlap figures of 15 months and $84,000. Because accepted ADRs are immutable, [ADR-013](../architecture-decisions/adr-013-regional-authority-and-route-generations.md) records the dual-run figures and ADR-012 carries an amendment note.
 
-**Go deeper:** [Baselines, value and ROI](/learn/forward-deployed/scoping-an-fde-project/baselines-value-and-roi) practises return and payback (its word for break-even) with stated assumptions, and shows how the result moves with volume.
+**Go deeper:** [Baselines, value and ROI](/learn/forward-deployed/scoping-an-fde-project/baselines-value-and-roi) practises return on investment (ROI) and payback period with stated assumptions, and finds the break-even volume, where this stage's break-even is a month.
 
 ## Lab: Is Migration Economically Reversible?
 

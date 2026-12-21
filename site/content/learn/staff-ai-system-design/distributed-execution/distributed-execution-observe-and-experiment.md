@@ -42,10 +42,10 @@ Sequence diagram. Acceptance commits before `202`, and completion is a later eve
 
 | Step     | Input and responsible component                 | Output and possible failure                                            |
 | -------- | ----------------------------------------------- | ---------------------------------------------------------------------- |
-| Accept   | API receives trusted scope, key, and payload    | Queue row commits; unavailable DB means no acceptance success          |
-| Claim    | Worker asks durable Queue for eligible work     | Epoch and lease commit; racing worker gets no active duplicate claim   |
-| Execute  | Worker reads immutable input and budgets        | Bounded checkpoint or tool result; unsafe external ambiguity is preserved |
-| Recover  | Queue examines expiry and external-start marker | Pure work may redeliver; started external work becomes unknown         |
+| Accept   | API receives trusted scope, key, and payload    | Queue row commits. Unavailable DB means no acceptance success          |
+| Claim    | Worker asks durable Queue for eligible work     | Epoch and lease commit. Racing worker gets no active duplicate claim   |
+| Execute  | Worker reads immutable input and budgets        | Bounded checkpoint or tool result. Unsafe external ambiguity is preserved |
+| Recover  | Queue examines expiry and external-start marker | Pure work may redeliver. Started external work becomes unknown         |
 | Complete | Worker submits result with current epoch        | Completed commit or rejection of stale or expired authority            |
 | Inspect  | API reads scoped job state                      | Saved output or explicit queued, leased, dead or unknown state         |
 
@@ -70,10 +70,10 @@ Open the [lease experiment](/labs/system-design/02_distributed_execution/lab.htm
 
 | Case              | Lease | Failure position            | Expected result                                                               |
 | ----------------- | ----- | --------------------------- | ----------------------------------------------------------------------------- |
-| Healthy           | 10 s  | None                        | Completed; no replacement attempt                                             |
-| Recoverable crash | 10 s  | Before an external effect   | Earliest replacement at 10 s; pure work redelivers; stale completion rejected |
-| Longer lease      | 30 s  | Before an external effect   | Earliest replacement at 30 s; slower failure recovery                         |
-| Ambiguous call    | 10 s  | After external-start marker | Unknown; no new worker attempt authorised automatically                       |
+| Healthy           | 10 s  | None                        | Completed. No replacement attempt                                             |
+| Recoverable crash | 10 s  | Before an external effect   | Earliest replacement at 10 s. Pure work redelivers. Stale completion rejected |
+| Longer lease      | 30 s  | Before an external effect   | Earliest replacement at 30 s. Slower failure recovery                         |
+| Ambiguous call    | 10 s  | After external-start marker | Unknown. No new worker attempt authorised automatically                       |
 
 A shorter lease recovers faster but can cause false takeovers during pauses. A real worker that outlives its lease needs a bounded heartbeat, a periodic lease renewal. This slice instead rejects expired completions and uses logical-clock experiments. The epoch protects state writes, not duplicate billing.
 
@@ -100,7 +100,7 @@ The tests use real SQLite commits in a temporary database with a simulated clock
 
 A model call started, its worker stopped answering, and its lease expired. May the replacement call the model immediately?
 
-<details><summary>Answer before revealing</summary><p>No. A timeout or dead worker does not prove the provider stopped. The job enters unknown and requires reconciliation. Automatic redelivery is appropriate only for the defined safe portion of this exercise. An epoch fences local writes, not remote execution.</p></details>
+<details><summary>Reveal after answering</summary><p>No. A timeout or dead worker does not prove the provider stopped. The job enters unknown and requires reconciliation. Automatic redelivery is appropriate only for the defined safe portion of this exercise. An epoch fences local writes, not remote execution.</p></details>
 
 ## Key Takeaways
 

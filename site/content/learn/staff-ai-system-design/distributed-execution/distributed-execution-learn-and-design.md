@@ -22,26 +22,26 @@ Keep public error codes bounded: invalid input `400`, unauthenticated `401`, con
 
 **One row, no gap.** Here the job record is also the queue row, so nothing can fall between saving and publishing a job. A later broker would need an **outbox**: the job transaction also records the message, and a publisher sends it afterwards, safe to repeat. A database commit never confirms broker delivery.
 
-**Go deeper:** [Idempotent Writes and Long-running Jobs](/learn/engineering-foundations/apis-and-backend/idempotent-writes-and-long-running-jobs) covers jobs that outlive a request, polling and idempotency keys. It lets an in-progress key expire and be retried. This stage instead holds a job that started an external call as unknown.
+**Go deeper:** [Idempotent Writes and Long-running Jobs](/learn/engineering-foundations/apis-and-backend/idempotent-writes-and-long-running-jobs) covers jobs that outlive a request, polling and idempotency keys. Unlike this stage, it lets an expired in-progress key be retried.
 
 ## Alternatives and Operational Cost
 
 | Design                                                  | When it wins                                     | Failure or cost                                                       | Choice                                             |
 | ------------------------------------------------------- | ------------------------------------------------ | --------------------------------------------------------------------- | -------------------------------------------------- |
-| Thread or asynchronous coroutine inside web process     | Short overlapping network waits within a request | Restart loses unsaved work; no durable ownership                      | Not the durable job mechanism                      |
+| Thread or asynchronous coroutine inside web process     | Short overlapping network waits within a request | Restart loses unsaved work. No durable ownership                      | Not the durable job mechanism                      |
 | SQLite job table, separate worker processes on one host | Small pilot with low claim and write rate        | Serial writer, polling load, shared host failure domain               | Choose for the representative slice                |
-| Durable broker plus relational job state                | Independent worker fleet and delivery controls   | Two persistence boundaries; publication and acknowledgement recovery  | Credible next deployment choice, not required here |
-| Append-only event log                                   | Independent consumers need replayable history    | Retention, offsets, partition ordering, and consumer state to operate | Defer; this workload needs work distribution first |
+| Durable broker plus relational job state                | Independent worker fleet and delivery controls   | Two persistence boundaries. Publication and acknowledgement recovery  | Credible next deployment choice, not required here |
+| Append-only event log                                   | Independent consumers need replayable history    | Retention, offsets, partition ordering, and consumer state to operate | Defer. This workload needs work distribution first |
 
-**Queue or log.** A queue hands each job to one of several consumers. A replayable log keeps an ordered history, within each partition, that independent consumers read at their own position. Neither grants end-to-end exactly-once effects. Publisher confirmation covers publication, and consumer acknowledgement covers delivery handling, separate boundaries in [RabbitMQ's acknowledgement documentation](https://www.rabbitmq.com/docs/confirms). Our local queue's acknowledgement is the committed terminal state.
+**Queue or log.** A queue hands each job to one of several consumers. A replayable log keeps an ordered history, within each partition, that independent consumers read at their own position. Neither grants end-to-end exactly-once effects. Publisher confirmation covers publication. Consumer acknowledgement covers delivery handling. [RabbitMQ's acknowledgement documentation](https://www.rabbitmq.com/docs/confirms) treats them as separate boundaries. Our local queue's acknowledgement is the committed terminal state.
 
-**Overlap is not durability.** Async functions and threads overlap waiting I/O but own nothing durably. Processes add CPU cores, so profile CPU-heavy parsing as process work, yet all still share one database, provider quota and memory limit. Never hold a write transaction open for a 20-second task.
+**Overlap is not durability.** Async functions and threads overlap waiting I/O but own nothing durably. Separate processes can use more CPU cores, so run CPU-heavy parsing as process work. They may still contend on the same database, provider quota and host memory. For provider waits, more concurrency helps only while those limits allow. Never hold a write transaction open for a 20-second task.
 
-**Go deeper:** [Queues, Topics and Acknowledgements](/learn/engineering-foundations/distributed-systems-essentials/queues-topics-and-acknowledgements) explains when to acknowledge and what each delivery guarantee means. Its exactly-once effect covers writes in your own database, not an external model call. [Keeping a Message Pipeline Healthy](/learn/engineering-foundations/distributed-systems-essentials/keeping-a-message-pipeline-healthy) covers the log's partition ordering and replay.
+**Go deeper:** [Queues, Topics and Acknowledgements](/learn/engineering-foundations/distributed-systems-essentials/queues-topics-and-acknowledgements) explains when to acknowledge and what each delivery guarantee means. Its exactly-once effect covers writes in your own database, not an external model call. [Keeping a Message Pipeline Healthy](/learn/engineering-foundations/distributed-systems-essentials/keeping-a-message-pipeline-healthy) covers per-entity ordering by partition key and safe dead-letter replay.
 
 ## Claim, Lease, and Completion
 
-**Revisit: database transactions (6.1).** [T18.2](/learn/staff-ai-system-design/mvp/mvp-understand-the-problem) kept each transaction short and the model call outside it. Here the claim and the completion are each one short transaction, with the 20-second work between them.
+**Revisit: database transactions.** [T18.2](/learn/staff-ai-system-design/mvp/mvp-understand-the-problem) kept each transaction short and the model call outside it. Here the claim and the completion are each one short transaction, with the 20-second work between them.
 
 `claim(now)` runs one short transaction:
 
@@ -74,7 +74,7 @@ After diagram. API and worker roles are separate on one host-local SQLite store.
 
 Should a worker acknowledge (remove) a delivery before saving its output?
 
-<details><summary>Answer before revealing</summary><p>No. A crash after removal but before result commit can lose the result and the recovery signal. Commit the durable result first. If delivery acknowledgement can then be lost, redelivery must recognise the saved completion and avoid repeating work.</p></details>
+<details><summary>Reveal after answering</summary><p>No. A crash after removal but before result commit can lose the result and the recovery signal. Commit the durable result first. If delivery acknowledgement can then be lost, redelivery must recognise the saved completion and avoid repeating work.</p></details>
 
 ## The Bounded Agent Workflow
 

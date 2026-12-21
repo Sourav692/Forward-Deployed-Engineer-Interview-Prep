@@ -3,7 +3,7 @@
 
 Alice's supplier-policy workflow now serves a hypothetical wider enterprise rollout. The service must handle an illustrative 100 requests/second peak and still keep saved history, durable jobs and current permission-filtered evidence. App replicas help only if they share the right state, and only if the database and provider can carry the extra demand.
 
-This lesson models capacity and tests cache and history correctness locally. It does not deploy a load balancer, managed database, cluster or autoscaler. All service times, query budgets, hit rates and provider capacities are authored assumptions. Estimated time: six to eight hours.
+This lesson models capacity and tests cache and history correctness locally. It does not deploy a load balancer, managed database, cluster or autoscaler. All service times, query budgets, hit rates and provider capacities are authored assumptions. Estimated study time: six to eight hours.
 
 **In this part:**
 
@@ -14,7 +14,7 @@ This lesson models capacity and tests cache and history correctness locally. It 
 
 ## Preserve the Retrieval Contract
 
-**What you need from earlier stages.** [T18.2](../mvp/mvp-understand-the-problem.md) set the saved-answer contract: one request path, a scoped idempotency key, fixed status codes and success only after the answer commits (modules 1.1, 7.1 and 2.2). It also split capacity into request rate, concurrency and tokens (1.2). T18.3 added durable jobs and worker epochs. [T18.4](../enterprise-knowledge/enterprise-knowledge-understand-the-problem.md) added versioned ingestion, current and tombstone metadata, trusted permission checks and exact passage citations (8.2). [Its snapshot](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/staff-ai-system-design/stages/03-enterprise-knowledge/architecture-after.md) is the actual before-state, and all of it stays, including the model adapter and the metadata-only Telemetry contract.
+**What you need from earlier stages.** [T18.2](../mvp/mvp-understand-the-problem.md) set the saved-answer contract: one request path, a scoped idempotency key, fixed status codes and success only after the answer commits. It also split capacity into request rate, concurrency and tokens. [T18.3](../distributed-execution/distributed-execution-understand-the-problem.md) added durable jobs and worker epochs. [T18.4](../enterprise-knowledge/enterprise-knowledge-understand-the-problem.md) added versioned ingestion, current and tombstone metadata, trusted permission checks and exact passage citations. [Its snapshot](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/staff-ai-system-design/stages/03-enterprise-knowledge/architecture-after.md) is the actual before-state, and all of it stays, including the model adapter and the metadata-only Telemetry contract.
 
 What changes now for those revisited modules:
 
@@ -30,7 +30,7 @@ flowchart TD
  A --> M[Hosted-model adapter boundary]
 ```
 
-Before diagram. One application host owns the local prototype state. The Queue/Workers and source ingestion remain, but they do not add interactive app capacity.
+Before diagram. One application host owns the local prototype state. The Queue, Workers and source ingestion remain, but they do not add interactive app capacity.
 
 ## The New Failure and Its Symptoms
 
@@ -53,14 +53,16 @@ Before diagram. One application host owns the local prototype state. The Queue/W
 | Module | Treatment | Depth and application here |
 | --- | --- | --- |
 | Caching systems | Taught here | Design depth: key scope, immutable version, TTL, bounded LRU eviction, live policy and outage exercise |
-| Scaling and traffic engineering | Taught here | Build depth: load path, capacity budgets, replicas, health/warmup/drain, autoscaling and failure tests |
-| Requirements and architecture methodology | Revisited from T18.2 | Build depth: change the workload and preserve the saved-answer/security contract |
-| Estimation and capacity planning | Revisited from T18.2 | Build depth: find the minimum app/DB/provider budget rather than repeat the basic units tutorial |
-| APIs and streaming protocols | Revisited from T18.2 | Build depth: preserve key/status/commit semantics across instances and retry paths |
+| Scaling and traffic engineering | Taught here | Build depth: load path, capacity budgets, replicas, health, warmup and drain, autoscaling and failure tests |
+| Requirements and architecture methodology | Revisited from T18.2 | Build depth: change the workload and preserve the saved-answer and security contract |
+| Estimation and capacity planning | Revisited from T18.2 | Build depth: find the minimum app, DB and provider budget rather than repeat the basic units tutorial |
+| APIs and streaming protocols | Revisited from T18.2 | Build depth: preserve key, status and commit semantics across instances and retry paths |
 | End-to-end AI application design | Revisited from T18.2 | Build depth: shared state and provider boundaries across replicas |
 | Search architecture | Revisited from T18.4 | Build depth: cache only what current retrieval authority can safely validate |
-| Rate limiting and admission control | Context only | T18.6, Build depth: identify unserved demand now; design fair rejection next |
+| Rate limiting and admission control | Context only | T18.6, Build depth: identify unserved demand now. Design fair rejection next |
 | Container and orchestration architecture | Deferred | T18.10, Design depth: no Kubernetes implementation needed to reason about a replica |
+
+Terms in this table are explained in Part 2.
 
 By the end you can keep history correct across app instances, choose a safe cache scope, prove that warm hits respect changes, find the limiting budget, and plan warmup and draining without inventing measured throughput.
 

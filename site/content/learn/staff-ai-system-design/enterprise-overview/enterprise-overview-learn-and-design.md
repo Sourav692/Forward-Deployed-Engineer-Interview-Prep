@@ -57,6 +57,8 @@ flowchart TB
 
 Target diagram. Text alternative: a request passes identity, policy and admission, gathers authorised evidence, calls an approved model through Model Gateway, and commits its result. Ingestion keeps versioned sources and index current. Evaluation and optional training supply approved releases. Platform control configures eligible regions. A hosted provider is an external boundary needing its own geography and handling checks.
 
+**Unknown outcomes are held.** This course retries automatically only failures known to have happened before the call ran. A call with an unknown outcome is held for reconciliation, and only a confirmed failure may run again, under the same operation key.
+
 The [offline architecture map](/labs/system-design/00_enterprise_overview/map.html#target-map) highlights each stage's roles and works without JavaScript.
 
 ```lab
@@ -64,26 +66,26 @@ src: /labs/system-design/00_enterprise_overview/map.html
 title: Enterprise use case and target architecture: architecture map
 ```
 
-**Go deeper:** [Enterprise AI Assistant: Integration Layers at Scale](/learn/ai-systems-design/classic-ai-designs/enterprise-ai-assistant-integration-layers-at-scale) walks one request through a similar assistant, identity first. [What a Model Gateway Owns](/learn/production-ai/scaling-and-reliability/what-a-model-gateway-owns) lists the gateway's duties. Its retries and fallback apply only before a call may have run: this course never retries or switches model after an unknown outcome.
+**Go deeper:** [Enterprise AI Assistant: Integration Layers at Scale](/learn/ai-systems-design/classic-ai-designs/enterprise-ai-assistant-integration-layers-at-scale) walks one request through a similar assistant, identity first. [What a Model Gateway Owns](/learn/production-ai/scaling-and-reliability/what-a-model-gateway-owns) lists the gateway's duties. Its resilience controls retry timeouts and fall back to another model, which this course does not do after an unknown outcome.
 
 ## What Each Boundary Is Responsible For
 
 | Boundary | Components | Why it exists and what it must not claim |
 | --- | --- | --- |
-| Identity and ingress | Client, API Gateway, Identity/Policy Service | Verify the caller and trusted tenant scope; a claimed tenant header or prompt is insufficient |
-| Admission and execution | Bounded admission, fair scheduler, AI App Service | Protect finite request, token and slot capacity and execute the task; more app replicas do not remove downstream limits |
+| Identity and ingress | Client, API Gateway, Identity/Policy Service | Verify the caller and trusted tenant scope. A claimed tenant header or prompt is insufficient |
+| Admission and execution | Bounded admission, fair scheduler, AI App Service | Protect finite request, token and slot capacity and execute the task. More app replicas do not remove downstream limits |
 | Enterprise evidence | Document Ingestion, Queue, Workers, source objects, Metadata DB, Search Index, immutable cache | Turn source changes into retrievable passages while checking current versions, deletion, and access before disclosure |
-| Model execution | Model Gateway, approved hosted adapter, optional self-hosted engine and GPU Pool | Resolve an approved compatible route and bounded request; spare GPUs do not authorise retrying unknown remote work |
-| Durable outcomes | Operation records, saved results and history, job state | Persist identity and known completion; missing or processing state does not prove that an external call never happened |
-| Quality and model lifecycle | Evaluation Service, release bundle, dataset versions, Fine-Tuning Jobs, Model Registry | Bind evidence to a specific candidate; successful training is not deployment approval |
-| Operations | Audit, Telemetry, usage evidence | Trace decisions, detect failures, and reconcile spend; raw confidential prompts do not belong in unrestricted logs |
-| Platform and regions | Versioned app manifests, placement policy, regional cells, migration controller | Reuse contracts and constrain placement and cutover; historical configuration is not current authorisation |
+| Model execution | Model Gateway, approved hosted adapter, optional self-hosted engine and GPU Pool | Resolve an approved compatible route and bounded request. Spare GPUs do not authorise retrying unknown remote work |
+| Durable outcomes | Operation records, saved results and history, job state | Persist identity and known completion. Missing or processing state does not prove that an external call never happened |
+| Quality and model lifecycle | Evaluation Service, release bundle, dataset versions, Fine-Tuning Jobs, Model Registry | Bind evidence to a specific candidate. Successful training is not deployment approval |
+| Operations | Audit, Telemetry, usage evidence | Trace decisions, detect failures, and reconcile spend. Raw confidential prompts do not belong in unrestricted logs |
+| Platform and regions | Versioned app manifests, placement policy, regional cells, migration controller | Reuse contracts and constrain placement and cutover. Historical configuration is not current authorisation |
 
 **One database, several boxes.** The Metadata DB is the logical relational authority. History and policy are drawn apart to show different guarantees, not separate databases. Durable jobs can start as a database-backed queue.
 
 ## Regions and Trust Boundaries
 
-To **fence** the old writer is to stop it, provably, from writing again before a new writer takes over:
+Each region has one **writer**, the copy allowed to accept changes. Before the EU secondary takes over, the old writer must be **fenced**: provably stopped from writing again. The diagram shows where that check sits.
 
 ```mermaid
 flowchart LR
@@ -93,7 +95,7 @@ flowchart LR
  S --> G[Promotion gate: fence, current policy, audit, artifacts, lag and capacity]
 ```
 
-Regional diagram. Text alternative: A and B use EU cells, C its US cell. The EU secondary becomes a writer only after exclusive ownership and current eligibility are verified. Asynchronous copies can lose acknowledged operation evidence within the assumed recovery window, and a missing copied row does not permit blind redispatch.
+Regional diagram. Text alternative: A and B use EU cells, C its US cell. A trusted placement directory holds only opaque placement data and copies no A or B prompts or documents into the US cell. The EU secondary becomes a writer only after exclusive ownership and current eligibility are verified. Copies are asynchronous, so recent acknowledged work can be missing after a switch, within the assumed recovery window. A missing row does not prove the work never ran, so the platform must not send it again blindly.
 
 ## Checkpoint: Does the Model Decide Access?
 
@@ -106,7 +108,7 @@ No. Trusted retrieval and current policy must stop the restricted content before
 
 </details>
 
-**Go deeper:** [Why Access Control Shapes Enterprise RAG](/learn/production-ai/enterprise-rag-in-production/why-access-control-shapes-enterprise-rag) shows why filtering after retrieval fails. [Policy Lives Outside the Prompt](/learn/production-ai/security-tenancy-prompt-injection/policy-lives-outside-the-prompt) explains why the model must never enforce access rules.
+**Go deeper:** [Why Access Control Shapes Enterprise RAG](/learn/production-ai/enterprise-rag-in-production/why-access-control-shapes-enterprise-rag) shows why filtering after retrieval fails.
 
 ## Key Takeaways
 

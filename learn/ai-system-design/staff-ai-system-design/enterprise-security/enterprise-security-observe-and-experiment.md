@@ -42,18 +42,26 @@ Sequence diagram. Audit must commit before disclosure. It does not prove the ext
 
 | Step | Owner and input | Output and possible failure |
 | --- | --- | --- |
-| Verify | Gateway validates signed identity for this audience | Principal or rejection; a decoded payload/header is not enough |
-| Bind | Identity/Policy maps subject to active tenant membership | Trusted scope and epoch; caller tenant claims cannot replace it |
-| Govern | Policy authority checks freshness/action | Current decision or fail-closed denial; source observation lag still matters |
-| Resolve | Retrieval reloads current permitted source text | Exact cited passages; revoked/deleted/stale/forged hits drop |
-| Audit | Protected sink commits metadata decision/references | Acknowledged record before disclosure; write failure blocks output |
-| Egress | Trusted adapter checks provider and secret reference | Approved context path only; model text cannot widen capability |
+| Verify | Gateway validates signed identity for this audience | Principal or rejection. A decoded payload or header is not enough |
+| Bind | Identity/Policy maps subject to active tenant membership | Trusted scope and epoch. Caller tenant claims cannot replace it |
+| Govern | Policy authority checks freshness and action | Current decision or fail-closed denial. Source observation lag still matters |
+| Resolve | Retrieval reloads current permitted source text | Exact cited passages. Revoked, deleted, stale or forged hits drop |
+| Audit | Protected sink commits decision metadata and references | Acknowledged record before disclosure. A write failure blocks output |
+| Egress | Trusted adapter checks provider and secret reference | Approved context path only. Model text cannot widen capability |
 
 ## Quantify Freshness and Audit Cost
 
-**Revocation delay adds up.** Assume source permission polling can lag 20 seconds, local publication adds five seconds, and a membership snapshot may be reused for 30 seconds without an independent current-source recheck. A crude worst case for observation plus reuse can approach 55 seconds, not 30. That assumes the steps run one after another. Overlapping work or a live source authority changes it. Test real timestamps before promising a revocation service objective.
+**Revocation delay adds up.** Assume these illustrative delays:
 
-**Audit storage.** At an assumed 100 protected retrievals/second and a 400-byte audit event, raw event payload is `100 × 400 × 86,400 = 3.456 billion bytes/day`, about 3.22 GiB before indexes, replicas and retention overhead. A 30-day raw window is about 96.6 GiB. Logging full prompts for incident visibility would enlarge both storage and sensitive-data exposure.
+| Delay | Assumed worst case |
+| --- | --- |
+| Source permission polling lag | 20 seconds |
+| Local publication | five seconds |
+| Membership snapshot reuse without an independent current-source recheck | 30 seconds |
+
+A crude worst case for observation plus reuse can approach 55 seconds, not the 30-second policy age alone. That assumes the steps run one after another. Overlapping work or a live source authority changes it. Test real timestamps before promising a revocation service objective.
+
+**Audit storage.** At an assumed 100 protected retrievals/second and a 400-byte audit event, raw event payload is `100 × 400 × 86,400 = 3.456 billion bytes/day`, about 3.22 GiB before indexes, replicas and retention overhead. A 30-day raw window is about 96.6 GiB. Do not log full prompts for incident visibility: that would enlarge both storage and sensitive-data exposure.
 
 **Latency and availability.** If identity, policy and audit add an illustrative 2 ms, 5 ms and 3 ms on a sequential local path, they contribute 10 ms. These are assumed worksheet values, not measured overhead, and tail latency and authority availability need real measurement. Audit-before-disclosure makes audit availability part of this route's availability. A durable outbox is a possible alternative only with a defined acknowledgement and retention contract.
 
@@ -61,14 +69,14 @@ Sequence diagram. Audit must commit before disclosure. It does not prove the ext
 
 ## Lab: Identity and Policy Are Independent Gates
 
-Open the [identity/freshness experiment](/labs/system-design/06_enterprise_security/lab.html#lab). One control picks valid or invalid identity, and another sets policy age from 0 to 60 seconds. The toy policy expires at age 30 exactly. It assumes the document is current and readable and audit succeeds. The Python tests cover the other cases.
+Open the [identity and freshness experiment](/labs/system-design/06_enterprise_security/lab.html#lab). One control picks valid or invalid identity, and another sets policy age from 0 to 60 seconds. The toy policy expires at age 30 exactly. It assumes the document is current and readable and audit succeeds. The Python tests cover the other cases.
 
 | Case | Inputs | Expected result |
 | --- | --- | --- |
-| Valid current | Valid identity, policy age 0 | One permitted passage; durable decision required |
-| Identity rejected | Invalid identity, policy age 0 | No context; authentication rejection, no model call |
-| Policy boundary | Valid identity, age 30 | No context; stale policy denied |
-| Old policy | Valid identity, age 60 | Same denial; a valid signature does not refresh membership |
+| Valid current | Valid identity, policy age 0 | One permitted passage. Durable decision required |
+| Identity rejected | Invalid identity, policy age 0 | No context. Authentication rejection, no model call |
+| Policy boundary | Valid identity, age 30 | No context. Stale policy denied |
+| Old policy | Valid identity, age 60 | Same denial. A valid signature does not refresh membership |
 
 The experiment shows independent gates. It does not verify corporate token signatures, source polling or network routes.
 
@@ -97,11 +105,11 @@ python3 courses/staff-ai-system-design/stages/06-enterprise-security/labs/test_s
 
 The context is authorised, but the mandatory audit write fails. May the handler return the text and log later from memory?
 
-<details><summary>Answer before revealing</summary><p>Not under this stage's audit-before-disclosure contract. An in-memory later write can disappear. Fail the protected operation or adopt a separately designed durable buffering or outbox contract with explicit acknowledgement semantics. Do not silently weaken the requirement during an outage.</p></details>
+<details><summary>Reveal after answering</summary><p>Not under this stage's audit-before-disclosure contract. An in-memory later write can disappear. Fail the protected operation or adopt a separately designed durable buffering or outbox contract with explicit acknowledgement semantics. Do not silently weaken the requirement during an outage.</p></details>
 
 ## Key Takeaways
 
 - Audit must commit before disclosure. That commitment records the decision and protected source references, but it does not prove the model call ran and is not atomic with it.
 - Revocation delay adds up across steps. With 20 seconds of source polling lag, five seconds of publication and 30 seconds of snapshot reuse, the worst case can approach 55 seconds, not 30.
-- At 100 protected retrievals a second and 400-byte events, raw audit payload is about 3.22 GiB a day and 96.6 GiB over 30 days. Logging full prompts would enlarge both storage and sensitive-data exposure.
+- At 100 protected retrievals a second and 400-byte events, raw audit payload is about 3.22 GiB a day and 96.6 GiB over 30 days. Do not log full prompts for incident visibility: that would enlarge both storage and sensitive-data exposure.
 - Identity and policy are independent gates. At a policy age of 30 seconds the toy policy expires and a valid signature still gets no context, and audit-before-disclosure makes audit availability part of the route's availability.

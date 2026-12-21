@@ -3,7 +3,7 @@
 
 Alice receives a saved supplier answer, refreshes the page, and sees no result. The next read reached a lagging replica: a database copy that receives committed changes after a delay from the primary, the database that accepts writes. The client retries. Meanwhile a provider timeout and a policy-authority outage tempt the application to regenerate blindly or use an old cached permission. Reliability must recover useful service while saved success still means saved and access still follows current authority.
 
-This continues the same hypothetical platform. The executable uses two SQLite files with explicit event delivery to model a primary and a projection (a read copy built from delivered events), logical failures, and a local circuit breaker, a switch that stops calls to a failing dependency. It is not database replication, consensus, leader election, real failover or a production telemetry deployment. Workloads and timings are illustrative. Estimated integrated study: eight to ten hours. Learner mastery remains unassessed.
+This continues the same hypothetical platform. The executable uses two SQLite files with explicit event delivery to model a primary and a projection (a read copy built from delivered events), logical failures, and a local circuit breaker, a switch that stops calls to a failing dependency. It is not database replication, consensus, leader election, real failover or a production telemetry deployment. Workloads and timings are illustrative, and neither the fixture's availability nor a labelled objective proves production reliability. Estimated study time: eight to ten hours.
 
 **In this part:**
 
@@ -16,12 +16,12 @@ This continues the same hypothetical platform. The executable uses two SQLite fi
 
 **What you need from earlier stages.** These guarantees carry forward. The coverage table says what changes for the seven revisited ideas.
 
-- [T18.2](/learn/staff-ai-system-design/mvp/mvp-understand-the-problem): scoped idempotency keys (2.2) and transactions that exclude the model call (6.1).
+- [T18.2](/learn/staff-ai-system-design/mvp/mvp-understand-the-problem): scoped idempotency keys and transactions that exclude the model call.
 - [T18.3](/learn/staff-ai-system-design/distributed-execution/distributed-execution-understand-the-problem): worker epochs and "unknown" remote outcomes.
-- [T18.4](/learn/staff-ai-system-design/enterprise-knowledge/enterprise-knowledge-understand-the-problem): source versions and tombstones on derived entries (8.1).
-- [T18.5](/learn/staff-ai-system-design/application-scaling/application-scaling-understand-the-problem): immutable bodies reused after a current permission check (6.2).
-- [T18.6](/learn/staff-ai-system-design/overload-fairness/overload-fairness-understand-the-problem): admission, bounded queues and provider budgets (5.3).
-- [T18.7](/learn/staff-ai-system-design/enterprise-security/enterprise-security-understand-the-problem) and [ADR-006](/learn/staff-ai-system-design/architecture-decisions/adr-006-trusted-enterprise-boundaries): verified scope, current policy and audit before disclosure (8.3, 13.1).
+- [T18.4](/learn/staff-ai-system-design/enterprise-knowledge/enterprise-knowledge-understand-the-problem): source versions and tombstones on derived entries.
+- [T18.5](/learn/staff-ai-system-design/application-scaling/application-scaling-understand-the-problem): immutable bodies reused after a current permission check.
+- [T18.6](/learn/staff-ai-system-design/overload-fairness/overload-fairness-understand-the-problem): admission, bounded queues and provider budgets.
+- [T18.7](/learn/staff-ai-system-design/enterprise-security/enterprise-security-understand-the-problem) and [ADR-006](/learn/staff-ai-system-design/architecture-decisions/adr-006-trusted-enterprise-boundaries): verified scope, current policy and audit before disclosure.
 
 ```mermaid
 flowchart TD
@@ -46,30 +46,32 @@ Before diagram. Shared authority is a logical contract. No earlier stage deploye
 | --- | --- | --- |
 | Two copies temporarily disagree after a commit | Replication lag | A readable replica need not contain the acknowledged write |
 | Alice's next read must include her saved result | Read-your-write contract | Carry a trusted minimum version or route to authority |
-| The result and its notification must agree | Transactional outbox | Commit intent with local state; delivery can still repeat |
-| Stop calling an unhealthy dependency repeatedly | Circuit breaker | Limits attempts; does not repair the dependency or prove remote cancellation |
+| The result and its notification must agree | Transactional outbox | Commit intent with local state. Delivery can still repeat |
+| Stop calling an unhealthy dependency repeatedly | Circuit breaker | Limits attempts. It does not repair the dependency or prove remote cancellation |
 | Follow one request across services and waits | Distributed trace | Correlated timings explain a path, not every unsampled failure |
 
 ## What This Module Covers
 
 | Module | Treatment | Depth and evidence |
 | --- | --- | --- |
-| Distributed system fundamentals | Taught here | Build depth: lag, partition, leader authority, quorum/availability trade-offs and fault exercise |
-| Distributed state and transactions | Taught here | Build depth: local atomicity, conditional writes, outbox, duplicate/order handling and external gap |
-| Resilience and fault tolerance | Taught here | Build depth: deadlines, bounded retries, circuit/probe, bulkheads, failover and recovery boundaries |
-| Latency and performance | Taught here | Build depth: critical-path budgets, pool/queue/dependency waits and diagnosis |
-| SRE and production operations | Taught here | Build depth: service indicators, error budget, incident roles, runbook, restore/failover evidence |
+| Distributed system fundamentals | Taught here | Build depth: lag, partition, leader authority, quorum and availability trade-offs and fault exercise |
+| Distributed state and transactions | Taught here | Build depth: local atomicity, conditional writes, outbox, duplicate and order handling and external gap |
+| Resilience and fault tolerance | Taught here | Build depth: deadlines, bounded retries, circuit breakers and probes, bulkheads, failover and recovery boundaries |
+| Latency and performance | Taught here | Build depth: critical-path budgets, pool, queue and dependency waits and diagnosis |
+| SRE and production operations | Taught here | Build depth: service indicators, error budget, incident roles, runbook, restore and failover evidence |
 | Performance and incident diagnosis | Taught here | Build depth: symptom-to-boundary reasoning, traces, hypothesis and recovery checks |
-| APIs and streaming protocols | Revisited from T18.2 | Build depth: lost response and minimum-version read; same operation identity |
-| Backpressure and overload management | Revisited from T18.6 | Build depth: retry/probe limits preserve finite downstream capacity |
-| Database architecture | Revisited from T18.2 | Design depth: transaction/constraint boundaries under injected failure |
+| APIs and streaming protocols | Revisited from T18.2 | Build depth: lost response and minimum-version read. Same operation identity |
+| Backpressure and overload management | Revisited from T18.6 | Build depth: retry and probe limits preserve finite downstream capacity |
+| Database architecture | Revisited from T18.2 | Design depth: transaction and constraint boundaries under injected failure |
 | Caching systems | Revisited from T18.5 | Design depth: immutable body reuse does not become stale authority |
-| Document ingestion and indexing | Revisited from T18.4 | Build depth: derived publication may lag but versions/tombstones remain authoritative |
+| Document ingestion and indexing | Revisited from T18.4 | Build depth: derived publication may lag but versions and tombstones remain authoritative |
 | Enterprise retrieval governance | Revisited from T18.7 | Build depth: failover cannot silently widen policy freshness |
 | Identity and access control | Revisited from T18.7 | Build depth: authority outage denies protected access, even when history can be read |
-| Observability systems | Context only | T18.9, Build depth: use diagnostic signals now; version-aware telemetry architecture follows |
+| Observability systems | Context only | T18.9, Build depth: use diagnostic signals now. Version-aware telemetry architecture follows |
 | Distributed architecture patterns | Deferred | T18.13, Design depth: no catalogue of unrelated architectures |
 | Cloud networking and deployment | Context only | T18.12, Design depth: regional recovery needs a later deployment contract |
+
+Terms in this table are explained in Part 2.
 
 ## Key Takeaways
 

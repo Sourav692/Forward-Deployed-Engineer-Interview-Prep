@@ -8,6 +8,14 @@
 - Walk the developer workflow and the change API a team calls.
 - Place route authority in each cell, so a control-plane outage stops changes but not service.
 
+**New terms in this stage.**
+
+- **Cutover:** the switch of an app to its new route in one cell, recorded so it can be inspected and reversed.
+- **Cohort:** the set of apps or tenants moved together in one migration step.
+- **Reversal window:** the agreed period after a cutover in which rollback stays possible.
+- **Break-even:** the month when cumulative savings repay the up-front cost of migrating, including any months when old and new paths both run.
+- **Replayable projection:** a read view rebuilt from the event log. It may lag behind the authority, so it suits only eventual views, where a short delay changes no decision.
+
 ## Choose Abstractions That Preserve Guarantees
 
 **Contract and platform.** A shared application contract says what a team supplies and what the platform promises. An internal developer platform delivers it through templates, APIs, documentation, validation, deployment and support. The first useful version can be a command and a manifest. A portal does not make deployment safe.
@@ -16,24 +24,22 @@
 
 | Architecture option | Benefit | Cost and failure | Decision |
 | --- | --- | --- | --- |
-| Shared library plus templates | Fast adoption; low service overhead | Version drift, uneven rollout, policy copied into apps | Use for the software development kit (SDK) and schema, not as sole policy enforcement |
-| Regional platform services plus versioned contracts | Central enforcement per cell; independent app workflows | Platform dependency, compatibility and on-call burden | Choose as logical target; reuse current services |
+| Shared library plus templates | Fast adoption. Low service overhead | Version drift, uneven rollout, policy copied into apps | Use for the software development kit (SDK) and schema, not as sole policy enforcement |
+| Regional platform services plus versioned contracts | Central enforcement per cell. Independent app workflows | Platform dependency, compatibility and on-call burden | Choose as logical target. Reuse current services |
 | One global request service | Fewer centrally managed endpoints | Global blast radius, residency coupling, control-plane dependency | Reject for A and B placement and cell isolation |
 | Rewrite every role as a microservice | Independent scaling and team releases where needed | New network and transaction boundaries, more operations and migration risk | Extract only when measured ownership or scale requires it |
 
-**Go deeper:** [Platform investment from field evidence](/learn/fde-in-the-field/staff-fde-leadership/platform-investment-from-field-evidence) shows how to cost repeated rebuilds before proposing a platform. [One platform, many customers](/learn/fde-case-drills/end-to-end-engagements/one-platform-many-customers) works a case where per-customer forks give way to one core with tenant configuration.
-
 **Four patterns, four failures.** Each pattern earns its place on one interaction and must handle one failure. Three terms first:
 
-- **Compare-and-set (CAS):** a write that succeeds only if the current value still equals the one the writer expected.
+- **Compare-and-swap (CAS):** T18.9's conditional write. It succeeds only if the current value still equals the one the writer expected.
 - **Outbox:** the [T18.8](/learn/staff-ai-system-design/reliability-consistency/reliability-consistency-understand-the-problem) pattern that commits a change and its event row together, then publishes the event.
 - **Showback:** reporting each team's usage cost back to it without billing it.
 
 | Pattern | T18.13 interaction | When it wins | Failure to handle |
 | --- | --- | --- | --- |
-| Modular monolith, extract later | Manifest validation inside the existing regional API | One owner and no new network contract | An early split adds a network failure between validating and recording; extract only for measured ownership or scale |
+| Modular monolith, extract later | Manifest validation inside the existing regional API | One owner and no new network contract | An early split adds a network failure between validating and recording. Extract only for measured ownership or scale |
 | Cell | Each region's runtime and route authority | A bad release or outage stays inside one cell | A cell cannot borrow another cell's capacity or authority |
-| Event with an idempotent consumer, fed by an outbox | Usage events for showback | Aggregation may lag; a duplicate is dropped by its event ID | The outbox delivers a committed change at least once; it never makes a model call exactly once |
+| Event with an idempotent consumer, fed by an outbox | Usage events for showback | Consumers may lag without harm, and a duplicate is dropped by its event ID | The outbox delivers a committed change at least once. It never makes a model call exactly once |
 | Command against the authority | Route apply by CAS, after a current policy check | The decision needs the current value | An eventual consumer would act on stale policy or a stale generation |
 
 Try it before revealing: classify each interaction as a command or an event, and give the reason. (1) Apply generation N+1 in a cell. (2) Add a token count to a team's showback. (3) Check that a model approval is current before cutover. (4) Tell dashboards that a cohort moved. (5) Withdraw a dataset so its descendant routes stop.
@@ -45,9 +51,17 @@ Commands: 1, 3 and 5. Each reads or changes the current authority value, and eac
 
 </details>
 
-**Go deeper:** [Monoliths, microservices, and the evolution model](/learn/ai-systems-design/architecture-patterns/monoliths-microservices-and-the-evolution-model) explains when a named pressure justifies extracting a service from a modular monolith.
+**Go deeper:** [Platform investment from field evidence](/learn/fde-in-the-field/staff-fde-leadership/platform-investment-from-field-evidence) costs repeated rebuilds before proposing a platform. [One platform, many customers](/learn/fde-case-drills/end-to-end-engagements/one-platform-many-customers) works a case where per-customer forks give way to one core with tenant configuration. [Monoliths, microservices, and the evolution model](/learn/ai-systems-design/architecture-patterns/monoliths-microservices-and-the-evolution-model) explains when a named pressure justifies extracting a service.
 
-**Veto first, then score.** Residency and current access are hard constraints. An option that violates one is removed before ranking, whatever its score. Score shared library plus templates, regional platform services plus versioned contracts, and one global request service. Rewriting every role as a microservice is an extraction policy that fits under any of them, so it is not scored. Weights: delivery speed 0.2, isolation 0.3, operability 0.3, evolvability 0.2. Assumed scores of 5, 2, 2, 2; 3, 5, 4, 4; and 1, 1, 2, 3 give weighted totals of 2.6, 4.1 and 1.7. The vetoed global service also ranks last, so here the veto changes nothing. The [decision exercise](/learn/staff-ai-system-design/staff-platform/staff-platform-think-like-a-staff-engineer#lesson-decision-exercise-veto-the-top-score-and-write-the-adr) changes a constraint so the veto removes the winner.
+**Veto first, then score.** Residency and current access are hard constraints. An option that breaks one is removed before ranking, whatever its score. Three options are scored. Rewriting every role as a microservice is not scored, because it is an extraction policy that fits under any of them. The scores are assumptions.
+
+| Option | Delivery speed | Isolation | Operability | Evolvability | Weighted total |
+| --- | --- | --- | --- | --- | --- |
+| Shared library plus templates | 5 | 2 | 2 | 2 | 2.6 |
+| Regional platform services plus versioned contracts | 3 | 5 | 4 | 4 | 4.1 |
+| One global request service (vetoed on residency) | 1 | 1 | 2 | 3 | 1.7 |
+
+The vetoed global service also ranks last, so here the veto changes nothing. The [decision exercise](/learn/staff-ai-system-design/staff-platform/staff-platform-think-like-a-staff-engineer#lesson-decision-exercise-veto-the-top-score-and-write-the-adr) changes a constraint so the veto removes the winner.
 
 **Go deeper:** [Decision records and design reviews](/learn/forward-deployed/requirements-and-solution-design/decision-records-and-design-reviews) covers what a decision record holds and how to run the review. [Decision framework: picking the simplest architecture that works](/learn/architecture-synthesis-and-capstone/agentic-rag-architectures-choosing-a-design/decision-framework-picking-the-simplest-architecture-that-works) practises choosing the least complex option that meets the requirement.
 
@@ -55,7 +69,7 @@ Commands: 1, 3 and 5. Each reads or changes the current authority value, and eac
 
 **What a manifest holds.** Schema version, trusted application ID, tenant mapping, owner and on-call, allowed cell, evaluated release bundle, source connector references, purpose and retention, quota and deadline envelopes, secret references and outcome instrumentation.
 
-**Who sees what.** The full manifest stays in the tenant's region. The global control plane sees only its contract part: schema and contract version, and opaque tenant, app and profile IDs, which reveal nothing about the tenant.
+**Who sees what.** The full manifest stays in the tenant's region. The global control plane sees only its contract part: schema and contract version, and opaque tenant, app and profile IDs, which carry no names or content.
 
 **Requesting is not deciding.** A manifest may request a region or model, but the region's tenant policy decides eligibility. Never accept provider credentials, raw datasets or an arbitrary destination URL.
 
@@ -81,7 +95,12 @@ flowchart TD
 
 After diagram. The new abstractions wrap existing regional contracts. They do not replace resource authority, result persistence, model release approval or regional promotion fencing.
 
-**The change API.** The regional migration controller serves `POST /v1/apps/{app}/changes` at the tenant's residency hostname. Limits: a 16 KiB manifest and an operation key of up to 128 characters. It binds the verified app owner or delegated operator to a trusted tenant and app scope, then validates schema, ownership, approved region and bundle, secret references and bounded budget against current server policy. Keys are unique per tenant, app, subject, endpoint and key. A same-key retry returns the persisted change, not a new migration, even if approval was revoked after recording.
+**The change API.** The regional migration controller serves `POST /v1/apps/{app}/changes` at the tenant's residency hostname.
+
+- **Limits:** a manifest of at most 16 KiB and an operation key of at most 128 characters.
+- **Caller:** the verified app owner or a delegated operator, bound to a trusted tenant and app scope.
+- **Checks against current server policy:** schema, ownership, approved region and bundle, secret references and bounded budget.
+- **Keys:** unique per tenant, app, subject, endpoint and key. A same-key retry returns the persisted change, not a new migration, even if approval was revoked after recording.
 
 | Status | Meaning |
 | --- | --- |
@@ -108,23 +127,23 @@ The table below shows where each record lives. The global control plane holds no
 
 | Record | Where it lives | Authority? |
 | --- | --- | --- |
-| Full manifest: owners, tenant mapping, connectors, purpose, retention, secret references | Tenant region, in the migration controller | No; current policy decides eligibility |
-| Change records and shadow evidence | Tenant region, in the migration controller | No; evidence for review |
+| Full manifest: owners, tenant mapping, connectors, purpose, retention, secret references | Tenant region, in the migration controller | No. Current policy decides eligibility |
+| Change records and shadow evidence | Tenant region, in the migration controller | No. Evidence for review |
 | Policy, approvals, and each app's current and previous route generation | Tenant region's authority store | Yes |
 | Opaque placement, contract versions and signed generations on opaque IDs | Global control plane | No |
-| Generation signing keys | Global control plane | No; a stolen key can propose a route but never authorise one |
+| Generation signing keys | Global control plane | No. A stolen key can propose a route but never authorise one |
 
 **Platform changes are releases too.** Validators, templates and contract versions roll out one cell at a time, starting with a canary cell (the first, closely watched target), behind the same evaluation and rollback gates as an app change.
 
 | Condition | Cell behaviour | Observable signal |
 | --- | --- | --- |
-| Control plane unreachable | Keep serving last-known-good; freeze new cutovers | Config age past the staleness bound; failed pulls |
-| Unsigned or older generation arrives | Reject it; keep the current generation | Signature and ordering rejections |
-| Signed generation fails current eligibility (approval revoked after signing, or a stolen key) | Reject it; keep the current generation | Eligibility rejections of signed generations |
-| Cell lags the published generation | Serve its current generation; the control plane waits before the next cohort | Applied versus published generation per cell |
-| Emergency rollback during an outage | CAS a new local generation, N+2, carrying N's route, with actor, reason and audit; N must be currently eligible | Rollback audit row and post-incident review |
-| Control plane returns after that rollback | Report N+2; refuse N+1, which is now older; apply only a generation above N+2 | N+1 marked rolled back for that cell, not lagging; the next publication exceeds every reported generation |
-| Platform release breaks the canary cell | Stop the rollout; other cells keep the old release | Canary contract tests and error budget |
+| Control plane unreachable | Keep serving last-known-good. Freeze new cutovers | Config age past the staleness bound, and failed pulls |
+| Unsigned or older generation arrives | Reject it. Keep the current generation | Signature and ordering rejections |
+| Signed generation fails current eligibility (approval revoked after signing, or a stolen key) | Reject it. Keep the current generation | Eligibility rejections of signed generations |
+| Cell lags the published generation | Serve its current generation. The control plane waits before the next cohort | Applied versus published generation per cell |
+| Emergency rollback during an outage | CAS a new local generation, N+2, carrying N's route, with actor, reason and audit. N must be currently eligible | Rollback audit row and post-incident review |
+| Control plane returns after that rollback | Report N+2. Refuse N+1, which is now older. Apply only a generation above N+2 | N+1 marked rolled back for that cell, not lagging. The next publication exceeds every reported generation |
+| Platform release breaks the canary cell | Stop the rollout. Other cells keep the old release | Canary contract tests and error budget |
 
 **Go deeper:** [Safe rollouts](/learn/fde-deploying-in-the-estate/releases-cutover-and-recovery/safe-rollouts) separates deploying from releasing and covers what a rollback can and cannot restore.
 
@@ -143,5 +162,5 @@ No. Resolve an allowlisted profile from current tenant policy, and reject arbitr
 
 - Separate a control plane that checks contracts and publishes configuration from regional data planes that serve requests. Choose regional platform services with versioned contracts, and reject one global request service for its blast radius and residency coupling.
 - Hard constraints such as residency and current access remove an option before weighted scoring, and no score rescues it. Route apply against the authority is a command, while showback usage is an event delivered at least once and deduplicated by event ID.
-- Route records live in each region's authority store. A cell verifies a signed generation, rejects unsigned or older ones, checks current eligibility because a signature proves origin and not permission, then applies it by compare-and-set (CAS).
+- Route records live in each region's authority store. A cell verifies a signed generation, rejects unsigned or older ones, checks current eligibility because a signature proves origin and not permission, then applies it by compare-and-swap (CAS).
 - An emergency rollback writes a new local generation N+2 carrying N's route, so a returning control plane's N+1 is refused as older. A manifest never supplies provider credentials, raw datasets or a destination URL, since server policy decides eligibility.

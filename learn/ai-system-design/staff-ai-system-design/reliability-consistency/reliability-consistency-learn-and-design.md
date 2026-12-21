@@ -12,10 +12,10 @@
 
 | Data class | Required observation | Failure policy |
 | --- | --- | --- |
-| Membership, permission, current tombstone/version authority | Current authoritative decision within the declared freshness contract | No stale allow fallback during authority outage |
-| Provider budgets and worker ownership | Atomic shared reservation/conditional ownership | Do not create a second authority or release unknown effects blindly |
-| Just-completed saved history | At least the acknowledged result version | Use primary or a replica proven past the minimum; retain auth/audit checks |
-| Search/projections | May be derived asynchronously | Recheck current versions/policy before context; disclose freshness appropriately |
+| Membership, permission, current tombstone and version authority | Current authoritative decision within the declared freshness contract | No stale allow fallback during authority outage |
+| Provider budgets and worker ownership | Atomic shared reservation and conditional ownership | Do not create a second authority or release unknown effects blindly |
+| Just-completed saved history | At least the acknowledged result version | Use primary or a replica proven past the minimum. Retain authorisation and audit checks |
+| Search and projections | May be derived asynchronously | Recheck current versions and policy before context. Disclose freshness appropriately |
 | Immutable passage bodies | Exact named version | Reuse bytes only after the current trusted gate |
 | Audit decision | Durable acknowledgement required by T18.7 | Block disclosure or use a separately designed durable buffer contract |
 
@@ -26,9 +26,9 @@
 
 The [PostgreSQL standby documentation](https://www.postgresql.org/docs/current/warm-standby.html) describes real choices, none of which this fixture implements.
 
-**Partitions.** In a network partition, two sides are alive but cannot coordinate. If both accept conflicting writes with no reconciliation or ownership protocol, keys, quotas and permissions diverge. For protected current authority, reject when coordination fails rather than claim unrestricted availability and the same consistency. "CAP means pick any two all the time" is not an operational contract: the conflict arises under partition, for specified meanings of consistency and availability.
+**Partitions.** In a network partition, two sides are alive but cannot coordinate. If both accept conflicting writes with no reconciliation or ownership protocol, keys, quotas and permissions diverge. For protected current authority, reject when coordination fails rather than claim unrestricted availability and the same consistency. CAP is often summarised as "pick any two, all the time", but that is not an operational contract. The conflict arises under partition, for specified meanings of consistency and availability.
 
-**Quorums.** With three voting nodes a majority is two, and any two majorities share a node, which leader and commit protocols rely on. A quorum count alone does not give linearizability (each read sees the latest completed write, as if one copy existed). Epochs, ordering, durable acknowledgement and the read protocol matter too. Do not build home-made consensus. Know which managed protocol you rely on and which failures it tolerates.
+**Quorums.** With three voting nodes a majority is two, and any two majorities share a node, which leader election (choosing the single node allowed to accept writes) and commit protocols rely on. A quorum count alone does not give linearizability (each read sees the latest completed write, as if one copy existed). Epochs, ordering, durable acknowledgement and the read protocol matter too. Do not build home-made consensus. Know which managed protocol you rely on and which failures it tolerates.
 
 **Go deeper:** [Jepsen's consistency models map](https://jepsen.io/consistency/models) places linearizability, snapshot isolation and read-your-writes on one chart and shows which models can stay available when the network fails.
 
@@ -53,11 +53,11 @@ The [PostgreSQL standby documentation](https://www.postgresql.org/docs/current/w
 
 | Choice | Benefit | Cost or limit | Decision |
 | --- | --- | --- | --- |
-| Always read protected results from primary | Simple freshness boundary | Primary load and outage dependence | Valid baseline; preserve for unknown minimum-version cases |
+| Always read protected results from primary | Simple freshness boundary | Primary load and outage dependence | Valid baseline. Preserve for unknown minimum-version cases |
 | Replica reads with minimum-version fallback | Offload eligible reads while preserving read-your-write | Version tracking and primary fallback load | Demonstrate for saved-history data leg |
-| Serve stale authorisation during outage | Apparently higher response rate | Can disclose revoked/foreign resources | Reject |
-| Local result plus outbox and duplicate-safe consumer | Atomic local intent, recoverable async propagation | Delivery lag/replay and retention operations | Choose representative slice |
-| Blind retry/failover of an uncertain provider call | May produce an answer eventually | Duplicate work/billing/effects | Reject without a documented safe provider contract |
+| Serve stale authorisation during outage | Apparently higher response rate | Can disclose revoked or foreign resources | Reject |
+| Local result plus outbox and duplicate-safe consumer | Atomic local intent, recoverable async propagation | Delivery lag, replay and retention operations | Choose representative slice |
+| Blind retry or failover of an uncertain provider call | May produce an answer eventually | Duplicate work, billing or effects | Reject without a documented safe provider contract |
 
 The minimum history version comes from the trusted acknowledged write, never a client claim. Without a usable minimum, a just-completed lookup uses authority. A stale read leg never skips T18.7 identity, resource and audit checks. The simulator models only the data-read decision.
 
@@ -77,17 +77,27 @@ After diagram. Add projection, version and recovery policies while retaining eve
 
 A projection has received event 2 but not event 1. May it claim watermark 2 and serve every minimum-version-2 history request?
 
-<details><summary>Answer before revealing</summary><p>No. The watermark must represent a contiguous applied prefix under this protocol. Record the out-of-order event, keep the watermark at zero, and advance it only when the missing predecessor is applied. A maximum observed sequence is not evidence all earlier state is present.</p></details>
+<details><summary>Reveal after answering</summary><p>No. The watermark must represent a contiguous applied prefix under this protocol. Record the out-of-order event, keep the watermark at zero, and advance it only when the missing predecessor is applied. A maximum observed sequence is not evidence all earlier state is present.</p></details>
 
 ## Bound Failure Recovery and Latency
 
 **One deadline.** Carry one remaining deadline across queue wait, policy, retrieval, provider work, and commit and audit. Per-hop timeouts that restart the full budget can overrun the user's limit. Reserve time for final persistence and audit, and with no useful allowance left, reject or expire before a new provider call.
 
-**Retries and breakers.** Retry only known-safe transient failures, inside the shared budget, with backoff and jitter (growing, randomised waits) and the same operation identity. A circuit breaker stops attempts after failures, waits a cooldown, then admits bounded probes ("half-open"). The local breaker allows one lock-guarded half-open probe per object. It is not a production SDK for late results or a breaker shared across replicas, and T18.6 budgets stay authoritative when a replica's breaker resets.
+**Retries.** Retry only transient failures known to be safe. Stay inside the shared budget, keep the same operation identity, and back off with jitter (growing, randomised waits).
+
+**Circuit breakers.** A breaker has three states:
+
+- closed: calls pass through
+- open: after repeated failures, calls stop for a cooldown
+- half-open: after the cooldown, a bounded number of probe calls test the dependency.
+
+The local breaker allows one lock-guarded half-open probe per breaker object. It does not handle late results, and it is not shared across replicas. When one replica's breaker resets, T18.6 budgets still decide what may run.
 
 **Bulkheads and fallbacks.** A bulkhead stops one dependency or tenant from taking every worker, thread or connection, as T18.6 queue and slot bounds partly do. A fallback must keep the answer's meaning: smaller approved context or an explicit refusal fits, a stale permission or blind alternate-provider replay does not. Cancelling a local wait does not prove remote cancellation.
 
-**Go deeper:** [Retries, Circuit Breakers, and Bulkheads](/learn/production-ai/scaling-and-reliability/retries-circuit-breakers-and-bulkheads) builds jittered retries, a breaker that does not flap and a bulkhead. [Failover, Graceful Degradation, and Kill Switches](/learn/production-ai/scaling-and-reliability/failover-graceful-degradation-and-kill-switches) degrades one layer at a time and tells the user. Both send new requests to a backup provider during an outage. This course allows that only for new operations: a call that timed out after starting keeps its unknown outcome.
+**No failover after an unknown outcome.** A call that timed out after dispatch keeps its unknown outcome. Only a new operation may use another provider, and only on an approved, evaluated route.
+
+**Go deeper:** [Retries, Circuit Breakers, and Bulkheads](/learn/production-ai/scaling-and-reliability/retries-circuit-breakers-and-bulkheads) builds jittered retries, a breaker that does not flap and a bulkhead. [Failover, Graceful Degradation, and Kill Switches](/learn/production-ai/scaling-and-reliability/failover-graceful-degradation-and-kill-switches) degrades one layer at a time and tells the user. Unlike this course, both fall back to a backup provider when the primary call fails, including after a timeout on the same request.
 
 ## Key Takeaways
 
