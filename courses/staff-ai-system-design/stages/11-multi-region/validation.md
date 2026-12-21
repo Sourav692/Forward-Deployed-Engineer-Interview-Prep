@@ -29,6 +29,14 @@ The stage ZIP preserves workspace-relative paths for this lesson, required prede
 
 Authoring-only HTML generation uses Python's `markdown` package. Browser checks use Playwright Chromium. Neither is needed to read the offline HTML or run its standard-library Python exercises. The JavaScript source is embedded in the HTML, and its Node worksheet tests run from the package root.
 
+## Teaching Revision (21 December 2026)
+
+The guide was rewritten for readability, with a cut pass first. Each part opens with a short "In this part" list. The opening section is now the "What you need from earlier stages" recap, linking each inherited guarantee to the stage that first taught it, and revisits of Stages 4, 5 and 7 point back with one sentence instead of re-explaining. Long paragraphs on recovery time, the loss bound, capacity, the usage ledger, lab controls, outage roles and failback became short lists. Text that repeated a diagram or table was cut, along with bookkeeping sentences and semicolon chains. The watermark is now defined before the data-class table first uses it, and blue/green is defined in its table row. "Go deeper" lines link to site lessons on residency, recovery objectives, networking, rollouts, capacity, cost per successful task, budgets and failover. Spoken answers use straight quotes and only their semicolons changed.
+
+Every heading, table row, worked number, diagram, checkpoint, design and sizing task, interview question and exit gate was kept. The first-taught modules keep their full teaching on the page: 16.2 (D2), 17.1 (D3) with its tested `Ledger` slice and exit task, and 17.2 (D2). No part grew outside its "In this part" and "Go deeper" lines.
+
+Executed after the rewrite: `render_stage.py` rebuilt `guide.html`; `check_stage.py` passed (460 teaching blocks, five phases, coverage, links, three SVGs, complete flow data); `audit_stage.py --stage 11` passed its structural checks; the Python suite passed (14 tests) and the JavaScript worksheet passed its seven cases. Every site link was checked against the published lesson list. The stage ZIP was not rebuilt.
+
 ## Unchecked Boundaries
 
 Actual regions, DNS/private routing/provider geography, a real consensus authority store, lease or epoch enforcement in real stores, replication or acknowledged-state durability, measured loss bound at isolation, measured RPO/RTO, reserved GPU/provider capacity, actual usage invoices and production billing reconciliation are not checked. Prior stage integration and deployment limits remain. Trusted fixture metadata and eligibility booleans stand in for production services; successful local checks do not establish their truth in deployment. Load testing, real identity, security review, screen-reader usability, browsers other than Chromium and learner mastery remain unassessed. See the guide and ADR for stopping boundaries and deferred specialisations.
