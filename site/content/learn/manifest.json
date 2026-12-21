@@ -5959,7 +5959,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/mvp/mvp-understand-the-problem.md",
       "estMinutes": 8,
       "href": "/learn/staff-ai-system-design/mvp/mvp-understand-the-problem",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "mvp-learn-and-design",
@@ -5969,9 +5969,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/ai-system-design/staff-ai-system-design/mvp/mvp-learn-and-design.md",
-      "estMinutes": 10,
+      "estMinutes": 11,
       "href": "/learn/staff-ai-system-design/mvp/mvp-learn-and-design",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "mvp-observe-and-experiment",
@@ -5983,7 +5983,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/mvp/mvp-observe-and-experiment.md",
       "estMinutes": 10,
       "href": "/learn/staff-ai-system-design/mvp/mvp-observe-and-experiment",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "mvp-think-like-a-staff-engineer",
@@ -5993,9 +5993,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/ai-system-design/staff-ai-system-design/mvp/mvp-think-like-a-staff-engineer.md",
-      "estMinutes": 6,
+      "estMinutes": 7,
       "href": "/learn/staff-ai-system-design/mvp/mvp-think-like-a-staff-engineer",
-      "updated": "2026-11-04"
+      "updated": "2026-12-21"
     },
     {
       "slug": "mvp-validate-and-carry-forward",
@@ -6007,7 +6007,7 @@
       "source": "learn/ai-system-design/staff-ai-system-design/mvp/mvp-validate-and-carry-forward.md",
       "estMinutes": 4,
       "href": "/learn/staff-ai-system-design/mvp/mvp-validate-and-carry-forward",
-      "updated": "2026-11-08"
+      "updated": "2026-12-21"
     },
     {
       "slug": "distributed-execution-understand-the-problem",
