@@ -86,5 +86,6 @@
   ],
   "decisions": [
     "../../architecture/decisions/ADR-008-versioned-quality-releases.md"
-  ]
+  ],
+  "teaching_revision": 1
 }

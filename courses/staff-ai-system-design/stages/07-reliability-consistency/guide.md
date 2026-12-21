@@ -1,14 +1,28 @@
 # Stage 7: Reliability and Consistency
 
-Alice receives a saved supplier answer, refreshes the page, and sees no result because the next read reached a lagging replica. The client retries. Meanwhile a provider timeout and a policy-authority outage tempt the application to regenerate blindly or use an old cached permission. Reliability must preserve the meaning of saved success and current authority while recovering useful service.
+Alice receives a saved supplier answer, refreshes the page, and sees no result. The next read reached a lagging replica: a database copy that receives committed changes after a delay from the primary, the database that accepts writes. The client retries. Meanwhile a provider timeout and a policy-authority outage tempt the application to regenerate blindly or use an old cached permission. Reliability must recover useful service while saved success still means saved and access still follows current authority.
 
-This continues the same hypothetical platform. The executable uses two SQLite files with explicit event delivery to model a primary and a projection, logical failures, and a local circuit breaker. It is not database replication, consensus, leader election, real failover or a production telemetry deployment. Workloads and timings are illustrative. Estimated integrated study: eight to ten hours; learner mastery remains unassessed.
+This continues the same hypothetical platform. The executable uses two SQLite files with explicit event delivery to model a primary and a projection (a read copy built from delivered events), logical failures, and a local circuit breaker, a switch that stops calls to a failing dependency. It is not database replication, consensus, leader election, real failover or a production telemetry deployment. Workloads and timings are illustrative. Estimated integrated study: eight to ten hours. Learner mastery remains unassessed.
 
 ## 1. Understand the Problem
 
+**In this part:**
+
+- Recall which earlier guarantees this stage must keep.
+- Trace how a saved answer seems to vanish on a lagging copy.
+- Explain why a stale permission is a worse fallback than an error.
+- Name the five terms behind the incident.
+
 ### Inherit Security and Execution Before Adding Recovery
 
-[Stage 6](../06-enterprise-security/guide.md), [its snapshot](../06-enterprise-security/architecture-after.md) and [ADR-006](../../architecture/decisions/ADR-006-trusted-enterprise-boundaries.md) establish verified scope, current membership/resource policy and mandatory audit-before-disclosure. Keep fair admission/provider budgets, shared history and keys, source versions, safe immutable caches, worker epochs, and explicit unknown remote outcomes.
+**What you need from earlier stages.** These guarantees carry forward. The coverage table says what changes for the seven revisited ideas.
+
+- [Stage 1](../01-mvp/guide.html): scoped idempotency keys (2.2) and transactions that exclude the model call (6.1).
+- [Stage 2](../02-distributed-execution/guide.html): worker epochs and "unknown" remote outcomes.
+- [Stage 3](../03-enterprise-knowledge/guide.html): source versions and tombstones on derived entries (8.1).
+- [Stage 4](../04-application-scaling/guide.html): immutable bodies reused after a current permission check (6.2).
+- [Stage 5](../05-overload-fairness/guide.html): admission, bounded queues and provider budgets (5.3).
+- [Stage 6](../06-enterprise-security/guide.md) and [ADR-006](../../architecture/decisions/ADR-006-trusted-enterprise-boundaries.md): verified scope, current policy and audit before disclosure (8.3, 13.1).
 
 ```mermaid
 flowchart TD
@@ -18,13 +32,16 @@ flowchart TD
  Q --> M[External model with uncertain failures]
 ```
 
-Before diagram. Shared authority is a logical contract; actual availability, replication and recovery guarantees have not been deployed or measured in earlier stages.
+Before diagram. Shared authority is a logical contract. No earlier stage deployed or measured its availability, replication or recovery.
 
 ### Walk Through the Incident
 
-The primary commits Alice's answer and acknowledges success. A derived history copy has not received that commit. Reading the copy without a freshness requirement yields “not found,” although the answer is durable. Reissuing generation with a new operation key can charge again. If the original response was lost instead, the client cannot know from the timeout alone whether the commit happened.
+1. The primary commits and acknowledges Alice's answer.
+2. A history copy without that commit, read with no freshness rule, returns "not found" for a durable answer.
+3. Regenerating under a new operation key can charge again.
+4. A lost response leaves the client unsure whether the commit happened.
 
-Now imagine the failed dependency is policy authority. A stale replica may still say Alice belongs to Tenant A. Serving protected context from it would turn an availability fallback into an access regression. Recovery rules must depend on the data class, not the fact that another server can respond.
+**Policy is worse.** A stale replica may still list Alice in Tenant A after policy authority fails. Serving protected context from it is an access regression. Recovery rules follow the data class, not whether another server responds.
 
 | Concrete observation | Term | Consequence |
 | --- | --- | --- |
@@ -55,9 +72,14 @@ Now imagine the failed dependency is policy authority. A stale replica may still
 | 3.3 Distributed architecture patterns | Deferred | Stage 12, D2: no catalogue of unrelated architectures |
 | 16.2 Cloud networking and deployment | Context only | Stage 11, D2: regional recovery needs a later deployment contract |
 
-Outcomes: choose consistency per class; reproduce rollback/lost acknowledgement; reject false projection catch-up; bound recovery attempts; diagnose the latency path and write a verifiable recovery procedure. Prerequisites are the first six stages. [Curriculum](../../progress/curriculum-map.json) governs scope; neither fixture availability nor a labelled SLO proves production reliability.
-
 ## 2. Learn and Design
+
+**In this part:**
+
+- Choose a consistency rule for each kind of data.
+- Explain replication, partitions and quorums, and what each does not promise.
+- Keep one operation intact across a lost response with an outbox.
+- Bound deadlines, retries, probes and fallbacks.
 
 ### Choose Consistency by Consequence
 
@@ -70,21 +92,35 @@ Outcomes: choose consistency per class; reproduce rollback/lost acknowledgement;
 | Immutable passage bodies | Exact named version | Reuse bytes only after the current trusted gate |
 | Audit decision | Durable acknowledgement required by Stage 6 | Block disclosure or use a separately designed durable buffer contract |
 
-A primary is the authorised writer, not merely the machine called “primary.” Replication copies committed changes to another node. With asynchronous acknowledgement, a primary loss can strand acknowledged changes not yet replicated. Synchronous replication can wait for a specified durable remote acknowledgement at extra latency/availability cost. [PostgreSQL standby documentation](https://www.postgresql.org/docs/current/warm-standby.html) describes concrete replication choices; this fixture implements none of that transport.
+**Replication.** A primary is the authorised writer, not just a machine named "primary". Replication copies its committed changes to another node.
 
-During a network partition, separate sides may be alive but unable to coordinate. If two sides both accept conflicting writes without a reconciliation/ownership protocol, operation keys, quotas and permissions can diverge. For protected current authority, choose to reject when authoritative coordination is unavailable rather than claim both unrestricted availability and the same consistency. “CAP means pick any two all the time” is not a useful operational contract; the relevant conflict occurs under partition with specified consistency/availability meanings.
+- **Asynchronous:** the primary confirms first, so losing it can strand acknowledged but unreplicated changes.
+- **Synchronous:** the primary waits for a specified durable remote acknowledgement, costing latency and availability.
 
-For three voting nodes a majority is two. Intersecting majorities are useful for leader/commit protocols, but a quorum count alone does not implement linearizability: epochs, ordering, durable acknowledgement and the read protocol matter. Do not build a home-made consensus service for this lesson. Understand which managed authority/protocol your deployment relies on and which failures it actually tolerates.
+The [PostgreSQL standby documentation](https://www.postgresql.org/docs/current/warm-standby.html) describes real choices, none of which this fixture implements.
+
+**Partitions.** In a network partition, two sides are alive but cannot coordinate. If both accept conflicting writes with no reconciliation or ownership protocol, keys, quotas and permissions diverge. For protected current authority, reject when coordination fails rather than claim unrestricted availability and the same consistency. "CAP means pick any two all the time" is not an operational contract: the conflict arises under partition, for specified meanings of consistency and availability.
+
+**Quorums.** With three voting nodes a majority is two, and any two majorities share a node, which leader and commit protocols rely on. A quorum count alone does not give linearizability (each read sees the latest completed write, as if one copy existed). Epochs, ordering, durable acknowledgement and the read protocol matter too. Do not build home-made consensus. Know which managed protocol you rely on and which failures it tolerates.
+
+**Go deeper:** [Jepsen's consistency models map](https://jepsen.io/consistency/models) places linearizability, snapshot isolation and read-your-writes on one chart and shows which models can stay available when the network fails.
 
 ### Preserve One Operation Across a Lost Response
 
-Keep tenant/user/key uniqueness and immutable request intent. If a result commit succeeds but its response is lost, retrying the same key can return the saved answer without a new result or notification intent. If no durable result exists after an external call, that absence does not prove the call never happened. Preserve the earlier unknown-outcome rule rather than making the API look available by repeating generation.
+**Same key, same operation.** Keep tenant, user and key uniqueness and immutable intent. If the result committed but the response was lost, the same key returns the saved answer with no new result or notification intent. If no durable result exists after an external call, that does not prove the call never ran. Keep the unknown-outcome rule. Do not regenerate to look available.
 
-The fixture saves a computed result and an outbox row in one local transaction. Injecting failure before commit rolls both back. Injecting failure after commit loses the response but leaves both durable. The function does not call a model: replay-safe result persistence is not exactly-once model execution. [AWS's transactional outbox guidance](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html) describes the dual-write problem and duplicate-consumer boundary.
+**The outbox.** An outbox row records "this event must be sent" in the same local transaction as the change. The fixture commits a computed result with its outbox row: failure before commit rolls both back, failure after commit loses only the response. No model runs, so this is not exactly-once model execution. [AWS's transactional outbox guidance](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html) describes the dual-write problem and duplicate consumers.
 
-A delivery process can publish an outbox event twice after a lost acknowledgement. The consumer records event identity and updates its projection in one transaction. For this ordered fixture, a watermark means every event up to that sequence has been applied, not just the largest sequence observed. Receiving event 2 before event 1 must not declare catch-up to 2. Missing events should be reconciled, not hidden by manually advancing the watermark. Pruning/checkpoint seeding is an additional operational protocol, not implemented here.
+**Duplicates and gaps.** Delivery can repeat an event after a lost acknowledgement, so the consumer commits event identity with its projection update. A watermark here means every event up to that sequence is applied, not the largest seen. Event 2 before event 1 must not declare catch-up to 2. Reconcile the gap and never advance the watermark by hand. Pruning and checkpoint seeding need a further protocol, not built here.
 
-Local database transactions protect local invariants; they do not enlist a hosted provider. Conditional updates/uniqueness prevent lost ownership or duplicate local operation identities. Snapshot isolation does not automatically enforce every multi-row business rule: two concurrent decisions can each observe a permissive snapshot. Use the database's documented constraints/locks/isolation and test the actual invariant. Cross-service two-phase commit introduces coordination/blocking costs; a saga needs business-defined compensations. “Undo the email” or “refund a model computation” is not a generic rollback action.
+**Limits of local transactions.** They protect local invariants, never a hosted provider.
+
+- Conditional updates and uniqueness prevent lost ownership and duplicate operation identities.
+- Snapshot isolation (each transaction reads one consistent snapshot) misses some multi-row rules, because two concurrent decisions can each see a permissive snapshot. Use documented constraints, locks and isolation, and test the real invariant.
+- Two-phase commit across services (prepare, then commit) adds coordination and blocking.
+- A saga chains local steps with business-defined compensations. "Undo the email" or "refund a model computation" is not a generic rollback.
+
+**Go deeper:** [Transactions, Locking and Isolation](https://forwarddeployedprep.com/learn/engineering-foundations/sql-and-data-modelling/transactions-locking-and-isolation) works through the read-check-write race and isolation levels. [Duplicates in Both Directions](https://forwarddeployedprep.com/learn/engineering-foundations/distributed-systems-essentials/duplicates-in-both-directions) deduplicates by event ID and shows the "outcome unknown, reconcile" path. [Recoverable Data Syncs](https://forwarddeployedprep.com/learn/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs) explains why a checkpoint advances only after commit.
 
 ### Alternatives and Recovery Trade-Offs
 
@@ -96,7 +132,7 @@ Local database transactions protect local invariants; they do not enlist a hoste
 | Local result plus outbox and duplicate-safe consumer | Atomic local intent, recoverable async propagation | Delivery lag/replay and retention operations | Choose representative slice |
 | Blind retry/failover of an uncertain provider call | May produce an answer eventually | Duplicate work/billing/effects | Reject without a documented safe provider contract |
 
-The minimum history version comes from the trusted acknowledged write, not an untrusted client permission claim. A just-completed item lookup without a usable minimum must use authority rather than silently weaken the original saved-answer promise. A stale read leg never bypasses the separate current Stage 6 identity/resource/audit requirements. The simulator isolates the data-read decision; it is not a whole-request authorisation implementation.
+The minimum history version comes from the trusted acknowledged write, never a client claim. Without a usable minimum, a just-completed lookup uses authority. A stale read leg never skips Stage 6 identity, resource and audit checks. The simulator models only the data-read decision.
 
 ```mermaid
 flowchart TD
@@ -108,7 +144,7 @@ flowchart TD
  F --> C
 ```
 
-After diagram. Add explicit projection/version and recovery policies while retaining every security, quota and external-ambiguity boundary. The two local files represent controlled state copies, not actual failover or independently writable leaders.
+After diagram. Add projection, version and recovery policies while retaining every security, quota and external-ambiguity boundary. The two local files represent controlled state copies, not actual failover or independently writable leaders.
 
 ### Checkpoint 1: A Large Sequence Can Hide a Gap
 
@@ -118,13 +154,22 @@ A projection has received event 2 but not event 1. May it claim watermark 2 and 
 
 ### Bound Failure Recovery and Latency
 
-Use one remaining deadline across queue wait, identity/policy, retrieval, provider work and commit/audit. A timeout on each hop that restarts the full budget can exceed the user's overall limit. Reserve time for the final required persistence/audit before dispatch. If no useful allowance remains, reject/expire before a new provider call.
+**One deadline.** Carry one remaining deadline across queue wait, policy, retrieval, provider work, and commit and audit. Per-hop timeouts that restart the full budget can overrun the user's limit. Reserve time for final persistence and audit, and with no useful allowance left, reject or expire before a new provider call.
 
-Retry known-safe transient failures only within the shared attempt/deadline budget; use backoff/jitter and preserve operation identity. A circuit breaker stops ordinary attempts after failures, waits a cooldown, then admits bounded probes. The local breaker allows one half-open probe per object and protects that choice with a lock. It is a basic logical-state fixture, not a production SDK handling arbitrary overlapping/late result generations or a distributed breaker shared across replicas. Stage 5 budgets remain authoritative even if a replica's breaker resets.
+**Retries and breakers.** Retry only known-safe transient failures, inside the shared budget, with backoff and jitter (growing, randomised waits) and the same operation identity. A circuit breaker stops attempts after failures, waits a cooldown, then admits bounded probes ("half-open"). The local breaker allows one lock-guarded half-open probe per object. It is not a production SDK for late results or a breaker shared across replicas, and Stage 5 budgets stay authoritative when a replica's breaker resets.
 
-Bulkheads keep one dependency or tenant from consuming every worker/thread/connection; Stage 5 queue/slot bounds already provide part of that isolation. A fallback must be semantically acceptable: smaller approved context or explicit refusal can fit, while stale permission and blind alternate-provider replay cannot. Cancellation of a local wait is not proof of remote cancellation.
+**Bulkheads and fallbacks.** A bulkhead stops one dependency or tenant from taking every worker, thread or connection, as Stage 5 queue and slot bounds partly do. A fallback must keep the answer's meaning: smaller approved context or an explicit refusal fits, a stale permission or blind alternate-provider replay does not. Cancelling a local wait does not prove remote cancellation.
+
+**Go deeper:** [Retries, Circuit Breakers, and Bulkheads](https://forwarddeployedprep.com/learn/production-ai/scaling-and-reliability/retries-circuit-breakers-and-bulkheads) builds jittered retries, a breaker that does not flap and a bulkhead. [Failover, Graceful Degradation, and Kill Switches](https://forwarddeployedprep.com/learn/production-ai/scaling-and-reliability/failover-graceful-degradation-and-kill-switches) degrades one layer at a time and tells the user. Both send new requests to a backup provider during an outage. This course allows that only for new operations: a call that timed out after starting keeps its unknown outcome.
 
 ## 3. Observe and Experiment
+
+**In this part:**
+
+- Step through commit, lost response, delayed projection and a freshness-aware read.
+- Find the dominant delay on a modelled latency path.
+- Work error-budget, burn-rate and recovery-objective numbers.
+- Run the read-and-budget lab and the fault tests.
 
 ### Request Walkthrough
 
@@ -165,19 +210,21 @@ Sequence diagram. A lost response never grants a new provider attempt automatica
 
 ### Worked Latency and Reliability Budgets
 
-Assume a serial illustrative path: identity/policy 20 ms, retrieval 80 ms, cache/body work 10 ms, queue wait 500 ms, provider 600 ms, final commit/audit 10 ms. Total is 1,220 ms. Queue wait exceeds retrieval work by more than six times; changing the database index may not address the observed dominant delay. These are modelled span values, not measured service timings.
+**A serial path.** Take modelled, unmeasured spans: identity and policy 20 ms, retrieval 80 ms, cache and body 10 ms, queue wait 500 ms, provider 600 ms, final commit and audit 10 ms, for 1,220 ms in total. Queue wait is over six times retrieval, so a new database index may miss the dominant delay.
 
-For independent parallel subtasks, the critical path is closer to the maximum branch duration plus join overhead, not the sum of every overlapping span. Component p95 values also cannot simply be summed into end-to-end p95. Correlate actual per-request spans and inspect the tail population. [OpenTelemetry traces](https://opentelemetry.io/docs/concepts/signals/traces/) describes spans/context propagation; this stage does not deploy a collector.
+**Parallel spans.** The critical path, the chain of steps that must run in sequence, sets end-to-end time. With independent parallel subtasks it nears the slowest branch plus join overhead, not the sum of overlapping spans. Nor do component p95 values sum to an end-to-end p95. Correlate per-request spans and inspect the tail. [OpenTelemetry traces](https://opentelemetry.io/docs/concepts/signals/traces/) defines spans and context propagation.
 
-An illustrative 99.9% successful eligible-request objective allows 1,000 failures in a million eligible requests. A time-based 99.9% objective over 30 days allows 43.2 minutes, but that is a different indicator/population. Define valid requests, dependency errors, timeouts and policy denials explicitly; do not hide overload by excluding all rejected traffic from customer-impact reporting. Maintain separate safety/security and quota-rejection indicators.
+**Error budgets.** An error budget is the failure allowance an objective leaves. An illustrative 99.9% successful eligible-request objective allows 1,000 failures in a million eligible requests. A time-based 99.9% objective over 30 days allows 43.2 minutes, a different indicator and population. Define valid requests, dependency errors, timeouts and policy denials explicitly. Count rejected traffic in customer impact, so overload cannot hide. Keep safety, security and quota-rejection indicators separate.
 
-If observed error fraction is 1%, a 0.1% error allowance is burning at ten times the sustainable rate for that window. Short windows detect spikes, while longer windows check persistence and avoid reacting to a tiny sample alone. [Google SRE's SLO guidance](https://sre.google/workbook/implementing-slos/) provides the objective/error-budget framework. Alert thresholds and paging policy still need real workload calibration.
+**Burn rate.** Burn rate is spending speed against the sustainable pace. At a 1% observed error fraction, a 0.1% allowance burns ten times too fast for that window. Short windows catch spikes. Long windows confirm persistence and ignore tiny samples. [Google SRE's SLO guidance](https://sre.google/workbook/implementing-slos/) gives the framework, but real thresholds and paging need workload calibration.
 
-For failover, distinguish recovery time objective (how long recovery may take) from recovery point objective (how much committed data may be lost). An async replica can lose unreplicated acknowledged writes on promotion. A claimed zero-loss recovery needs the actual acknowledgement/storage/quorum protocol and tested failure conditions, not merely a standby box. The local projection exercise measures neither objective.
+**Recovery objectives.** Recovery time objective (RTO) is how long recovery may take. Recovery point objective (RPO) is how much committed data may be lost. Promoting an async replica can lose unreplicated acknowledged writes. Zero-loss claims need the real acknowledgement, storage and quorum protocol under tested failures, not a standby box. The local exercise measures neither objective.
+
+**Go deeper:** [SLOs and Alerts that Match Impact](https://forwarddeployedprep.com/learn/fde-deploying-in-the-estate/operating-after-go-live/slos-and-alerts-that-match-impact) works error-budget arithmetic and pages on burn. [Backups, RTO, RPO and Restore Drills](https://forwarddeployedprep.com/learn/fde-deploying-in-the-estate/releases-cutover-and-recovery/backups-rto-rpo-and-restore-drills) chooses a recovery design and proves it with a drill. [Finding the Real Bottleneck](https://forwarddeployedprep.com/learn/fde-deploying-in-the-estate/reliability-performance-and-cost/finding-the-real-bottleneck) measures where the time goes before adding capacity.
 
 ### Lab: Select the Right Read and Remaining Budget
 
-Open the [consistency/deadline experiment](guide.html#lab). Choose saved history versus current authority, replica lag (0–10 logical seconds) and remaining overall time (0–5,000 ms). The model reserves 200 ms for inherited required work. It assumes a reachable primary; outage branches are exercised separately in Python/the walkthrough.
+Open the [consistency and deadline experiment](guide.html#lab). Choose saved history or current authority, replica lag (0–10 logical seconds) and remaining overall time (0–5,000 ms). The model reserves 200 ms for inherited required work and assumes a reachable primary. Python and the walkthrough cover outages.
 
 | Case | Inputs | Expected decision |
 | --- | --- | --- |
@@ -186,41 +233,52 @@ Open the [consistency/deadline experiment](guide.html#lab). Choose saved history
 | Authority | Authority, lag 0 or 10, remaining 1,000 ms | Primary current authority only |
 | Exhausted | Either class, remaining 200 ms | No new read/generation; zero dependency allowance |
 
-Lag zero stands for a proven minimum version in this toy model, not a real method of measuring replication freshness from wall time alone. The read decision is a data leg; protected disclosure still requires Stage 6's current access and audit gates. A primary authority outage denies protected access even when historical bytes exist elsewhere.
+Lag zero stands for a proven minimum version in this toy model, since wall time alone cannot measure replication freshness. Disclosure still needs Stage 6 gates, and an authority outage denies it even when old bytes exist elsewhere.
 
 ```bash
 python3 courses/staff-ai-system-design/stages/07-reliability-consistency/labs/test_reliability.py
 ```
 
-[reliability.py](labs/reliability.py) creates separate primary/projection files, explicit event delivery and a logical breaker. Twelve tests cover rollback/outbox atomicity, lost acknowledgement/replay, payload conflict/tenant scope, lag fallback, duplicate and out-of-order projection, unavailable authority/fallback, durable object recreation, breaker opening/recovery, failed probe and concurrent probe limits. No hosted model runs. The saved result is a provided fixture, so no test should be described as exactly-once provider generation.
+[reliability.py](labs/reliability.py) builds separate primary and projection files, explicit event delivery and a logical breaker. Twelve tests cover outbox rollback, lost acknowledgement and replay, payload conflict and tenant scope, lag fallback, duplicate and out-of-order projection, unavailable authority, durable recreation, breaker opening and recovery, a failed probe and concurrent probes. The saved result is a fixture and no hosted model runs, so no test shows exactly-once provider generation.
 
-For D3 practice, fail before commit, after commit and between delivery/apply acknowledgement. Preserve the same operation key and inspect result/outbox/projection separately. Introduce a missing sequence and show why manual watermark advancement is unsafe. Then write a deployment experiment for actual database promotion, backup restore and provider reconciliation; those are still missing evidence.
+**D3 practice.**
+
+1. Fail before commit, after commit, and between delivery and apply acknowledgement. Keep the operation key and inspect result, outbox and projection separately.
+2. Introduce a missing sequence and show why advancing the watermark by hand is unsafe.
+3. Write a deployment experiment for database promotion, backup restore and provider reconciliation, which remain unproven.
 
 ### Checkpoint 2: Availability Without Authority
 
 The membership primary is unavailable, but the replica says Alice was allowed five minutes ago. May the app use that value to keep its success rate high?
 
-<details><summary>Answer before revealing</summary><p>No. This protected path requires current authority within its declared freshness contract. A stale allow cannot replace it. Report the authority failure without restricted disclosure; fix the availability architecture without quietly changing the security guarantee.</p></details>
+<details><summary>Answer before revealing</summary><p>No. This protected path requires current authority within its declared freshness contract. A stale allow cannot replace it. Report the authority failure without restricted disclosure. Fix the availability architecture without quietly changing the security guarantee.</p></details>
 
 ## 4. Think Like a Staff Engineer
 
+**In this part:**
+
+- Run a bounded incident procedure from symptom to evidence.
+- Diagnose a missing answer, a stuck projection, high latency and an outage.
+- Defend replica reads, the outbox, failover limits and latency diagnosis in interview answers.
+
 ### Diagnose With a Bounded Incident Procedure
 
-Classify the symptom first: missing saved answer, stale source, denied identity, rising queue wait, provider timeout or audit failure. Protect customer data and freeze the suspected risky change. Assign incident coordination, diagnosis and communication roles; retain request/job/reservation/event IDs without copying raw prompts into chat/logs.
+**First.** Classify the symptom: missing saved answer, stale source, denied identity, rising queue wait, provider timeout or audit failure. Protect customer data, freeze the suspect change, and assign coordination, diagnosis and communication roles. Share request, job, reservation and event IDs, never raw prompts.
 
-For a missing saved answer: inspect primary commit and the same scoped key; compare acknowledged minimum, projection watermark and missing sequences; fall back only where the data-class contract permits. Never regenerate simply because a lagging replica returned empty. For a stuck projection, inspect outbox age, delivery attempts and consumer failures; replay idempotently before considering cursor repair.
+- **Missing answer:** check the primary commit for the same key, then the acknowledged minimum, watermark and gaps. Fall back only where the data class allows. Never regenerate because a lagging replica returned empty.
+- **Stuck projection:** check outbox age, delivery attempts and consumer failures. Replay idempotently before cursor repair.
+- **High latency:** split ingress, pool wait, policy, retrieval, tenant queue, provider service, and commit and audit. Check offered, admitted and completed rates and concurrency and token budgets. A timeout spike with normal provider time may be queue or connection setup. Traces are samples, so add counters and histograms.
+- **Dependency outage:** keep deadlines, open a bounded breaker, shed excess work and reconcile unknown calls. Before promotion, block old writers (fencing), establish the replacement and assess lost commits. Then verify scoped history, keys, worker epochs, quota reservations and current policy.
 
-For high latency: separate ingress/pool wait, policy, retrieval, tenant queue wait, provider service and commit/audit. Check offered/admitted/completed rates and concurrency/token budgets. A timeout spike with normal provider duration may be queue or connection setup time. A trace sample is not the full population; use counters/histograms and representative tail samples together.
+**The runbook ends with evidence.** A runbook, the written recovery procedure, closes on restored authority and version, a reconciled outbox, no unexpected duplicates, recovered errors and latency, and a documented customer-impact window. A post-incident review names causes and measurable fixes, not a slow model. A restart alone is not a runbook. The fixture has no paging, dashboards, drills or failover.
 
-For dependency outage: preserve remaining deadlines, open a bounded breaker, shed excess work and reconcile unknown remote calls. Before primary promotion, fence old writers, establish the authoritative replacement and assess possible lost commits. Verify scoped history, keys, worker epochs, quota reservations and current policy after recovery. A restart is not a complete runbook.
-
-The runbook ends with evidence: restored authority/current version, drained/reconciled outbox, no unexpected duplicate effects, error/latency recovery, and a documented customer-impact window. A post-incident review should identify causal conditions and assign measurable fixes, not merely blame a slow model. Real paging, dashboards, restore drills and failover tests are not implemented by this fixture.
+**Go deeper:** [Diagnosing Production Incidents](https://forwarddeployedprep.com/learn/production-ai/observability-and-diagnosis/diagnosing-production-incidents) follows the same steps every time, starting from what changed. [Incidents with a Customer Watching](https://forwarddeployedprep.com/learn/fde-deploying-in-the-estate/operating-after-go-live/incidents-with-a-customer-watching) covers severity, ownership and the first 15 minutes.
 
 ### Interview 1: Which Reads May Lag?
 
 **Prompt:** Read replicas improve availability and latency. Should every read use them?
 
-**Spoken answer:** “No. Current membership, permissions, worker ownership and quota reservations need their authoritative contract. A saved-history read can use a replica only when it covers the acknowledged minimum version, otherwise I use the primary within budget. Derived search can lag behind a current-version gate. An immutable body cache can reuse exact bytes after live permission checks.”
+**Spoken answer:** "No. Current membership, permissions, worker ownership and quota reservations need their authoritative contract. A saved-history read can use a replica only when it covers the acknowledged minimum version, otherwise I use the primary within budget. Derived search can lag behind a current-version gate. An immutable body cache can reuse exact bytes after live permission checks."
 
 **Trade-off:** Stronger current reads concentrate dependency load. **Changed constraint:** If primary reachability fails, identify which customer-visible operations must stop rather than silently use old authority.
 
@@ -228,7 +286,7 @@ The runbook ends with evidence: restored authority/current version, drained/reco
 
 **Prompt:** The database result commits, but notification publication fails.
 
-**Spoken answer:** “I commit result and notification intent together locally. A delivery process can later publish the retained intent, and the consumer records event identity with its projection change. Publication may repeat; the outbox does not grant exactly-once external effects. A missing projection should trigger replay/reconciliation, not blind regeneration.”
+**Spoken answer:** "I commit result and notification intent together locally. A delivery process can later publish the retained intent, and the consumer records event identity with its projection change. Publication may repeat. The outbox does not grant exactly-once external effects. A missing projection should trigger replay or reconciliation, not blind regeneration."
 
 **Trade-off:** Async delivery introduces lag and retention operations. **Changed constraint:** If messages arrive out of order, explain why maximum observed sequence is not a contiguous applied watermark.
 
@@ -236,47 +294,53 @@ The runbook ends with evidence: restored authority/current version, drained/reco
 
 **Prompt:** A provider times out after starting. Immediately retry through another provider?
 
-**Spoken answer:** “The first provider may still be computing or have charged. Another provider is a new external attempt, possibly with different approved data-handling and answer behaviour. I preserve the operation's unknown outcome and budget reservation until the provider/reconciliation contract permits another attempt. Failover is safe only under explicit semantics, not because a second endpoint responds.”
+**Spoken answer:** "The first provider may still be computing or have charged. Another provider is a new external attempt, possibly with different approved data-handling and answer behaviour. I preserve the operation's unknown outcome and budget reservation until the provider or reconciliation contract permits another attempt. Failover is safe only under explicit semantics, not because a second endpoint responds."
 
-**Trade-off:** Conservative ambiguity handling reduces availability. **Changed constraint:** A provider exposes reliable terminal status and durable idempotency; specify what additional evidence permits retry.
+**Trade-off:** Conservative ambiguity handling reduces availability. **Changed constraint:** A provider exposes reliable terminal status and durable idempotency. Specify what additional evidence permits retry.
 
 ### Interview 4: Where Would You Look First?
 
 **Prompt:** End-to-end latency rises, app CPU remains low, and provider execution time is unchanged.
 
-**Spoken answer:** “I inspect waiting time: admission/tenant queues, DB pool acquisition, identity/audit calls and connection setup. I correlate request traces with offered/admitted/completed counts and dependency histograms. Adding app replicas can worsen pool pressure and cache misses if the bottleneck is shared. I test one hypothesis against the critical path and compare the affected population before changing capacity.”
+**Spoken answer:** "I inspect waiting time: admission and tenant queues, DB pool acquisition, identity and audit calls, and connection setup. I correlate request traces with offered, admitted and completed counts and dependency histograms. Adding app replicas can worsen pool pressure and cache misses if the bottleneck is shared. I test one hypothesis against the critical path and compare the affected population before changing capacity."
 
-**Trade-off:** More diagnostics cost telemetry/storage and operator time. **Changed constraint:** If only 1% of traces are sampled, explain what aggregate signals prevent a false diagnosis of the tail.
+**Trade-off:** More diagnostics cost telemetry, storage and operator time. **Changed constraint:** If only 1% of traces are sampled, explain what aggregate signals prevent a false diagnosis of the tail.
 
 ## 5. Validate and Carry Forward
 
+**In this part:**
+
+- Answer five recall questions from memory.
+- Check yourself against the five exit gates.
+- See what Stage 8 inherits.
+
 ### Recall and Exit Gates
 
-1. **Why can a saved answer be absent on a replica?** Its commit may not yet be applied there; use the trusted minimum or primary.
+1. **Why can a saved answer be absent on a replica?** Its commit may not be applied there yet. Use the trusted minimum or primary.
 2. **What is atomic in the outbox fixture?** Result and local notification intent, not external delivery or model execution.
 3. **What does a contiguous watermark exclude?** Missing earlier events despite later observations.
 4. **Why retain unknown provider state?** A lost response is not proof of no external work.
-5. **Which recovery claims are untested?** Real consensus, replication, database promotion, restore and production error/latency objectives.
+5. **Which recovery claims are untested?** Real consensus, replication, database promotion, restore and production error and latency objectives.
 
-The 60-second card: consistency per class; one authoritative writer; minimum-version reads; transactional intent; duplicate-safe contiguous projection; bounded attempts/probes; critical-path diagnosis; recover with evidence. Review at about one, seven and 21 days.
+The 60-second card: consistency per class, one authoritative writer, minimum-version reads, transactional intent, duplicate-safe contiguous projection, bounded attempts and probes, critical-path diagnosis, recover with evidence. Review at about one, seven and 21 days.
 
 - [ ] Explain lag, local atomicity and external uncertainty without notes in two minutes.
 - [ ] Draw primary, outbox, projection and protected-authority read paths.
 - [ ] Defend current authority versus eligible replica reads and a recovery alternative.
-- [ ] Diagnose rollback, lost response, lag, outage and latency with concrete state/signals.
-- [ ] Run/modify the fault and probe tests and write a deployment recovery drill; learner completion remains unassessed.
+- [ ] Diagnose rollback, lost response, lag, outage and latency with concrete state and signals.
+- [ ] Run and modify the fault and probe tests and write a deployment recovery drill. Learner completion remains unassessed.
 
 ### Decisions and Next Dependency
 
-[ADR-007](../../architecture/decisions/ADR-007-consistency-and-recovery.md), the [stage snapshot](architecture-after.md), [state](stage-state.json), [validation](validation.md) and [coverage](../../progress/coverage-status.csv) preserve the evidence. The complete archive includes prerequisites and runs clean-extraction links/artifacts/Python checks sequentially.
+[ADR-007](../../architecture/decisions/ADR-007-consistency-and-recovery.md) and the [stage snapshot](architecture-after.md) record the decision.
 
-A future Stage 8 adds versioned quality evaluation and release controls. It inherits these telemetry, transaction and recovery boundaries, and must roll back a model/retrieval change without reviving stale permissions or overwriting durable operation identity.
+Stage 8 adds versioned quality evaluation and release controls. It inherits these telemetry, transaction and recovery boundaries, and must roll back a model or retrieval change without reviving stale permissions or overwriting durable operation identity.
 
 ### Primary References
 
-- [PostgreSQL standby documentation](https://www.postgresql.org/docs/current/warm-standby.html): real replication/acknowledgement choices absent from the fixture.
+- [PostgreSQL standby documentation](https://www.postgresql.org/docs/current/warm-standby.html): real replication and acknowledgement choices absent from the fixture.
 - [AWS transactional outbox](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html): local dual-write intent and duplicate delivery boundaries.
-- [OpenTelemetry traces](https://opentelemetry.io/docs/concepts/signals/traces/): span/context vocabulary for the proposed diagnostic path.
+- [OpenTelemetry traces](https://opentelemetry.io/docs/concepts/signals/traces/): span and context vocabulary for the proposed diagnostic path.
 - [Google SRE SLO guidance](https://sre.google/workbook/implementing-slos/): objectives and error-budget reasoning, not a claim of measured attainment.
 
-Sources checked 2 November 2026. Timings, populations and fault clocks are authored examples. Validation records actual local checks and remaining deployment gaps.
+Sources checked 2 November 2026. Timings, populations and fault clocks are authored examples.
