@@ -194,8 +194,8 @@ const SECTIONS: { slug: string; title: string; whyItMatters: string }[] = [
   { slug: 'decision-records', title: 'Decision records', whyItMatters: 'Every decision the stages take, with its context, options, consequences and reversal criteria, in one place.' },
 ]
 
-/** A stage's lessons: [slug suffix, title after the stage title, generated file name]. */
-const lessonsOf = (stage: Stage): [string, string, string][] =>
+/** Every stage's lessons: [slug suffix, title after the stage title, generated file name]. */
+const PART_FILES: [string, string, string][] =
   PARTS.map(([part, title], k) => [part, title, `0${k + 1}_${part.replaceAll('-', '_')}.md`])
 
 /** Module slug: the stage folder name without its number (the import's lab links assume it). */
@@ -256,7 +256,7 @@ const STAGE_MODULES: CurriculumModule[] = STAGES.map((stage, i) => ({
   assessment: 'Exit gates',
   interviewProbe: stage.probe,
   commonMistakes: [],
-  lessons: lessonsOf(stage).map(([part]) => `${moduleSlug(stage)}-${part}`),
+  lessons: PART_FILES.map(([part]) => `${moduleSlug(stage)}-${part}`),
   seeAlso: stage.seeAlso ?? [],
 }))
 
@@ -294,7 +294,7 @@ const copy = (home: string, slug: string, built: string) => {
 }
 
 const STAGE_LESSONS: CurriculumLesson[] = STAGES.flatMap((stage) =>
-  lessonsOf(stage).map(([part, title, file]) => ({
+  PART_FILES.map(([part, title, file]) => ({
     slug: `${moduleSlug(stage)}-${part}`,
     title: `${stage.title}: ${title}`,
     source: copy(moduleSlug(stage), `${moduleSlug(stage)}-${part}`, `${outDir(stage)}/${file}`),
