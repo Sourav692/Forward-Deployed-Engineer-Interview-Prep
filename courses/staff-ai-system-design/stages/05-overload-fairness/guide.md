@@ -1,14 +1,28 @@
 # Stage 5: Handle Overload and Fair Scheduling
 
-Tenant A’s automated supplier workflow floods a model provider shared with Tenants B and C. App replicas are available, but their shared dependency is finite. Keep requests and token work bounded, give tenants explicit service shares, and stop retrying work that cannot finish within its deadline.
+Tenant A's automated supplier workflow floods a model provider shared with Tenants B and C. App replicas are available, but their shared dependency is finite. Keep requests and token work bounded, give tenants explicit service shares, and stop retrying work that cannot finish within its deadline.
 
-The same hypothetical procurement platform now has three hypothetical tenants. Earlier Tenant B fixtures become a broader rollout scenario, not evidence of a real customer launch. Workload rates, weights, quotas, and deadlines remain authored assumptions. The runnable guard uses SQLite and logical time; the scheduler uses equal one-second jobs. Neither deploys a gateway, broker, distributed quota service, or GPU scheduler. Estimated integrated study: seven to nine hours; mastery remains unassessed.
+The same hypothetical procurement platform now has three hypothetical tenants. Earlier Tenant B fixtures become a broader rollout scenario, not evidence of a real customer launch. Workload rates, weights, quotas and deadlines remain authored assumptions. The runnable guard uses SQLite and logical time, and the scheduler uses equal one-second jobs. Neither deploys a gateway, broker, distributed quota service or GPU scheduler. Estimated time: seven to nine hours.
 
 ## 1. Understand the Problem
 
+**In this part:**
+
+- Recall what Stages 2 and 4 built and what this stage must keep.
+- Explain why a backlog grows when work arrives faster than it leaves.
+- Explain how one shared queue starves smaller tenants.
+- Name the six overload mechanisms and what each does not do.
+
 ### Inherit the Actual Scale-Out Contract
 
-[Stage 4](../04-application-scaling/guide.md) introduced stateless app/shared-authority design and bounded immutable-body caching with a live policy gate. [Its snapshot](../04-application-scaling/architecture-after.md) and [ADR-004](../../architecture/decisions/ADR-004-stateless-scale-and-cache.md) are the before-state. Preserve short drafting/history, stable operation keys, durable Queue/Workers and epochs, versioned source ingestion, authorised retrieval/citations, cache safety, and the model adapter boundary.
+**What you need from earlier stages.** [Stage 2](../02-distributed-execution/guide.html) made long work durable: the Queue, Workers, leases and epochs decide who owns a job, and one atomic database transaction lets only one worker claim it (modules 4.1 and 4.2). [Stage 4](../04-application-scaling/guide.md) added stateless app replicas over shared authority and a bounded immutable-body cache behind a live policy gate (6.2 and 12.1). It showed that planned capacity is the smallest budget. [Its snapshot](../04-application-scaling/architecture-after.md) and [ADR-004](../../architecture/decisions/ADR-004-stateless-scale-and-cache.md) are the before-state. Short drafting and history, stable operation keys, versioned ingestion, authorised retrieval and citations, and the model adapter all stay.
+
+What changes now for those revisited modules:
+
+- The same atomic-claim idea now protects budgets: many callers may race for the last slot, and one transaction wins.
+- Workers gain prefetch and retry limits, without any change to job ownership or completion.
+- A cache hit saves database reads but not the generation budget, so admission counts the full model call.
+- The provider is now the smallest budget, so more replicas cannot raise throughput.
 
 ```mermaid
 flowchart TD
@@ -18,13 +32,13 @@ flowchart TD
  K --> M[Model provider: fixed capacity]
 ```
 
-Before diagram. Application scaling and body-cache reuse do not create new model-provider slots or token quota. Existing ingestion and durable jobs remain outside this focused shared-dependency drawing.
+Before diagram. App scaling and cache reuse add no model-provider slots or token quota.
 
 ### The Failure Is Work Piling Up Faster Than It Leaves
 
-Suppose a shared path can finish six equal-cost jobs/second but receives ten/second. Accepting all work indefinitely grows backlog by four jobs/second in a simplified steady fluid model. Waiting absorbs more memory and connections. Long waits cross client deadlines. Clients retry, creating still more demand. A bigger queue delays the failure without adding service capacity.
+**Backlog growth.** Suppose a shared path can finish six equal-cost jobs/second but receives ten/second. Accept everything, and backlog grows by four jobs/second in a simplified steady fluid model, one that treats jobs as a continuous flow. Waiting work takes memory and connections. Long waits cross client deadlines, and clients retry, adding demand. A bigger queue delays the failure without adding capacity.
 
-At the same time, a single global first-in-first-out queue can let A’s large burst occupy the entire useful waiting window while B and C miss their own deadlines. Overall completion rate alone can look healthy while smaller tenants receive no timely service. Define both safety limits and the intended sharing policy.
+**Starvation.** A single global first-in-first-out (FIFO) queue can let A's large burst fill the whole useful waiting window while B and C miss their deadlines. The overall completion rate can look healthy while smaller tenants get no timely service. So define both the safety limits and the sharing policy.
 
 | Observable need | Formal mechanism | What it does not do |
 | --- | --- | --- |
@@ -40,7 +54,7 @@ At the same time, a single global first-in-first-out queue can let A’s large b
 | Module | Treatment | Depth and evidence |
 | --- | --- | --- |
 | 5.1 Rate limiting and admission control | Taught at mapped depth | D3: separate request/token/concurrency budgets and atomic guard tests |
-| 5.2 Queuing and queueing theory | Taught at mapped depth | D2: backlog growth, stability, bounded wait, Little’s law limitations |
+| 5.2 Queuing and queueing theory | Taught at mapped depth | D2: backlog growth, stability, bounded wait, Little's law limitations |
 | 5.3 Backpressure and overload management | Taught at mapped depth | D3: finite queues, rejection/deadline/retry policy, failure exercises |
 | 5.4 Fair scheduling and workload prioritization | Taught at mapped depth | D2: FIFO, strict priority, RR, WRR, starvation and cost-normalised trade-offs |
 | 5.5 AI workload management | Taught at mapped depth | D3: token reservation, provider slots, workload classes and explicit unknown outcomes |
@@ -51,50 +65,63 @@ At the same time, a single global first-in-first-out queue can let A’s large b
 | 7.2 AI gateway and provider management | Context only | Stage 9, D3: the guard protects a provider boundary; routing/fallback is not retaught here |
 | 9.3 Inference performance optimization | Deferred | Stage 9, D1: no kernel, batching-engine, or GPU optimisation implementation |
 
-Outcomes: distinguish the five budgets; enforce a race-safe provider reservation; reproduce noisy-neighbour outcomes; expire waiting work; and explain why retries/extra replicas cannot create capacity. Prerequisites are the first four stage contracts. [Curriculum](../../progress/curriculum-map.json) and [actual coverage](../../progress/coverage-status.csv) remain separate from learner completion.
+By the end you can tell the five budgets apart, enforce a race-safe provider reservation, reproduce noisy-neighbour outcomes, expire waiting work, and explain why retries and extra replicas cannot create capacity.
 
 ## 2. Learn and Design
 
+**In this part:**
+
+- Place admission checks before the expensive provider call.
+- Explain why request, token and concurrency limits use different units.
+- Combine bounded queues, deadlines, backpressure and safe retries.
+- Choose and defend a policy for sharing existing service.
+
 ### Put Safety Limits Before the Expensive Boundary
 
-Authenticate and validate the caller, request size, operation identity, estimated input/output budget, and deadline before expensive generation. For a short interactive route, reject if its remaining waiting/execution budget cannot fit. For a durable job route, commit acceptance only into an explicitly bounded waiting policy, then reserve actual provider resources before dispatch. Preserve the difference between durable `202` acceptance and saved-answer completion.
+**Check before generating.** Authenticate and validate the caller, request size, operation identity, estimated input and output budget, and deadline before expensive generation. A short interactive route rejects work whose remaining waiting and execution budget cannot fit. A durable job route commits acceptance only into an explicitly bounded waiting policy, then reserves provider resources before dispatch. Durable `202` acceptance is still not saved-answer completion.
 
-Use a tenant request limit to stop one noisy caller, a global request limit to protect shared endpoints, a token budget for variable model work, and a concurrency cap for simultaneous provider occupancy. The executable guard reserves those last-hop budgets transactionally before a simulated provider call. Only a fresh `accepted` reservation authorises a new call; `duplicate:active`, `duplicate:completed`, and `conflict` do not.
+**Four budgets.** A tenant request limit stops one noisy caller. A global request limit protects shared endpoints. A token budget covers variable model work. A concurrency cap limits simultaneous provider calls. The executable guard reserves these last-hop budgets in one transaction before a simulated provider call. Only a fresh `accepted` reservation authorises a new call: `duplicate:active`, `duplicate:completed` and `conflict` do not.
 
-A proposed HTTP facade returns `429` for caller/tenant rate or budget rejection, with a bounded reason and optional `Retry-After` guidance. Global unavailability can use the established `503` contract. Neither response implies acceptance or a later completion. `Retry-After` is guidance, not a promise that capacity is reserved at that instant. [RFC 6585](https://www.rfc-editor.org/rfc/rfc6585.html) defines the `429` status. The local guard returns policy outcomes, not a new implemented HTTP server.
+**What the caller sees.** A proposed HTTP facade returns `429` for a caller or tenant rate or budget rejection, with a bounded reason and optional `Retry-After` guidance. Global unavailability uses the established `503` contract. Neither means acceptance or later completion, and `Retry-After` reserves no capacity. [RFC 6585](https://www.rfc-editor.org/rfc/rfc6585.html) defines `429`. The local guard returns policy outcomes, not HTTP responses.
 
 ### Token Buckets and Slots Use Different Units
 
-Imagine a bowl that holds up to `b` request credits and refills at `r` credits/second. A request spends one credit; it is rejected when no credit is available. This is a token bucket. It permits a bounded burst and a sustained average rate; fixed windows are simpler but can permit a double burst at adjacent window edges. A sliding window follows recent traffic more closely at greater state/update cost.
+**The token bucket.** Imagine a bowl that holds up to `b` request credits and refills at `r` credits/second. A request spends one credit and is rejected when none is left. This token bucket permits a bounded burst and a sustained average rate. Fixed windows are simpler but can allow a double burst at adjacent window edges. Sliding windows follow recent traffic more closely, at greater state and update cost.
 
-Use separate buckets for request counts and model tokens. Reserve known input plus an upper bound on output tokens before generation, not just one credit per request. If a prompt can exceed that bound, reject or reduce it before calling the provider. A real adapter must count/tokenise appropriately and reconcile usage according to actual provider quota rules. The fixture accepts a supplied positive integer estimate, conservatively spends it, and does not implement a tokenizer or refund protocol.
+**Model tokens need their own bucket.** Keep separate buckets for request counts and model tokens. Before generation, reserve known input plus an upper bound on output tokens, not one credit per request. Reject or reduce a prompt that can exceed that bound. A real adapter must count tokens properly and reconcile usage under the provider's actual quota rules. The fixture spends a supplied positive integer estimate conservatively, with no tokeniser or refund protocol.
 
-A semaphore-like concurrency budget counts calls that may still be running. Release a slot when termination is known, not when an app stops waiting. Unknown external outcomes retain a reservation in the fixture and require reconciliation; this favours safety over automatic capacity recovery. A stale local timeout does not prove a provider stopped computing or billing.
+**Concurrency slots.** A semaphore-like budget counts calls that may still be running. Release a slot when termination is known, not when the app stops waiting, because a local timeout does not prove the provider stopped computing or billing. In the fixture an unknown outcome keeps its reservation until reconciliation, trading automatic recovery for safety.
 
-The guard’s database transaction reads existing operation state, checks concurrency and all bucket balances, then spends credits and records the reservation together. Rejected requests do not partially spend another budget. Production replicas must share a consistent authority/configuration; per-instance counters would multiply the limit as Stage 4 scales out. The SQLite exercise demonstrates serialised local reservations, not a distributed quota algorithm or a vendor’s exact token accounting.
+**One transaction.** The guard's transaction reads operation state, checks concurrency and every bucket, then spends credits and records the reservation together. A rejection never partly spends another budget. Production replicas must share one authority and configuration, or per-instance counters multiply the limit as Stage 4 scales out. The SQLite exercise shows serialised local reservations, not a distributed quota algorithm or a vendor's exact token accounting.
+
+**Go deeper:** [What a Model Gateway Owns](https://forwarddeployedprep.com/learn/production-ai/scaling-and-reliability/what-a-model-gateway-owns) shows where per-tenant quotas live when every team shares one provider path.
 
 ### Queue Bounds, Deadlines, and Backpressure
 
-Choose finite per-tenant queues, not only a global memory cap. Store metadata/references rather than full document bodies in the hot queue. Expire unstarted work whose deadline has passed; dispatching it would consume scarce service for a caller that can no longer use the result. Carry one overall deadline through waiting and execution instead of restarting a full timeout at every hop.
+**Bounded queues and deadlines.** Choose finite per-tenant queues, not only a global memory cap. Keep metadata and references in the hot queue, not full document bodies. Expire unstarted work whose deadline has passed, because running it spends scarce service on a caller that can no longer use the result. Carry one overall deadline through waiting and execution instead of restarting a full timeout at every hop.
 
-For durable ingestion, reduce the rate of new source-job admission or pause consumption within source cursor/retention constraints when downstream capacity is unavailable. Bound worker prefetch/in-flight claims so a single worker cannot privately hoard all queued jobs. [RabbitMQ consumer prefetch](https://www.rabbitmq.com/docs/consumer-prefetch) is a primary example of limiting outstanding deliveries; it is not the same as a global provider-concurrency guard.
+**Backpressure in ingestion.** When downstream capacity is unavailable, slow new source-job admission, or pause consumption within source cursor and retention limits. Bound worker prefetch and in-flight claims so one worker cannot hoard queued jobs. [RabbitMQ consumer prefetch](https://www.rabbitmq.com/docs/consumer-prefetch) is a primary example of limiting outstanding deliveries. It is not a global provider-concurrency guard.
 
-If callers blindly retry rejection, backpressure becomes amplification. Preserve the same operation key, cap attempts, respect remaining deadline, and use backoff with jitter for failures known safe to retry. Retry at a controlled layer, not independently at every nested hop. Never auto-retry the Stage 2 unknown external region. [AWS’s retry guidance](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/) explains the load and side-effect risks; the fixture uses deterministic logical time instead of claiming to test a production jitter distribution.
+**Retries.** Blind retries turn backpressure into amplification. For failures known safe to retry, keep the same operation key, cap attempts, respect the remaining deadline, and back off with jitter (a random spread in the wait). Retry at one controlled layer, not at every nested hop. Never auto-retry the Stage 2 unknown external region. [AWS's retry guidance](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/) explains the load and side-effect risks. The fixture uses deterministic logical time and does not test a production jitter distribution.
 
-[Google SRE’s overload chapter](https://sre.google/sre-book/handling-overload/) motivates explicit resource restrictions and rejection/degradation. Degradation here may reduce optional context/output work while preserving citations and authorisation, or return a clear refusal. It must not bypass current policy/version checks, reveal another tenant’s cached answer, or silently weaken saved-success semantics.
+**Degradation.** [Google SRE's overload chapter](https://sre.google/sre-book/handling-overload/) motivates explicit limits, rejection and degradation. Here, degrading may trim optional context or output, keeping citations and authorisation, or return a clear refusal. It never bypasses policy and version checks, reveals another tenant's cached answer, or weakens saved-success semantics.
+
+**Go deeper:** [Latency, Queues and Load Tests](https://forwarddeployedprep.com/learn/fde-deploying-in-the-estate/reliability-performance-and-cost/latency-queues-and-load-tests) works through drain time and backpressure with numbers. [Retries, Circuit Breakers, and Bulkheads](https://forwarddeployedprep.com/learn/production-ai/scaling-and-reliability/retries-circuit-breakers-and-bulkheads) covers jittered backoff and breakers. Add this course's rules: same operation key, one retrying layer.
 
 ### Choose How to Share Existing Service
 
 | Policy | How it chooses | When it helps | Failure/trade-off |
 | --- | --- | --- | --- |
-| FIFO | Oldest accepted arrival first | Simple within one workload/class | A large earlier burst can occupy everyone’s waiting window |
+| FIFO | Oldest accepted arrival first | Simple within one workload/class | A large earlier burst can occupy everyone's waiting window |
 | Strict priority | Highest class first, FIFO within class | Explicit urgent/control work | Sustained higher-priority demand can starve lower classes |
 | Round-robin (RR) | One eligible job per tenant turn | Equal request-count shares for equal-cost work | Equal job counts are not equal token/compute shares |
 | Weighted round-robin (WRR) | Repeated tenant turns according to weight | Contracted relative shares | More policy/configuration; still not cost-fair for variable jobs |
 
-Choose bounded tenant queues and WRR for the equal-cost teaching workload, with weights A:B:C = 2:1:1. When all are continuously backlogged, expected dispatch proportions are 50%, 25%, and 25%. When a tenant is idle, skip its empty queue and let others use service; this is work-conserving. Weights are explicit hypothetical entitlements, not evidence A deserves arbitrary priority because it is noisy.
+**The choice.** Use bounded tenant queues and WRR for the equal-cost teaching workload, with weights A:B:C = 2:1:1. When all three are continuously backlogged, expected dispatch shares are 50%, 25% and 25%. An idle tenant's empty queue is skipped so others use the service: the policy is work-conserving. Weights are explicit hypothetical entitlements, not a reward for A being noisy.
 
-For unequal token/duration work, request-count fairness can be misleading. A tenant getting one 20,000-token job per turn can consume far more than one getting a 200-token job. Compare estimated-cost credits, deficit round-robin, per-class concurrency, and token reservations before promising token-normalised shares. Deficit scheduling carries unused credit across turns so a larger job can eventually fit. This D2 comparison does not implement a GPU scheduler or prove latency guarantees under arbitrary job sizes.
+**Unequal job sizes.** When token cost or duration varies, request-count fairness can mislead. One 20,000-token job per turn consumes far more than one 200-token job. Before promising token-normalised shares, compare estimated-cost credits, per-class concurrency, token reservations and deficit round-robin, which carries unused credit across turns so a larger job can eventually fit. This D2 comparison implements no GPU scheduler and proves no latency guarantee for arbitrary job sizes.
+
+**Go deeper:** [Fair Sharing Between Tenants](https://forwarddeployedprep.com/learn/production-ai/security-tenancy-prompt-injection/fair-sharing-between-tenants) separates the rate-limit ceiling from the fair-queue order and adds per-tenant spend caps.
 
 ```mermaid
 flowchart TD
@@ -106,19 +133,26 @@ flowchart TD
  M --> D[Guarded result commit and scoped history]
 ```
 
-After diagram. Identity/current-policy gates, cache safety, shared authority, source ingestion and worker epochs are retained. The admission/scheduler are logical trusted roles; the executable has a local reservation store and separate deterministic queue model, not a fully deployed distributed dispatcher.
+After diagram. Admission and scheduling are logical trusted roles. The executable has a local reservation store and a separate deterministic queue model, not a deployed distributed dispatcher.
 
 ### Checkpoint 1: A Queue Is Not Capacity
 
 At ten arrivals/second and six completions/second, does increasing a queue from 12 to 1,200 jobs make the system stable?
 
-<details><summary>Answer before revealing</summary><p>No. In the simple sustained model backlog still grows by four jobs/second. A larger queue increases how long overload can hide and often how long callers wait. Reduce admitted work, increase real downstream service, or change the workload; apply a deadline/rejection policy rather than treating stored backlog as throughput.</p></details>
+<details><summary>Answer before revealing</summary><p>No. In the simple sustained model backlog still grows by four jobs/second. A larger queue increases how long overload can hide and often how long callers wait. Reduce admitted work, increase real downstream service, or change the workload. Apply a deadline and rejection policy rather than treating stored backlog as throughput.</p></details>
 
 ## 3. Observe and Experiment
 
+**In this part:**
+
+- Trace one request through admission, scheduling and the guard.
+- Work backlog, Little's law, the three caps and retry amplification.
+- Predict each policy's outcome in the noisy-tenant lab.
+- Run the guard tests and break their boundaries.
+
 ### Request Walkthrough
 
-Use the [offline walkthrough](guide.html#request-walkthrough) to compare an accepted dispatch, admission rejection, and a started call with uncertain termination. The static lifecycle remains readable without scripting.
+Use the [offline walkthrough](guide.html#request-walkthrough) to compare an accepted dispatch, an admission rejection, and a started call with uncertain termination.
 
 ```mermaid
 sequenceDiagram
@@ -144,7 +178,7 @@ sequenceDiagram
  end
 ```
 
-Sequence diagram. The durable job store and quota guard are separate local transactions in the exercise. A crash between reservation and execution can conservatively retain a slot; reconciliation is required. They are not advertised as one distributed transaction.
+Sequence diagram. The job store and quota guard are separate local transactions. A crash between reservation and execution can hold a slot until reconciliation.
 
 | Step | Responsible input | Output and possible failure |
 | --- | --- | --- |
@@ -157,23 +191,29 @@ Sequence diagram. The durable job store and quota guard are separate local trans
 
 ### Work the Units and Waiting Budget
 
-Under sustained equal-cost arrivals `λ=10 jobs/s` and capacity `μ=6 jobs/s`, unbounded backlog grows at `λ−μ=4 jobs/s`. Starting empty, a 12-job waiting buffer fills in roughly three seconds in the fluid approximation. Finite queues then force rejection or upstream waiting. A finite burst that ends can drain; do not apply this sustained-growth claim to every burst scenario.
+**Backlog growth.** With sustained equal-cost arrivals `λ=10 jobs/s` and capacity `μ=6 jobs/s`, unbounded backlog grows at `λ−μ=4 jobs/s`. From empty, a 12-job buffer fills in roughly three seconds in the fluid approximation, and then finite queues force rejection or upstream waiting. A finite burst that ends can still drain.
 
-In a stable regime, Little’s law relates average in-system count to throughput and mean time: `L=λW`. At an admitted 4 jobs/s and 1.5 seconds mean time in system, `L≈6 jobs`. It does not prove tail latency, fairness, or stability when offered arrivals exceed departures indefinitely. The intuition is how many items remain present while each spends time in the system; it is not a capacity generator.
+**Little's law.** In a stable regime, `L=λW`: the average number in the system equals throughput times mean time in the system. At an admitted 4 jobs/s and 1.5 seconds mean time, `L≈6 jobs`. It says nothing about tail latency or fairness, does not hold when arrivals exceed departures indefinitely, and generates no capacity.
 
-If six jobs/s are possible under a request quota, 12 simultaneous calls each taking two seconds also provide only six jobs/s in an idealised occupancy model. A 10,000-token/s quota with 2,000 expected tokens/job further caps average token-feasible throughput near five jobs/s. Variable lengths, burst windows, and reservation rules can reduce it. Check request rate, token rate, concurrency, and remaining deadline independently.
+**Three caps.** Each limit caps throughput on its own. If a request quota allows six jobs/s, 12 simultaneous two-second calls also give only six jobs/s in an idealised occupancy model. A 10,000-token/s quota at 2,000 expected tokens/job caps average throughput near five jobs/s. Variable lengths, burst windows and reservation rules can lower these. Check request rate, token rate, concurrency and remaining deadline independently.
 
-A rough global waiting-time estimate at queue length `Q` is `Q/μ` under the assumed homogeneous service. A tenant with a 25% share of six jobs/s has nominal 1.5 jobs/s while all are backlogged; its own queue of six jobs represents roughly four seconds before additional service-time variation. This is a planning estimate, not a hard WRR latency bound, especially if non-preemptive long calls occupy slots.
+**Waiting time.** A rough global wait at queue length `Q` is `Q/μ` for equal service times. A tenant with a 25% share of six jobs/s gets a nominal 1.5 jobs/s while everyone is backlogged, so its queue of six jobs is roughly four seconds of wait before service-time variation. This is a planning estimate, not a hard WRR latency bound, especially when long calls that cannot be interrupted hold the slots.
 
-Retries at multiple layers multiply rather than merely add. If three nested layers each make three attempts per parent attempt, one original can induce up to `3³=27` downstream attempts. Bound the total attempt budget and preserve stable keys. Backoff spreads timing; it does not make repeated side effects safe.
+**Retry amplification.** Nested retries multiply. If three layers each make three attempts per parent attempt, one request can cause up to `3³=27` downstream attempts. Bound the total attempt budget and keep stable keys. Backoff spreads timing but does not make repeated side effects safe.
 
 ### Lab: A Noisy Tenant in a Fixed Service Window
 
-Open the [fair-scheduling experiment](guide.html#lab). It varies policy, Tenant A burst (0–60 jobs), provider slots (1–6 one-second jobs), unsafe retry copies (0–2), and a common deadline (1–10 seconds). B and C each offer six jobs. All arrive at time zero in A-then-B-then-C insertion order. FIFO preserves that fixed arrival order. Priority serves B before C before A.
+Open the [fair-scheduling experiment](guide.html#lab). It varies policy, Tenant A burst (0–60 jobs), provider slots (1–6 one-second jobs), unsafe retry copies (0–2) and a common deadline (1–10 seconds). B and C each offer six jobs. All arrive at time zero in A-then-B-then-C insertion order, which FIFO keeps. Priority serves B before C before A.
 
-This is a simplified provider-call class, not a replacement for Stage 2’s illustrative 20-second document preparation and 90-second durable-job deadline. Mixed production classes need separate cost/deadline analysis before mapping them to service shares.
+This is a simplified provider-call class, separate from Stage 2's illustrative 20-second document preparation and 90-second durable-job deadline.
 
-Each tenant may queue at most 12 jobs. Excess is rejected before queueing. Every admitted job has the same one-second cost and common absolute deadline; a dispatch at second `t` completes at `t+1`. No work starts after expiry. Queues are sampled after each second’s service and deadline sweep over a ten-second horizon. The weights are fixed at 2:1:1, and empty tenant turns are skipped.
+**Model rules.**
+
+- Each tenant queues at most 12 jobs. Excess is rejected before queueing.
+- Every admitted job costs one second and shares one absolute deadline. A dispatch at second `t` completes at `t+1`.
+- No work starts after expiry.
+- Queues are sampled after each second's service and deadline sweep, over a ten-second horizon.
+- Weights are fixed at 2:1:1, and empty tenant turns are skipped.
 
 | Policy/case | A/B/C completed by the 4-second deadline | Other default outcomes |
 | --- | --- | --- |
@@ -185,9 +225,9 @@ Each tenant may queue at most 12 jobs. Excess is rejected before queueing. Every
 | WRR, one-second deadline | 2 / 1 / 0 | Only three completions fit; 21 admitted jobs expire |
 | WRR, six fixed slots | 12 / 6 / 6 | 24 completions fit four seconds because physical capacity was changed explicitly |
 
-Default inputs are A=30, B=6, C=6, three slots, no retry copies, four-second deadline. Admitted work is 12+6+6=24. The service window permits at most `3×4=12` completions. Queue history for defaults is `21,18,15,0,0,0,0,0,0,0`; the remaining 12 expire at time four. A scheduling policy changes allocation, not that bound.
+**Reading the defaults.** Defaults are A=30, B=6, C=6, three slots, no retry copies and a four-second deadline. Admitted work is 12+6+6=24, but the window permits at most `3×4=12` completions. Queue history is `21,18,15,0,0,0,0,0,0,0`, and the remaining 12 expire at time four. A policy changes the allocation, not that bound.
 
-“Unsafe retry copies” deliberately represents clients creating new operation identities, multiplying A’s offered work before admission. Correct same-key retries are deduplicated by the actual guard and must not become those copies. The simulator does not model real variable token cost, random arrival/service times, provider cancellation, dynamic weights, or a distributed scheduler. Its queue and deadline counts are exact only under its stated conventions.
+**Unsafe retry copies** are clients minting new operation identities, multiplying A's offered work before admission. The real guard deduplicates same-key retries. The simulator omits variable token cost, random timing, provider cancellation, dynamic weights and distributed scheduling, so its counts hold only under its stated rules.
 
 ### Implement the Guard, Then Break Its Boundaries
 
@@ -197,51 +237,62 @@ Run from the directory containing `courses/staff-ai-system-design/`:
 python3 courses/staff-ai-system-design/stages/05-overload-fairness/labs/test_overload.py
 ```
 
-[admission.py](labs/admission.py) uses real SQLite transactions for shared fixture reservations, request/token buckets, per-tenant request buckets, and concurrency. [scheduler.py](labs/scheduler.py) independently computes finite-burst queues and service shares. Tests race concurrent reservation callers, separate request and token limits, refill logical buckets, reject conflicting/replayed keys, retain unknown slots, reject expired work, isolate a noisy tenant, compare four policies, exercise deadlines/empty queues/retry amplification, and integrate a grant with Stage 2’s actual durable worker store.
+[admission.py](labs/admission.py) uses real SQLite transactions for shared fixture reservations, request and token buckets, per-tenant request buckets and concurrency. [scheduler.py](labs/scheduler.py) separately computes finite-burst queues and service shares. The tests race concurrent reservations, separate request and token limits, refill logical buckets, reject conflicting and replayed keys, retain unknown slots, reject expired work, isolate a noisy tenant, compare four policies, exercise deadlines, empty queues and retry amplification, and integrate a grant with Stage 2's actual durable worker store.
 
-Fixture defaults allow a two-request burst with one request credit/second refill, a 2,000-token burst with 1,000 token credits/second refill, and two simultaneous calls. These are local demonstration configurations, not vendor quotas. All gate instances sharing the store must use the same authoritative configuration and a consistent monotonic clock. Completed reservations release slots but do not refund consumed rate/token credits; unknown states deliberately have no automatic expiry/reconciliation method.
+**Fixture defaults.** A two-request burst with one request credit/second refill, a 2,000-token burst with 1,000 token credits/second refill, and two simultaneous calls. These are local demonstration settings, not vendor quotas. Every gate sharing the store needs the same authoritative configuration and a consistent monotonic clock. Completed reservations release slots but refund no consumed credits. Unknown states have no automatic expiry or reconciliation method, by design.
 
-For D3 practice, make a call expire after reservation but before provider start. Explain which durable evidence would safely release its slot. Then inject loss after external start and show why that same release rule is unsafe. Do not “fix” saturation by deleting reservations. For D2 fairness, compare normalised shares with weights and explain why equal request counts do not prove equal compute allocation for mixed lengths.
+**Exercises.**
+
+- **D3 guard:** make a call expire after reservation but before the provider starts, and explain which durable evidence would safely release its slot. Then inject loss after the external call starts, and show why that release rule is now unsafe. Never "fix" saturation by deleting reservations.
+- **D2 fairness:** compare normalised shares with the weights, and explain why equal request counts do not prove equal compute for mixed lengths.
+- **D2 queueing:** using `Q/μ`, find the largest queue a tenant at 1.5 jobs/s can hold within a four-second deadline, then name two things that estimate ignores.
 
 ### Checkpoint 2: Retry Amplification Is Not Recovery
 
 A rejected client creates a new operation key and immediately retries twice. Is it helping recover service for the original request?
 
-<details><summary>Answer before revealing</summary><p>It creates three separately admissible operations rather than one inspected/replayed operation. Under overload this increases offered work and can repeat generation. Preserve the original key, use a bounded retry/deadline policy only where safe, and treat rejection as a demand signal rather than free capacity.</p></details>
+<details><summary>Answer before revealing</summary><p>It creates three separately admissible operations rather than one inspected and replayed operation. Under overload this increases offered work and can repeat generation. Preserve the original key, use a bounded retry and deadline policy only where safe, and treat rejection as a demand signal rather than free capacity.</p></details>
 
 ## 4. Think Like a Staff Engineer
 
+**In this part:**
+
+- Choose per-tenant signals that expose starvation.
+- Separate workload classes without unlimited starvation.
+- Find the binding resource before changing weights.
+- Defend the design in four interview questions.
+
 ### Protect Per-Tenant Outcomes and Authority
 
-Track offered/admitted/rejected/expired/completed counts by tenant and workload class, oldest waiting age, per-tenant service share, queue bytes, active/unknown slots, token reservations versus observed use, provider errors, and retry amplification. A global healthy throughput graph can hide B or C receiving zero timely service. Record protected IDs and reservation reasons, not raw source/prompts or credentials.
+**What to measure.** By tenant and workload class, track offered, admitted, rejected, expired and completed counts, oldest waiting age, service share, queue bytes, active and unknown slots, reserved versus observed tokens, provider errors and retry amplification. A healthy global throughput graph can hide B or C getting zero timely service. Record protected IDs and reservation reasons, never raw source text, prompts or credentials.
 
-Interactive grounded queries, long document preparation, and periodic ingestion may need separate classes with different deadlines and minimum shares. Reserve enough interactive headroom without giving strict priority an unlimited starvation path. A batch class can use idle capacity while respecting its queue/storage bounds. When a tenant is idle, borrowing unused capacity improves utilisation, but the policy must still honour entitlements as other queues become backlogged.
+**Workload classes.** Interactive queries, long document preparation and periodic ingestion may need separate classes with their own deadlines and minimum shares. Reserve interactive headroom without giving strict priority an unlimited starvation path. A batch class may borrow idle capacity within its bounds, but entitlements return as other queues fill.
 
-When overload appears, inspect the binding resource before changing weights. If token limits bind, reducing approved context/output limits or changing the request mix may help. More app replicas cannot alter the fixed provider quota. A cache hit may save DB reads while still requiring a full generation budget. Never drop tenant checks or use stale permission authority as a degradation strategy.
+**Find the binding resource.** If token limits bind, trimming approved context and output limits or changing the request mix may help. More replicas cannot change a fixed provider quota, and a cache hit still needs a full generation budget. Never drop tenant checks or use stale permission authority to degrade.
 
-A production dispatcher must coordinate fair selection, durable claims, budget grants, policy revalidation, deadlines, and settlement/reconciliation. The slice tests these boundaries together for one happy worker path and separately under guard races; it does not implement an atomic distributed dispatch transaction. A crash between claim/grant/start/commit can strand capacity or leave uncertainty. Defaulting to conservative failure is safer than repeating a charged operation, but needs an operational recovery policy.
+**The production dispatcher.** It must coordinate fair selection, durable claims, budget grants, policy revalidation, deadlines and settlement. The slice tests these together on one happy path and separately under guard races, with no atomic distributed dispatch. A crash between claim, grant, start and commit can strand capacity. Failing conservatively beats repeating a charged call, but needs an operational recovery policy.
 
 ### Interview 1: Why Limit More Than Requests?
 
 **Prompt:** Every tenant is allowed ten requests/minute. Why are long queries still causing outages?
 
-**Spoken answer:** “Request counts hide token cost and time occupying a provider slot. Ten small queries and ten huge generations can consume very different resources. I separately bound request rate, reserved tokens, simultaneous calls, queued bytes/jobs, and the deadline. A global dependency budget still applies across all tenants and app replicas. The limits need shared authority rather than multiplying per replica.”
+**Spoken answer:** "Request counts hide token cost and time occupying a provider slot. Ten small queries and ten huge generations can consume very different resources. I separately bound request rate, reserved tokens, simultaneous calls, queued bytes and jobs, and the deadline. A global dependency budget still applies across all tenants and app replicas. The limits need shared authority rather than multiplying per replica."
 
-**Trade-off:** Conservative reservations can waste capacity. **Changed constraint:** If actual output is much shorter than reserved, design a safe usage-reconciliation rule tied to the provider’s quota model.
+**Trade-off:** Conservative reservations can waste capacity. **Changed constraint:** If actual output is much shorter than reserved, design a safe usage-reconciliation rule tied to the provider's quota model.
 
 ### Interview 2: Which Scheduling Policy?
 
 **Prompt:** B and C time out behind A, but overall provider throughput looks good.
 
-**Spoken answer:** “A global FIFO can allocate the useful waiting window to the earlier large burst. I would bound each tenant’s queue and choose explicit shares, using RR for equal request entitlements or WRR for known weights. Strict priority is appropriate only for justified classes with starvation controls. These policies allocate the same provider capacity; they cannot repair sustained total demand beyond it.”
+**Spoken answer:** "A global FIFO can allocate the useful waiting window to the earlier large burst. I would bound each tenant's queue and choose explicit shares, using RR for equal request entitlements or WRR for known weights. Strict priority is appropriate only for justified classes with starvation controls. These policies allocate the same provider capacity. They cannot repair sustained total demand beyond it."
 
-**Trade-off:** Fair shares may reduce the largest tenant’s immediate throughput. **Changed constraint:** With variable token costs, compare dispatch-count fairness against deficit/cost-based credits.
+**Trade-off:** Fair shares may reduce the largest tenant's immediate throughput. **Changed constraint:** With variable token costs, compare dispatch-count fairness against deficit or cost-based credits.
 
 ### Interview 3: Do Bigger Queues Improve Reliability?
 
 **Prompt:** Increase the queue 100 times so fewer callers receive rejection.
 
-**Spoken answer:** “It can absorb a bounded burst if the backlog drains within useful deadlines. Under sustained arrivals above service, it stores more waiting and delays visible failure. I would track oldest age and admitted completion, not just rejection count. A finite queue and clear deadline policy protect memory and useful work; callers need honest backpressure.”
+**Spoken answer:** "It can absorb a bounded burst if the backlog drains within useful deadlines. Under sustained arrivals above service, it stores more waiting and delays visible failure. I would track oldest age and admitted completion, not just rejection count. A finite queue and clear deadline policy protect memory and useful work, and callers need honest backpressure."
 
 **Trade-off:** Early rejection sacrifices some potentially recoverable burst work. **Changed constraint:** Show how you would size a buffer for a measured ten-second burst that is followed by a long idle period.
 
@@ -249,33 +300,39 @@ A production dispatcher must coordinate fair selection, durable claims, budget g
 
 **Prompt:** A worker disappears after starting generation. Its lease has expired, and all concurrency slots are occupied.
 
-**Spoken answer:** “Lease expiry fences our local completion authority but does not establish that the remote model stopped. Releasing every slot immediately can oversubscribe the provider and duplicate work. I preserve the operation and unknown reservation, then reconcile using provider evidence or an explicit policy with a documented uncertainty bound. The conservative local fixture requires that reconciliation; it does not invent an automatic cancellation guarantee.”
+**Spoken answer:** "Lease expiry fences our local completion authority but does not establish that the remote model stopped. Releasing every slot immediately can oversubscribe the provider and duplicate work. I preserve the operation and unknown reservation, then reconcile using provider evidence or an explicit policy with a documented uncertainty bound. The conservative local fixture requires that reconciliation. It does not invent an automatic cancellation guarantee."
 
 **Trade-off:** Safety can temporarily reduce availability. **Changed constraint:** If the provider exposes a reliable terminal-status API, define how job and reservation states converge after a lost response.
 
 ## 5. Validate and Carry Forward
 
+**In this part:**
+
+- Test your recall of fairness, queues, token estimates and unknown slots.
+- Check yourself against the exit gates.
+- Record the decision and where Stage 6 picks up.
+
 ### Self-Test and Memory Card
 
 1. **What changes in WRR?** The allocation of existing eligible service, not physical provider throughput.
-2. **Why are per-tenant queues bounded?** One caller cannot occupy all waiting storage; deadlines still limit useful backlog.
-3. **What makes a token estimate safe?** It must cover the actual allowed input/output envelope under the real provider’s counting rules; the fixture integer is not a tokeniser.
-4. **What does an unknown reservation mean?** External termination is not established, so release/retry requires reconciliation.
-5. **Why is a finite burst not the same as an unstable steady queue?** A burst may stop and drain; persistent arrivals above departures keep growing backlog absent rejection.
+2. **Why are per-tenant queues bounded?** One caller cannot occupy all waiting storage. Deadlines still limit useful backlog.
+3. **What makes a token estimate safe?** It must cover the actual allowed input and output envelope under the real provider's counting rules. The fixture integer is not a tokeniser.
+4. **What does an unknown reservation mean?** External termination is not established, so release or retry requires reconciliation.
+5. **Why is a finite burst not the same as an unstable steady queue?** A burst may stop and drain. Persistent arrivals above departures keep growing backlog absent rejection.
 
-The 60-second card: authenticate first; deduplicate operations; budget requests/tokens/slots separately; bound each queue; schedule entitlements; expire old work; backpressure without blind retries; reconcile unknown effects. Review at about one, seven, and 21 days.
+The 60-second card: authenticate first, deduplicate operations, budget requests, tokens and slots separately, bound each queue, schedule entitlements, expire old work, apply backpressure without blind retries, and reconcile unknown effects. Review at about one, seven, and 21 days.
 
 - [ ] Explain rate, concurrency, queueing, and scheduling without notes in two minutes.
-- [ ] Draw inherited retrieval/history plus the new admission/scheduler/guard path.
+- [ ] Draw inherited retrieval and history plus the new admission, scheduler and guard path.
 - [ ] Defend FIFO, priority, RR, and WRR with workload and cost assumptions.
 - [ ] Diagnose tenant starvation, token saturation, retry storms, and unknown slots with concrete signals.
-- [ ] Run/modify the quota, scheduler, and durable-worker integration tests; learner completion remains unassessed.
+- [ ] Run and modify the quota, scheduler, and durable-worker integration tests.
 
 ### Decision and Stopping Point
 
-[ADR-005](../../architecture/decisions/ADR-005-bounded-fair-dispatch.md) accepts bounded fair dispatch under fixed dependency budgets. [Snapshot](architecture-after.md), [state](stage-state.json), [validation](validation.md), and [coverage](../../progress/coverage-status.csv) preserve checked artifacts and limits. The complete ZIP includes prerequisite stages and tests, with clean-extraction link/artifact checks and sequential Python execution.
+[ADR-005](../../architecture/decisions/ADR-005-bounded-fair-dispatch.md) accepts bounded fair dispatch under fixed dependency budgets. The [snapshot](architecture-after.md) records the resulting system.
 
-Stop after Stage 5. A future Stage 6 expands enterprise identity, isolation, audit, private connectivity, and retrieval governance. It inherits the current tenant/policy gates and all execution/overload uncertainty boundaries; it has not been authored here.
+Stop after Stage 5. Stage 6 expands enterprise identity, isolation, audit, private connectivity and retrieval governance. It inherits the current tenant and policy gates and every execution and overload uncertainty boundary.
 
 ### Primary References
 
@@ -284,4 +341,4 @@ Stop after Stage 5. A future Stage 6 expands enterprise identity, isolation, aud
 - [Google SRE: handling overload](https://sre.google/sre-book/handling-overload/): resource limits, degradation, and rejection as operating choices.
 - [AWS: timeouts, retries, and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/): retry load and side-effect boundaries.
 
-Sources checked 2 November 2026. Workloads and model outputs are illustrative; executed checks and untested production integrations are in validation.
+Sources checked 2 November 2026. Site deep-dive links checked 21 December 2026. Workloads and model outputs are illustrative.

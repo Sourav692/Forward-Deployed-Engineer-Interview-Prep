@@ -90,5 +90,6 @@
   ],
   "decisions": [
     "../../architecture/decisions/ADR-005-bounded-fair-dispatch.md"
-  ]
+  ],
+  "teaching_revision": 1
 }

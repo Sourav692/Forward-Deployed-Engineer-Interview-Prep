@@ -79,5 +79,6 @@
   ],
   "decisions": [
     "../../architecture/decisions/ADR-004-stateless-scale-and-cache.md"
-  ]
+  ],
+  "teaching_revision": 1
 }
