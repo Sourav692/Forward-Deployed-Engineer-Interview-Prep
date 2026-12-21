@@ -19,3 +19,5 @@ The guide was rewritten for readability. Each part opens with a short "In this p
 Every heading, table row, worked number, diagram, checkpoint, interview question, recall question and exit gate was kept, and the three first-taught D3 modules keep their full teaching on the page. No part grew outside its "In this part" list and "Go deeper" lines.
 
 Executed after the rewrite: `guide.html` was rebuilt from `guide.md` with `tools/render_stage.py`; `tools/check_stage.py` passed (247 teaching blocks, five phases, coverage, links, three SVGs, complete flow data); `audit_stage.py --stage 8` passed its structural checks; all fourteen Python tests passed. Every site link was checked against the published lesson list. The stage ZIP was not rebuilt.
+
+An end-of-course review then corrected meaning drift, moved course rules out of Go deeper lines, simplified table cells and aligned shared formats across stages.

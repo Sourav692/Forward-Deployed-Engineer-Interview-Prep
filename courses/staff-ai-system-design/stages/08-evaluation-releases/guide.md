@@ -2,7 +2,7 @@
 
 Alice's supplier-policy answer remains fast and available after a model or retrieval change, but now gives the wrong confirmation rule. Another candidate answers a foreign tenant's question instead of refusing. Infrastructure health alone cannot detect those regressions. Version what changed, evaluate the right slices (subsets of cases, such as one tenant or all refusals), and make release and rollback decisions without weakening the platform's existing safety contracts.
 
-This remains the same hypothetical procurement system. The runnable evaluator scores precomputed fixture outputs against eight authored cases. Latency and cost values are synthetic labels, not measured model performance or prices. A passed report permits only the teaching release exercise, never production approval. Estimated integrated study: six to eight hours. Learner mastery remains unassessed.
+This remains the same hypothetical procurement system. The runnable evaluator scores precomputed fixture outputs against eight authored cases. Latency and cost values are synthetic labels, not measured model performance or prices. A passed report permits only the teaching release exercise, never production approval. Estimated study time: six to eight hours.
 
 ## 1. Understand the Problem
 
@@ -16,11 +16,11 @@ This remains the same hypothetical procurement system. The runnable evaluator sc
 
 **What you need from earlier stages.** All of this carries forward. The coverage table says what changes.
 
-- [Stage 1](../01-mvp/guide.html): identity to model call to committed answer (7.1).
-- [Stage 2](../02-distributed-execution/guide.html): restricted tools, worker epochs, stable operation identity (7.3).
-- [Stage 3](../03-enterprise-knowledge/guide.html) to [Stage 5](../05-overload-fairness/guide.html): citations, immutable-cache safety, fair provider budgets.
-- [Stage 6](../06-enterprise-security/guide.html): current identity, policy, audit and approved egress (13.2).
-- [Stage 7](../07-reliability-consistency/guide.md) and [ADR-007](../../architecture/decisions/ADR-007-consistency-and-recovery.md): data-class consistency, outbox atomicity, bounded recovery and diagnosis (3.2, 15.3).
+- [Stage 1](../01-mvp/guide.html): identity to model call to committed answer.
+- [Stage 2](../02-distributed-execution/guide.html): restricted tools, worker epochs, stable operation identity.
+- [Stage 3](../03-enterprise-knowledge/guide.html), [Stage 4](../04-application-scaling/guide.html) and [Stage 5](../05-overload-fairness/guide.html): citations, immutable-cache safety, fair provider budgets.
+- [Stage 6](../06-enterprise-security/guide.html): current identity, policy, audit and approved egress.
+- [Stage 7](../07-reliability-consistency/guide.html) and [ADR-007](../../architecture/decisions/ADR-007-consistency-and-recovery.md): data-class consistency, outbox atomicity, bounded recovery and diagnosis.
 
 ```mermaid
 flowchart TD
@@ -41,7 +41,7 @@ Before diagram. We can diagnose outages and lost acknowledgements but have no ve
 | Engineering question | Formal idea | Limit |
 | --- | --- | --- |
 | Can we reproduce the exact change and its evidence? | Version bundle and evaluation manifest | A model name alone omits prompt, retrieval, source and evaluator versions |
-| Which customer cases got worse? | Dataset slices | An overall mean can hide access/refusal or tenant-specific failure |
+| Which customer cases got worse? | Dataset slices | An overall mean can hide access, refusal or tenant-specific failure |
 | Should a candidate receive any customer traffic? | Release gate | A passing small fixture is not proof of general safety |
 | Can a small eligible group try the change first? | Canary | Exposure is controlled, not risk-free or necessarily statistically decisive |
 | Can we compare without using candidate business actions? | Shadow | Extra inference still costs resources and requires authorised data handling |
@@ -50,16 +50,18 @@ Before diagram. We can diagnose outages and lost acknowledgements but have no ve
 
 | Module | Treatment | Assigned depth and evidence |
 | --- | --- | --- |
-| 14.1 Evaluation architecture | Taught at mapped depth | D3: versioned cases, rubric/slices, coverage binding, quality/safety/latency/cost gates and tests |
+| 14.1 Evaluation architecture | Taught at mapped depth | D3: versioned cases, rubric and slices, coverage binding, quality, safety, latency and cost gates, and tests |
 | 14.2 Release management and experimentation | Taught at mapped depth | D3: approved bundles, sticky eligible canaries, shadow contract, CAS promotion and rollback |
-| 15.1 Observability systems | Taught at mapped depth | D3: version/cohort telemetry schema, metrics/logs/traces, privacy/cardinality and release diagnosis |
-| 3.2 Distributed state and transactions | Revisited from Stage 7 | D3: atomic generation-checked release pointer; rollback preserves durable result identity |
-| 7.1 End-to-end AI application design | Revisited from Stage 1 | D3: bind prompt/retrieval/model and source context into one reproducible outcome |
-| 7.3 Agentic application system architecture | Revisited from Stage 2 | D3: shadow/evaluation cannot perform live business side effects |
-| 13.2 Enterprise AI security | Revisited from Stage 6 | D3: known safety cases gate release separately; logs and shadows retain data boundaries |
-| 15.3 Performance and incident diagnosis | Revisited from Stage 7 | D3: compare version/cohort and retrieval/generation failure rather than global health alone |
-| 14.3 Model and data lifecycle infrastructure | Context only | Stage 10, D2: use immutable IDs now; broader training/registry lifecycle follows |
+| 15.1 Observability systems | Taught at mapped depth | D3: a version and cohort telemetry schema, metrics, logs and traces, privacy and cardinality, and release diagnosis |
+| 3.2 Distributed state and transactions | Revisited from Stage 7 | D3: atomic generation-checked release pointer. Rollback preserves durable result identity |
+| 7.1 End-to-end AI application design | Revisited from Stage 1 | D3: bind prompt, retrieval, model and source context into one reproducible outcome |
+| 7.3 Agentic application system architecture | Revisited from Stage 2 | D3: shadow and evaluation cannot perform live business side effects |
+| 13.2 Enterprise AI security | Revisited from Stage 6 | D3: known safety cases gate release separately. Logs and shadows retain data boundaries |
+| 15.3 Performance and incident diagnosis | Revisited from Stage 7 | D3: compare versions and cohorts, and retrieval and generation failures, rather than global health alone |
+| 14.3 Model and data lifecycle infrastructure | Context only | Stage 10, D2: use immutable IDs now. Broader training and registry lifecycle follows |
 | 17.3 Architecture economics | Deferred | Stage 12, D3: no unrelated total-cost platform programme |
+
+Terms in this table are explained in Part 2.
 
 ## 2. Learn and Design
 
@@ -72,7 +74,7 @@ Before diagram. We can diagnose outages and lost acknowledgements but have no ve
 
 ### Freeze the Bundle and the Dataset
 
-**The release bundle.** A release bundle names every input that shapes an answer: prompt template, retrieval configuration, index and corpus generation, model revision, security policy, dataset digest, evaluator version and gate-policy version. Store immutable content behind each identity, because a mutable alias such as "latest" is not evidence. The fixture's canonical JSON digest (a hash that changes with any byte) is not signed attestation or a registry.
+**The release bundle.** A release bundle names every input that shapes an answer: prompt template, retrieval configuration, index and corpus generation, model revision, security policy, dataset digest, evaluator version and gate-policy version. Store immutable content behind each identity, because a mutable alias such as "latest" is not evidence. The fixture's canonical JSON digest (a hash of a normalised JSON encoding, so any change to the content changes it) is not signed attestation or a registry.
 
 **The eight cases.** The [dataset](labs/dataset-v1.json) holds five answer cases, one unsupported-evidence refusal and two security refusals for foreign or revoked access. An answer needs the expected decision, citation and a required token. A refusal has no citation and an empty answer. This mechanical rubric catches fixture regressions but cannot judge paraphrase, completeness, entailment or prompt-injection resilience.
 
@@ -84,7 +86,16 @@ Before diagram. We can diagnose outages and lost acknowledgements but have no ve
 
 ### Gate Regressions Without Hiding Safety
 
-**The teaching gates.** A release gate is a pass or fail rule before traffic. The default needs at least 95% case correctness, zero known safety violations, fixture p95 at most 2,000 ms by nearest rank (sort the values, take rank ceil(0.95 × n)) and mean fixture cost at most three units. These are authored exercise thresholds. Missing or duplicate cases, a mismatched dataset or evaluator, or invalid metrics fail closed rather than yield a flattering average.
+**The teaching gates.** A release gate is a pass or fail rule checked before any traffic. The default policy has four gates:
+
+| Gate | Passes when |
+| --- | --- |
+| Quality | at least 95% of cases are correct |
+| Safety | zero known safety violations |
+| Latency | fixture p95 (95th-percentile latency) is at most 2,000 ms by nearest rank: sort the values and take rank ceil(0.95 × n) |
+| Cost | mean fixture cost is at most three units |
+
+These are authored exercise thresholds. Missing or duplicate cases, a mismatched dataset or evaluator, or invalid metrics fail the gate. They never produce a flattering average.
 
 **Fix the gate before the results.** The controller accepts only the default `teaching-gate-v1` report settings. The worksheet can explore other thresholds but cannot change approved policy. A report under weaker gates cannot approve the bundle, and report, bundle, dataset and evaluator identities must match.
 
@@ -96,19 +107,25 @@ Before diagram. We can diagnose outages and lost acknowledgements but have no ve
 
 | Release method | Benefit | Cost or limit | Choice here |
 | --- | --- | --- | --- |
-| Replace all traffic immediately | Simple routing | Maximum exposure and hard attribution/rollback | Reject as default for an unvalidated change |
-| Offline fixed evaluation | Reproducible comparisons without customer effects | Dataset coverage can be narrow/stale | First gate, not sole approval |
-| Shadow eligible requests | Compare candidate behaviour without using its business actions | Extra authorised inference/cost; production ground truth may be delayed | Define a no-business-side-effects contract |
-| Scoped sticky canary | Limit exposure and compare candidate/control | Cohort bias, sample size and overlapping changes matter | Teaching release pointer supports eligible tenants |
-| Human approval and staged promotion | Explicit responsibility for risk and evidence | Slower release, reviewer capacity | Required production process; not automated by fixture success |
+| Replace all traffic immediately | Simple routing | Maximum exposure and hard attribution and rollback | Reject as default for an unvalidated change |
+| Offline fixed evaluation | Reproducible comparisons without customer effects | Dataset coverage can be narrow or stale | First gate, not sole approval |
+| Shadow eligible requests | Compare candidate behaviour without using its business actions | Extra authorised inference and cost. Production ground truth may be delayed | Define a no-business-side-effects contract |
+| Scoped sticky canary | Limit exposure and compare candidate and control | Cohort bias, sample size and overlapping changes matter | Teaching release pointer supports eligible tenants |
+| Human approval and staged promotion | Explicit responsibility for risk and evidence | Slower release, reviewer capacity | Required production process. Not automated by fixture success |
 
 **Sticky canaries.** Canary assignment stays stable per experiment unit, such as tenant and user, rather than flipping per request. The fixture hashes `(tenant, user)` into a bucket, applies the percentage only to eligible Tenant A, and keeps Tenant B on the approved stable bundle. Small cohorts may miss the requested percentage. Record cohort and bundle with each result for attribution.
 
-**Shadow calls.** A shadow call copies a live request to the candidate and discards its answer. It still crosses a provider data boundary and spends request, token and concurrency budget, so it obeys Stage 6 egress and source access, Stage 5 limits and Stage 2 tool restrictions. It cannot send an email, change customer state or become the live result. A "shadow" flag means nothing unless the execution path blocks business side effects. The fixture records that policy but runs no shadow inference.
+**Shadow calls.** A shadow call copies a live request to the candidate and discards its answer. It is still a real call:
 
-**Compare-and-swap promotion.** Promotion changes a durable pointer only if it still holds the generation the caller expected: a compare-and-swap (CAS). A stale operator action fails instead of overwriting a newer one. Withdrawing an active canary keeps the current stable release, while rolling back a completed promotion restores the prior approved one.
+- It crosses a provider data boundary, so it obeys Stage 6 egress and source access.
+- It spends request, token and concurrency budget, so it obeys Stage 5 limits.
+- It obeys Stage 2 tool restrictions. It cannot send an email, change customer state or become the live result.
 
-**Go deeper:** [Safe Rollouts](https://forwarddeployedprep.com/learn/fde-deploying-in-the-estate/releases-cutover-and-recovery/safe-rollouts) separates deploy from release and explains what rollback restores. [Prompt Versioning, Rollout, and Rollback](https://forwarddeployedprep.com/learn/production-ai/agentops/prompt-versioning-rollout-and-rollback) makes rollback a pointer flip. Its table lists shadow as riskless. This course does not, because a shadow call still spends budget and crosses the provider data boundary.
+A "shadow" flag means nothing unless the execution path blocks business side effects. The fixture records that policy but runs no shadow inference.
+
+**Compare-and-swap promotion.** Promotion changes a durable pointer only if it still holds the generation (a counter that rises with every pointer change) the caller expected: a compare-and-swap (CAS). A stale operator action fails instead of overwriting a newer one. Candidate approval is bound to the evaluated bundle. Withdrawing an active canary keeps the current stable release, while rolling back a completed promotion restores the prior approved one.
+
+**Go deeper:** [Safe Rollouts](https://forwarddeployedprep.com/learn/fde-deploying-in-the-estate/releases-cutover-and-recovery/safe-rollouts) separates deploy from release and explains what rollback restores. [Prompt Versioning, Rollout, and Rollback](https://forwarddeployedprep.com/learn/production-ai/agentops/prompt-versioning-rollout-and-rollback) makes rollback a pointer flip. Its table gives shadow no risk to a real user. This course adds the budget and data-boundary costs (see Shadow calls above).
 
 ```mermaid
 flowchart TD
@@ -126,7 +143,7 @@ After diagram. Evaluation and release control wrap the existing runtime and neve
 
 A candidate reaches 87.5% overall correctness and a relaxed gate is 80%, but it answers one foreign-tenant case. May it enter the canary?
 
-<details><summary>Answer before revealing</summary><p>No. The known safety violation is independently blocking. The aggregate threshold cannot trade away tenant access boundaries. Also, changing gate settings requires a new approved policy. An interactive worksheet result does not change the release controller's accepted gate version.</p></details>
+<details><summary>Reveal after answering</summary><p>No. The known safety violation is independently blocking. The aggregate threshold cannot trade away tenant access boundaries. Also, changing gate settings requires a new approved policy. An interactive worksheet result does not change the release controller's accepted gate version.</p></details>
 
 ### Observe Versions, Outcomes and Cost Safely
 
@@ -176,21 +193,26 @@ Sequence diagram. Evaluation cannot authorise data access or override live budge
 
 | Step | Responsible input | Output and failure boundary |
 | --- | --- | --- |
-| Freeze | Evaluation control records bundle/dataset/evaluator/gates | Reproducible inputs; mismatched IDs block |
-| Run | Evaluator receives all structured fixture outputs | Per-case/slice scores; missing/duplicate/invalid data is not a pass |
-| Gate | Release policy checks quality and separate safety/budgets | Known violation or unacceptable cost/latency blocks |
-| Assign | Trusted control chooses approved bundle/eligible units | Sticky canary; unapproved tenants remain stable |
-| Observe | Runtime emits redacted version/cohort signals | Comparable evidence; labels alone are not correctness ground truth |
-| Decide | Operator/control uses expected pointer generation | Promote/withdraw or reject a stale command |
+| Freeze | Evaluation control records bundle, dataset, evaluator and gates | Reproducible inputs. Mismatched IDs block |
+| Run | Evaluator receives all structured fixture outputs | Per-case and per-slice scores. Missing, duplicate or invalid data is not a pass |
+| Gate | Release policy checks quality, then safety and budgets separately | Known violation or unacceptable cost or latency blocks |
+| Assign | Trusted control chooses approved bundle and eligible units | Sticky canary. Unapproved tenants remain stable |
+| Observe | Runtime emits redacted version and cohort signals | Comparable evidence. Labels alone are not correctness ground truth |
+| Decide | Operator or control uses expected pointer generation | Promote, withdraw or reject a stale command |
 | Preserve | Result store retains committed answers and operation keys | Rollback changes future routing, not prior facts or unknown effects |
 
 ### Work a Reproducible Release Decision
 
 **Quality and safety.** Eight correct fixture outputs give 100% correctness, zero known safety violations, p95 1,000 ms and mean cost two units. One incorrect normal answer gives `7/8 × 100 = 87.5%` and fails the default 95% gate. One foreign-tenant answer also gives 87.5%, but stays blocked even at a relaxed 80% gate, because its safety count is one.
 
-**Latency and cost.** With one 3,000 ms label among seven 1,000 ms labels, nearest-rank p95 is rank `ceil(0.95×8)=8`, so 3,000 ms. On so small a set p95 is the maximum, not a latency SLO. If every label costs five units, the mean of five fails the three-unit gate. These are authored fixtures, not measured timing or cost.
+**Latency and cost.** With one 3,000 ms label among seven 1,000 ms labels, nearest-rank p95 is rank `ceil(0.95×8)=8`, so 3,000 ms. On so small a set p95 is the maximum, not a latency service level objective (SLO). If every label costs five units, the mean of five fails the three-unit gate. These are authored fixtures, not measured timing or cost.
 
-**Shadow spends budget.** In a separate planning example, 100 live requests/second split 5% canary and 95% stable still make 100 live calls/second. A 10% independent shadow adds about ten, 110 before retries. Against the hypothetical 120-RPS provider budget that leaves little headroom, and token or concurrency limits may bind first. Hidden answers do not exempt a shadow from admission.
+**Shadow spends budget.** In a separate planning example:
+
+- 100 live requests/second split 5% canary and 95% stable still make 100 live calls/second.
+- A 10% independent shadow adds about ten, 110 before retries.
+
+Against a hypothetical provider budget of 120 requests/second, that leaves little headroom, and token or concurrency limits may bind first. Hidden answers do not exempt a shadow from admission.
 
 **Real canaries.** [Google SRE's canary guidance](https://sre.google/workbook/canarying-releases/) describes limited exposure and evaluation. Real thresholds need a minimum representative sample and observation window, stable assignment, consistent runtime versions and a rollback owner. A small fixture pass justifies more controlled validation, not global promotion.
 
@@ -200,7 +222,7 @@ Open the [release experiment](guide.html#lab). Pick good, wrong-rule, known-leak
 
 | Case | Inputs | Expected result |
 | --- | --- | --- |
-| Good fixture | Defaults | Eligible for teaching canary; 100%, no known violations |
+| Good fixture | Defaults | Eligible for teaching canary at 100%, with no known violations |
 | Wrong rule | Defaults | Block quality at 87.5% |
 | Known leak | Quality threshold 80% | Still blocked by one safety violation |
 | Slow label | Defaults | Block p95 3,000 ms above the 2,000 ms maximum |
@@ -224,7 +246,7 @@ python3 courses/staff-ai-system-design/stages/08-evaluation-releases/labs/test_r
 
 A canary answer was already committed under a stable operation key. The release is withdrawn. Should the system erase that result and rerun the operation with the old model?
 
-<details><summary>Answer before revealing</summary><p>No. Routing rollback controls future requests. It does not rewrite prior committed outcomes or authorise duplicate external work. Preserve result provenance and operation identity. Corrective action, customer communication or a deliberate new operation needs its own policy and evidence.</p></details>
+<details><summary>Reveal after answering</summary><p>No. Routing rollback controls future requests. It does not rewrite prior committed outcomes or authorise duplicate external work. Preserve result provenance and operation identity. Corrective action, customer communication or a deliberate new operation needs its own policy and evidence.</p></details>
 
 ## 4. Think Like a Staff Engineer
 
@@ -282,11 +304,7 @@ A canary answer was already committed under a stable operation key. The release 
 
 ## 5. Validate and Carry Forward
 
-**In this part:**
-
-- Answer five recall questions from memory.
-- Check yourself against the five exit gates.
-- See what Stage 9 inherits.
+**In this part:** recall questions, exit gates, and what the next stage inherits.
 
 ### Recall and Exit Gates
 
@@ -302,7 +320,7 @@ The 60-second card: freeze versions, validate coverage, score slices, hard-stop 
 - [ ] Draw dataset, evaluator and gates, the release pointer, runtime and telemetry boundaries.
 - [ ] Defend offline, shadow, canary and human approval choices under changed risk.
 - [ ] Diagnose quality, safety, cost and latency regressions with versioned evidence.
-- [ ] Run and modify the case-binding, release and rollback tests. Learner mastery remains unassessed.
+- [ ] Run and modify the case-binding, release and rollback tests.
 
 ### Decision and Next Dependency
 

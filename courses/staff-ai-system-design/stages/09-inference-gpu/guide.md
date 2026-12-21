@@ -2,7 +2,7 @@
 
 Alice's supplier workflow now has an approved behaviour and release process. But hosted generation cost, queueing and data-path constraints motivate a comparison with self-hosted inference, where the platform runs the model on its own GPUs. Keep the Model Gateway responsible for approved routes and stable operations. Do not replace an uncertain hosted call with an automatic second call merely because another GPU or endpoint is available.
 
-This is the same hypothetical platform. The gateway executes injected fixture transport while composing actual Stage 5 budget, Stage 6 security and Stage 8 release code. The GPU worksheet performs memory arithmetic only. No model, GPU, tokeniser, container cluster or real provider runs. All architecture sizes, utilisation and costs are assumptions, not benchmarks or current prices. Estimated integrated study: six to eight hours. Mastery remains unassessed.
+This is the same hypothetical platform. The gateway executes injected fixture transport while composing actual Stage 5 budget, Stage 6 security and Stage 8 release code. The GPU worksheet performs memory arithmetic only. No model, GPU, tokeniser, container cluster or real provider runs. All architecture sizes, utilisation and costs are assumptions, not benchmarks or current prices. Estimated study time: six to eight hours.
 
 ## 1. Understand the Problem
 
@@ -16,14 +16,14 @@ This is the same hypothetical platform. The gateway executes injected fixture tr
 
 **What you need from earlier stages.** The coverage table says what changes for each idea.
 
-- [Stage 1](../01-mvp/guide.html): estimation (1.2).
-- [Stage 2](../02-distributed-execution/guide.html): bounded concurrency and "unknown" remote outcomes (4.1).
-- [Stage 3](../03-enterprise-knowledge/guide.html): retrieval with access checks and provenance (8.2).
+- [Stage 1](../01-mvp/guide.html): estimation.
+- [Stage 2](../02-distributed-execution/guide.html): bounded concurrency and "unknown" remote outcomes.
+- [Stage 3](../03-enterprise-knowledge/guide.html): retrieval with access checks and provenance.
 - [Stage 4](../04-application-scaling/guide.html): safe immutable caches.
-- [Stage 5](../05-overload-fairness/guide.html): admission, queues, backpressure, fair shares and token budgets (5.1 to 5.5).
-- [Stage 6](../06-enterprise-security/guide.html): trusted routes, current policy, audit and egress (2.3).
-- [Stage 7](../07-reliability-consistency/guide.html): read consistency and critical-path latency (12.3).
-- [Stage 8](../08-evaluation-releases/guide.md) and [ADR-008](../../architecture/decisions/ADR-008-versioned-quality-releases.md): evaluated bundles, release pointers and versioned telemetry (14.2, 15.1).
+- [Stage 5](../05-overload-fairness/guide.html): admission, queues, backpressure, fair shares and token budgets.
+- [Stage 6](../06-enterprise-security/guide.html): trusted routes, current policy, audit and egress.
+- [Stage 7](../07-reliability-consistency/guide.html): read consistency and critical-path latency.
+- [Stage 8](../08-evaluation-releases/guide.html) and [ADR-008](../../architecture/decisions/ADR-008-versioned-quality-releases.md): evaluated bundles, release pointers and versioned telemetry.
 
 ```mermaid
 flowchart TD
@@ -48,7 +48,7 @@ Each pressure needs its own evidence:
 | --- | --- | --- |
 | Read the input once before generating | Prefill | It is not the whole request duration |
 | Produce the next token using prior attention state | Decode | Equal token counts do not imply identical latency on every workload |
-| Keep attention key/value state for active tokens | KV cache | This is inference state, not an authorisation/content cache |
+| Keep attention key and value state for active tokens | KV cache | This is inference state, not an authorisation or content cache |
 | Wait until visible generation starts | Time to first token (TTFT) | Good first-token timing does not prove total completion or saved success |
 | Time between generated tokens | Inter-token latency (ITL) | High aggregate throughput can coexist with poor per-user token latency |
 | Split or replicate a serving model | Inference parallelism | More devices do not guarantee proportional speed or automatic safe memory sharding |
@@ -57,24 +57,25 @@ Each pressure needs its own evidence:
 
 | Module | Treatment | Assigned depth and scope |
 | --- | --- | --- |
-| 7.2 AI gateway and provider management | Taught at mapped depth | D3: approved route policy, envelopes, budgets, durable replay and unknown/commit-failure tests |
-| 9.1 LLM execution and inference fundamentals | Taught at mapped depth | D2: prefill/decode, tokens, TTFT/ITL and peak context/memory exercise |
-| 9.2 Model serving architecture | Taught at mapped depth | D2: gateway/engine separation, readiness, batching and deployment alternatives |
-| 9.3 Inference performance optimization | Taught at mapped depth | D1: quantisation/batching/prefix-cache implications and profiling boundary, not kernel tuning |
-| 10.1 GPU architecture fundamentals | Taught at mapped depth | D1: VRAM versus bandwidth/compute and practical memory accounting |
-| 10.2 Distributed GPU execution | Taught at mapped depth | D1: replicas versus tensor/pipeline sharding and communication cost |
-| 10.3 GPU infrastructure and scheduling | Taught at mapped depth | D1: placement, memory reservations, sharing/isolation and finite capacity |
-| 16.1 Container and orchestration architecture | Taught at mapped depth | D2: image/model identity, startup/readiness/drain, device resources and lifecycle exercise |
+| 7.2 AI gateway and provider management | Taught at mapped depth | D3: approved route policy, envelopes, budgets, durable replay, and unknown-outcome and commit-failure tests |
+| 9.1 LLM execution and inference fundamentals | Taught at mapped depth | D2: prefill and decode, tokens, TTFT and ITL, and a peak context and memory exercise |
+| 9.2 Model serving architecture | Taught at mapped depth | D2: gateway and engine separation, readiness, batching and deployment alternatives |
+| 9.3 Inference performance optimization | Taught at mapped depth | D1: quantisation, batching and prefix caching implications and profiling boundary, not kernel tuning |
+| 10.1 GPU architecture fundamentals | Taught at mapped depth | D1: VRAM versus bandwidth and compute and practical memory accounting |
+| 10.2 Distributed GPU execution | Taught at mapped depth | D1: replicas versus tensor or pipeline sharding and communication cost |
+| 10.3 GPU infrastructure and scheduling | Taught at mapped depth | D1: placement, memory reservations, sharing and isolation and finite capacity |
+| 16.1 Container and orchestration architecture | Taught at mapped depth | D2: image and model identity, startup, readiness and drain, device resources and lifecycle exercise |
 | 1.2 Estimation and capacity planning | Revisited from Stage 1 | D3: inference memory, tokens, utilisation and conditional economics |
-| 2.3 Gateway and service communication | Revisited from Stage 6 | D3: provider/private-route constraints remain trusted policy |
+| 2.3 Gateway and service communication | Revisited from Stage 6 | D3: provider and private-route constraints remain trusted policy |
 | 4.1 Concurrency fundamentals | Revisited from Stage 2 | D3: active sequences and remote calls are bounded independently of app replicas |
-| 5.1 Admission; 5.2 queueing; 5.3 backpressure; 5.4 fair scheduling; 5.5 AI workload management | Revisited from Stage 5 | D3/D2/D3/D2/D3: apply token/slot/queue/share budgets to inference; do not repeat those tutorials |
-| 8.2 Search architecture | Revisited from Stage 3 | D3: retrieved context changes token/memory demand while access and provenance remain mandatory |
+| 5.1 Admission, 5.2 queueing, 5.3 backpressure, 5.4 fair scheduling and 5.5 AI workload management | Revisited from Stage 5 | D3, D2, D3, D2 and D3: apply token, slot, queue and share budgets to inference. Do not repeat those tutorials |
+| 8.2 Search architecture | Revisited from Stage 3 | D3: retrieved context changes token and memory demand while access and provenance remain mandatory |
 | 12.3 Latency and performance | Revisited from Stage 7 | D3: separate queue, prefill, decode and final persistence in the critical path |
-| 14.2 Release management and experimentation | Revisited from Stage 8 | D3: only approved bundles enter eligible routes; preserve saved operations on change |
-| 15.1 Observability systems | Revisited from Stage 8 | D3: correlate model/engine/bundle, token phases and redacted outcomes |
+| 14.2 Release management and experimentation | Revisited from Stage 8 | D3: only approved bundles enter eligible routes. Preserve saved operations on change |
+| 15.1 Observability systems | Revisited from Stage 8 | D3: correlate model, engine and bundle, token phases and redacted outcomes |
 | 11.1 Fine-tuning fundamentals | Deferred | Stage 10, D2: no training, adapters or optimisation research added here |
 
+Terms in this table are explained in Part 2.
 
 ## 2. Learn and Design
 
@@ -95,31 +96,31 @@ Each pressure needs its own evidence:
 
 **Replay keeps the original.** A completed same-key operation returns its original saved result and bundle once its original sources pass current access checks. A changed release pointer never selects a new model. If the original evidence is now forbidden, the fixture refuses replay. That is a choice for protected grounded results, not the general drafting endpoint. Conflicting parameters need a new operation identity.
 
-**Unknown stays unknown.** Persist an unknown transport outcome with its conservative reservation, and never fall back automatically. A failed final write cannot return success. Claim, grant, dispatch, result and settlement stay separate. An incomplete `prepared` or `dispatching` record needs inspection and can strand capacity until reconciliation. The fixture handles its typed unknown explicitly. Other failures propagate with durable incomplete evidence.
+**Unknown stays unknown.** Save an unknown transport outcome as unknown, and keep its budget reservation at the worst-case size. Never fall back to another route automatically. This course chooses a route only before dispatch: a call that timed out after dispatch keeps its unknown outcome. If the final write fails, the gateway cannot report success. Five steps are recorded separately: claim, grant, dispatch, result and settlement, which charges or releases the reservation once the outcome is known. A record left at `prepared` or `dispatching` needs inspection, and its capacity stays held until reconciliation. The fixture handles its typed unknown outcome explicitly. Other failures propagate and leave durable incomplete evidence.
 
-**Go deeper:** [What a Model Gateway Owns](https://forwarddeployedprep.com/learn/production-ai/scaling-and-reliability/what-a-model-gateway-owns) lists the gateway's duties and a stable internal contract. [Production LLM Gateway](https://forwarddeployedprep.com/design/production-llm-gateway) works a full gateway design. [Route From Evidence and Fall Back With Care](https://forwarddeployedprep.com/learn/production-ai/scaling-and-reliability/route-from-evidence-and-fall-back-with-care) treats a fallback as a different system. Both pages fall back to another provider after retries or a timeout. This course chooses a route only before dispatch: a call that timed out after dispatch keeps its unknown outcome.
+**Go deeper:** [What a Model Gateway Owns](https://forwarddeployedprep.com/learn/production-ai/scaling-and-reliability/what-a-model-gateway-owns) lists the gateway's duties and a stable internal contract. [Production LLM Gateway](https://forwarddeployedprep.com/design/production-llm-gateway) works a full gateway design, and [Route From Evidence and Fall Back With Care](https://forwarddeployedprep.com/learn/production-ai/scaling-and-reliability/route-from-evidence-and-fall-back-with-care) treats a fallback as a different system. Unlike this course, those two fall back to another provider after retries or a timeout.
 
 ### Choose Hosted Versus Self-Hosted for a Reason
 
 | Design | Benefit | Operational cost or failure | Decision criterion |
 | --- | --- | --- | --- |
-| Approved hosted model | Managed engine/hardware operations, quick capacity access | Provider quotas, data/network constraints, usage price and opaque performance changes | Retain when approved policy and measured service meet needs |
-| Self-hosted approved model | Control model/engine/placement and potentially data path | GPU idle cost, capacity/availability, warmup, patching, model quality and on-call burden | Add only with quality, policy and utilisation evidence |
-| Multiple approved providers | Dependency diversity and workload routing options | Semantic/version differences, duplicated budgets and uncertainty on fallback | Select before dispatch under explicit policy; no blind retry after unknown effects |
+| Approved hosted model | Managed engine and hardware operations, quick capacity access | Provider quotas, data and network constraints, usage price and opaque performance changes | Retain when approved policy and measured service meet needs |
+| Self-hosted approved model | Control of model, engine and placement, and potentially the data path | GPU idle cost, capacity and availability, warmup, patching, model quality and on-call burden | Add only with quality, policy and utilisation evidence |
+| Multiple approved providers | Dependency diversity and workload routing options | Semantic and version differences, duplicated budgets and uncertainty on fallback | Select before dispatch under explicit policy. No blind retry after unknown effects |
 | One replica per model on a single GPU | Simpler serving when peak memory fits | One failure domain and finite active context | Useful baseline to profile, not a throughput guarantee |
-| Model sharded over several GPUs | Fit larger models or change execution profile | Communication/topology, rollout and failure coordination | Use only after model/engine support and profiling justify it |
+| Model sharded over several GPUs | Fit larger models or change execution profile | Communication and topology, rollout and failure coordination | Use only after model and engine support and profiling justify it |
 
 A lower per-token price alone does not justify migration. Weigh quality and refusals, source handling, tenant policy, burst headroom, operations and utilisation. A self-hosted route is a new evaluated bundle, not an endpoint alias. Stage 8 gates still apply, and an older hosted result stays its original operation.
 
 ### Understand Execution Without Studying Kernels
 
-**Prefill and decode.** Prefill reads the input tokens and builds attention state. Decode generates one token at a time, reusing the key/value state. Long retrieved context adds prefill work and KV memory. Long output grows the cache and holds a slot longer. The context window is an interface limit, not a performance promise.
+**Prefill and decode.** Prefill reads the input tokens and builds attention state. Decode generates one token at a time, reusing the cached keys and values (the KV cache). Long retrieved context adds prefill work and KV memory. Long output grows the cache and holds a slot longer. The context window is an interface limit, not a performance promise.
 
-**TTFT and ITL.** TTFT covers queueing, scheduling and prefill. ITL covers the tokens after the first. Total latency adds verification, retrieval and the final save. Streaming improves perceived progress, but success still waits for the commit. A dropped stream does not prove generation stopped, so inspect the operation.
+**TTFT and ITL.** TTFT includes queueing, scheduling and prefill. ITL covers the tokens after the first. Total latency adds verification, retrieval, the final save and audit. Streaming improves perceived progress, but success still waits for the commit. A dropped stream does not prove generation stopped, so inspect the operation.
 
 **Batching.** Batching groups work for engine efficiency. Static batches make short requests wait for long ones. Continuous batching swaps sequences in as others finish, within engine and memory limits. Bigger batches may raise throughput but worsen latency.
 
-**Prefix reuse.** Reusing a cached prompt prefix needs compatible model, tokenisation and engine state and an approved isolation policy. It is not Stage 4's immutable-body cache and never grants document access. [vLLM's paged-attention design](https://docs.vllm.ai/en/latest/design/paged_attention/) is a reference implementation, not a dependency.
+**Prefix reuse.** Reusing a cached prompt prefix needs compatible model, tokenisation and engine state and an approved isolation policy. It is not Stage 4's immutable-body cache and never grants document access. [vLLM's paged attention design](https://docs.vllm.ai/en/latest/design/paged_attention/), which stores the KV cache in fixed-size blocks, is a reference implementation, not a dependency.
 
 **Optimisation at D1.** Know the decision boundaries:
 
@@ -127,7 +128,7 @@ A lower per-token price alone does not justify migration. Weigh quality and refu
 - KV quantisation is a separate choice.
 - Cache management and batching cut waste but cannot create bandwidth or unlimited context.
 
-[Transformers optimisation guidance](https://huggingface.co/docs/transformers/main/en/llm_optims) gives examples. Profile the approved model, dtype (number format such as FP16), engine and workload instead of copying a speed claim.
+[Transformers optimisation guidance](https://huggingface.co/docs/transformers/main/en/llm_optims) gives examples. Profile the approved model, dtype (number format such as FP16, 16-bit floating point), engine and workload instead of copying a speed claim.
 
 **Go deeper:** [Latency: Prefill, Decode, Streaming, and the Tail](https://forwarddeployedprep.com/learn/production-ai/cost-and-latency/latency-prefill-decode-streaming-and-the-tail) separates the two phases and shows why streaming helps perception, not speed.
 
@@ -145,7 +146,7 @@ KV partitioning depends on attention layout and engine, so never divide every me
 
 **Placement.** Placement weighs model and dtype compatibility, peak memory, interconnect topology when sharded, warm capacity and tenant isolation. Time-sharing or a shared process is not strong isolation. Hardware partitioning or virtualisation may offer other boundaries, not shown here. Stage 5 admission and fair queues still limit active work before device scheduling.
 
-**Go deeper:** [Self-hosted Inference Capacity](https://forwarddeployedprep.com/learn/fde-building-in-the-estate/choosing-the-ai-approach/self-hosted-inference-capacity) budgets one GPU's memory and compares the levers when it runs out. [LLM Inference Serving](https://forwarddeployedprep.com/design/llm-inference-serving) works a full serving design. It lets unstreamed requests retry under a budget. This gateway does not retry a dispatched call whose outcome is unknown.
+**Go deeper:** [Self-hosted Inference Capacity](https://forwarddeployedprep.com/learn/fde-building-in-the-estate/choosing-the-ai-approach/self-hosted-inference-capacity) budgets one GPU's memory and compares the levers when it runs out. [LLM Inference Serving](https://forwarddeployedprep.com/design/llm-inference-serving) works a full serving design. Unlike this gateway, it lets unstreamed requests retry under a budget.
 
 ```mermaid
 flowchart TD
@@ -162,13 +163,13 @@ After diagram. Self-hosting is a proposed option behind the existing gates, not 
 
 The raw FP16 weights fit in an assumed 24 GiB allocation. Can you admit any number of 8,192-token active sequences?
 
-<details><summary>Answer before revealing</summary><p>No. KV state grows with total cached tokens and active sequences, and workspaces and runtime also need memory. Bound the envelope and concurrency using the actual model and engine layout, then profile. Weight fit alone proves neither full-request memory fit nor useful latency.</p></details>
+<details><summary>Reveal after answering</summary><p>No. KV state grows with total cached tokens and active sequences, and workspaces and runtime also need memory. Bound the envelope and concurrency using the actual model and engine layout, then profile. Weight fit alone proves neither full-request memory fit nor useful latency.</p></details>
 
 ### Container and Serving Lifecycle at D2
 
 **Package and pin.** Package the tested engine and runtime, and pin the model artifact. Never fetch a mutable model revision at startup. Resolve secrets through runtime identity, restrict artifact and egress access, and check driver compatibility. Resource declarations must match schedulable devices and placement constraints. [Kubernetes GPU scheduling documentation](https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/) is an example, not a requirement or a deployment made here.
 
-**Startup is not readiness.** A started process may still be loading weights, warming kernels and caches, or missing dependencies. Readiness reflects the intended model revision and supported envelope before the gateway routes work. Liveness must not keep killing a slow but healthy load. Give cold replicas a startup budget and admission headroom.
+**Startup is not readiness.** A started process may still be loading weights, warming kernels and caches, or missing dependencies. Readiness reflects the intended model revision and supported envelope before the gateway routes work. A liveness check (the probe that restarts a process it judges stuck) must not keep killing a slow but healthy load. Give cold replicas a startup budget and admission headroom.
 
 **Drain.** On replacement or scale-in, stop new routing, drain bounded active requests and preserve unknown external outcomes. A new replica needs its own capacity and warm-state assumptions. Multi-device groups need compatible versions and joint readiness, since one missing shard can make the model unavailable.
 
@@ -218,11 +219,11 @@ Sequence diagram. No branch creates a second provider call after an uncertain ou
 
 | Step | Owner and input | Output and possible failure |
 | --- | --- | --- |
-| Authorise | Gateway/current security receives identity and original/current source refs | Permitted evidence/audit or denial; a route cannot bypass access |
-| Select | Release pointer and trusted profile registry | Approved compatible private/ready route; unknown profile rejects |
-| Bound | Adapter validates input plus output and capability limits | Valid generation envelope; caller cannot downgrade tenant network policy |
-| Reserve | Operation store and shared budget guard | One durable operation/fresh grant; duplicates never dispatch again |
-| Execute | Approved hosted/self-host adapter | Fixture result or typed unknown outcome; no hardware/model runs |
+| Authorise | Gateway and current security receive identity and original and current source refs | Permitted evidence and audit, or denial. A route cannot bypass access |
+| Select | Release pointer and trusted profile registry | Approved compatible private and ready route. An unknown profile is rejected |
+| Bound | Adapter validates input plus output and capability limits | Valid generation envelope. The caller cannot downgrade tenant network policy |
+| Reserve | Operation store and shared budget guard | One durable operation and fresh grant. Duplicates never dispatch again |
+| Execute | Approved hosted or self-host adapter | Fixture result or typed unknown outcome. No hardware or model runs |
 | Persist | Operation store plus reservation settlement | Commit saved answer before success, or preserve uncertainty without automatic fallback |
 
 ### Work the Peak Memory Example
@@ -242,7 +243,7 @@ Sequence diagram. No branch creates a second provider call after an uncertain ou
 
 Real quantisation metadata, workspaces, padding, allocator fragmentation and engine overhead can differ. Changing weight bits does not quantise KV or preserve answer quality.
 
-**A latency worksheet.** Assume queue, verification and retrieval total 300 ms, prefill 200 ms, and decode 300 tokens at 30 ms per token. The total before final persistence is about 9.5 seconds. A first token near 500 ms does not establish a five-second saved-answer SLO. This is arithmetic, not a benchmark or a prediction for the memory example's hardware.
+**A latency worksheet.** Assume queue, verification and retrieval total 300 ms, prefill 200 ms, and decode 300 tokens at 30 ms per token. The total before final persistence is about 9.5 seconds. A first token near 500 ms does not establish a five-second saved-answer service level objective (SLO). This is arithmetic, not a benchmark or a prediction for the memory example's hardware.
 
 ### Lab: Change Memory Assumptions Without Claiming Speed
 
@@ -250,9 +251,9 @@ Open the [single-device memory experiment](guide.html#lab). Four controls vary c
 
 | Case | Assumptions | Arithmetic result |
 | --- | --- | --- |
-| Baseline | 4,096 tokens, 8 active, 16-bit weights, 24 GiB VRAM | Weights 14.90, KV 4, total 22.90 GiB; within assumed budget |
-| Longer contexts | 8,192 tokens, otherwise baseline | KV 8, total 26.90 GiB; exceeds assumed budget |
-| Four-bit weights only | Baseline context/active, 4-bit weights | Weights 3.73, KV still 4, total 11.73 GiB |
+| Baseline | 4,096 tokens, 8 active, 16-bit weights, 24 GiB VRAM | Weights 14.90, KV 4, total 22.90 GiB. Within assumed budget |
+| Longer contexts | 8,192 tokens, otherwise baseline | KV 8, total 26.90 GiB. Exceeds assumed budget |
+| Four-bit weights only | Baseline context and active count, 4-bit weights | Weights 3.73, KV still 4, total 11.73 GiB |
 | Smaller memory | Baseline with 16 GiB VRAM | Exceeds assumed budget |
 | One active sequence | 4,096 tokens, 1 active, 16-bit, 24 GiB | KV 0.5, total 19.40 GiB |
 
@@ -262,7 +263,20 @@ A "within" result means only that the sum is below the entered capacity. It is n
 python3 courses/staff-ai-system-design/stages/09-inference-gpu/labs/test_inference.py
 ```
 
-[inference.py](labs/inference.py) computes memory independently. [gateway.py](labs/gateway.py) composes the real Security, Gate and Releases fixtures with a durable operation table. Twelve tests check approved dispatch, readiness and private constraints, registry and provider denial, context and output bounds, quota before transport, unknown replay without retry, original bundle preservation across release changes, current revocation on saved replay, input conflicts, memory arithmetic, final-write failure without success or a second call, and partial revocation of original multi-source evidence.
+[inference.py](labs/inference.py) computes memory independently. [gateway.py](labs/gateway.py) composes the real Security, Gate and Releases fixtures with a durable operation table. Twelve tests check:
+
+- approved dispatch
+- readiness and private constraints
+- registry and provider denial
+- context and output bounds
+- quota before transport
+- unknown replay without retry
+- original bundle preservation across release changes
+- current revocation on saved replay
+- input conflicts
+- memory arithmetic
+- final-write failure without success or a second call
+- partial revocation of original multi-source evidence.
 
 1. **D3 gateway:** fail transport after a fresh grant, change the release pointer and retry the same key. It stays unknown or original and never invokes a new model.
 2. **D3 gateway:** fail the final result update. Replay must show incomplete `dispatching` evidence, not a completed answer.
@@ -275,7 +289,13 @@ python3 courses/staff-ai-system-design/stages/09-inference-gpu/labs/test_inferen
 
 **Self-hosted.** Spread GPU and runtime cost, idle and reserved headroom, storage and network, maintenance and operator effort across successful approved requests. Count quality, refusal and reliability differences, not every token as useful work.
 
-**A dimensionless example.** An all-in serving replica costing `C=10` units/hour, with assumed busy capacity `q=20` successful requests/second and effective utilisation `u=0.5`, has an infrastructure allocation of `C/(3,600qu) ≈ 0.000278` units/request, before costs omitted from C. Neither C nor q is a current price or measured throughput. If bursty traffic lowers utilisation, idle cost per success rises. Do not make a purchase decision from this worksheet.
+**A dimensionless example.** Take an all-in serving replica with these assumptions:
+
+- cost `C=10` units/hour
+- busy capacity `q=20` successful requests/second
+- effective utilisation `u=0.5`.
+
+It completes `3,600 × q × u = 36,000` successful requests an hour, so its infrastructure allocation is `C/(3,600qu) ≈ 0.000278` units/request, before costs omitted from C. Neither C nor q is a current price or measured throughput. If bursty traffic lowers utilisation, idle cost per success rises. Do not make a purchase decision from this worksheet.
 
 **Go deeper:** [AI Cost Per Successful Task](https://forwarddeployedprep.com/learn/fde-deploying-in-the-estate/reliability-performance-and-cost/ai-cost-per-successful-task) prices work per successful task rather than per token.
 
@@ -283,7 +303,7 @@ python3 courses/staff-ai-system-design/stages/09-inference-gpu/labs/test_inferen
 
 A permitted hosted request times out after dispatch. An available self-hosted route has spare memory. May the gateway automatically retry there with a new operation identity?
 
-<details><summary>Answer before revealing</summary><p>No. Memory fit does not establish that the first provider stopped or that a new route is policy- and quality-approved for this tenant. Preserve the stable operation and unknown outcome, then use a documented reconciliation or safe retry contract. Another endpoint is not evidence the original call had no effect.</p></details>
+<details><summary>Reveal after answering</summary><p>No. Memory fit does not establish that the first provider stopped or that a new route is policy- and quality-approved for this tenant. Preserve the stable operation and unknown outcome, then use a documented reconciliation or safe retry contract. Another endpoint is not evidence the original call had no effect.</p></details>
 
 ## 4. Think Like a Staff Engineer
 
@@ -341,11 +361,7 @@ A permitted hosted request times out after dispatch. An available self-hosted ro
 
 ## 5. Validate and Carry Forward
 
-**In this part:**
-
-- Answer five recall questions from memory.
-- Check yourself against the depth-specific exit gates.
-- See where the stage stops and what Stage 10 inherits.
+**In this part:** recall questions, exit gates, and what the next stage inherits.
 
 ### Recall and Depth-Specific Exit Gates
 
