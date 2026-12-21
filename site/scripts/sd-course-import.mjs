@@ -226,6 +226,10 @@ function rewriteLinks(lines, ctx) {
   eachProseLine(lines, (line, i) => {
     out[i] = line.replace(/(!?)\[([^\]]*)\]\(([^)]+)\)/g, (all, bang, text, target) => {
       if (bang) throw new Error(`${where}: images are not supported: ${all}`)
+      // A link to this site's own page becomes a site path, so previews stay on the preview
+      // and check:content resolves it like any internal link.
+      const own = target.match(/^https:\/\/forwarddeployedprep\.com(\/[^\s#]*(?:#\S*)?)$/)
+      if (own) return `[${text}](${own[1]})`
       if (/^(https?:|mailto:)/.test(target)) return all
       if (/\s/.test(target)) throw new Error(`${where}: link target with a space: ${all}`)
       const [path, anchor] = target.split('#')
