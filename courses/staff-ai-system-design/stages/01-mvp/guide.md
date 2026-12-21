@@ -1,20 +1,22 @@
 # Stage 1: Build the MVP
 
-Alice, a procurement analyst in Tenant A, wants to draft a supplier email from text she provides and reopen the saved answer later. This stage builds that one request path. Document search, background jobs and separate services come later, when a requirement calls for them.
+Alice, a procurement analyst in Tenant A (one customer organisation on the shared platform), wants to draft a supplier email from text she provides and reopen the saved answer later. This stage builds that one request path. Document search, background jobs and separate services come later, when a requirement calls for them.
 
-This is an educational design for a hypothetical customer. Every workload, latency, quota, retention and token figure below is an illustrative assumption. The executable lab runs a real local slice with fixture identity and a deterministic model. It does not deploy an enterprise service or call a hosted model.
-
-The stage follows five learning phases: understand the problem, learn and design, observe and experiment, think like a Staff engineer, then validate and carry forward.
+This is an educational design for a hypothetical customer. Every workload, latency, quota, retention and token figure below is an illustrative assumption. The executable lab runs a real local slice with fixture identity (fixed test users, not a real login) and a deterministic model. It does not deploy an enterprise service or call a hosted model.
 
 Before this lesson, read the [Stage 0 overview](../00-enterprise-overview/guide.html) for the complete customer journey and target architecture. Then return here to build the first saved-draft path.
 
 ## 1. Understand the Problem
 
-**In this part:** what Alice needs, the five promises the design must keep, what this stage teaches, and the first way the obvious design fails.
+**In this part** you will:
+
+- turn Alice's request into five promises and seven testable requirements
+- see which six topics this stage teaches, and at what depth
+- watch the obvious design break, and fix it by moving one boundary
 
 ### 1. Before This Stage
 
-No system exists yet. There is no previous stage to inherit, no benchmark and no identity integration. Alice copies text into an unmanaged drafting tool and saves the result by hand. That workflow is a hypothetical starting point, not observed customer research.
+From the Stage 0 overview you need only the customer journey and the target architecture. No system exists yet. There is no previous stage to inherit, no benchmark and no identity integration. Alice copies text into an unmanaged drafting tool and saves the result by hand. That workflow is a hypothetical starting point, not observed customer research.
 
 ```mermaid
 flowchart LR
@@ -45,7 +47,14 @@ Each moment in Alice's workflow maps to one engineering idea. Learn the conseque
 | Alice double-clicks Submit after a network pause | Idempotency | Reusing the same scoped key can return the existing result; it does not guarantee one provider execution after every possible crash |
 | Alice sees "saved" and expects to reopen the answer | Acknowledgement boundary | Report completion after the answer commit; partial or unsaved text is not a completed saved draft |
 
-The requirements turn those moments into testable criteria:
+**The five-second target** is a proposed SLO, not something this lesson has proved. It rests on four measurements:
+
+- **p95**, the 95th percentile: the latency that 95% of measured requests meet.
+- **The service-level indicator (SLI)**: the time from server receipt to final response, for valid authorised draft requests, with timeouts and server errors counted as failures.
+- **Rejection rate**, tracked separately, so rejecting requests cannot make latency look healthy.
+- **User-side latency**, to catch network delay the server cannot see.
+
+The requirements turn the five moments into testable criteria:
 
 | Requirement | Illustrative acceptance criterion | Design consequence |
 | --- | --- | --- |
@@ -57,13 +66,13 @@ The requirements turn those moments into testable criteria:
 | Protect supplied text | Only approved non-sensitive pilot text; credentials stay on server | Explicit provider boundary, no prompt/token logging |
 | Retain briefly | Proposed 30-day history policy | Deletion/backup policy must be implemented before a real pilot |
 
-**The five-second target.** It is a proposed SLO, not something this lesson has proved. The p95, or 95th percentile, is the latency that 95% of measured requests meet. The service-level indicator (SLI) behind it is the time from server receipt to final response, for valid authorised draft requests, with timeouts counted as failures. Track the rejection rate separately, so rejecting requests cannot make latency look healthy. Also measure user-side latency, to catch network delay the server cannot see.
-
 **The scope.** One active pilot user sends 200 requests during an eight-hour workday, with a brief peak of 0.5 requests per second. Tenant B is a negative-test fixture, not a second launched customer. Before a real pilot, confirm demand, how the provider handles text, the deployment region and identity requirements.
 
 **Go deeper:** [Define working with SLIs and SLOs](https://forwarddeployedprep.com/learn/production-ai/observability-and-diagnosis/define-working-with-slis-and-slos) shows how to choose the request population and window. [Requirements you can test](https://forwarddeployedprep.com/learn/forward-deployed/requirements-and-solution-design/requirements-you-can-test) practises turning a customer outcome into acceptance criteria like the table above.
 
 ### 3. Learning Contract
+
+Each topic has a target depth. **D3** means you can explain it, choose between designs, build a representative slice, observe its failure and mitigate it. **D2** means you can explain it, place it in the architecture and complete a small design exercise.
 
 | Taught at mapped depth | Depth | What you should be able to do |
 | --- | --- | --- |
@@ -76,8 +85,6 @@ The requirements turn those moments into testable criteria:
 
 Those six rows are the whole first-teaching assignment for Stage 1. "Taught at mapped depth" describes the lesson and its exercises. Learner mastery still needs the exit gates. Stage 1 revisits no modules.
 
-D3 means you can explain a topic, choose between designs, build a representative slice, observe its failure and fix it. D2 means you can explain and place it in the architecture, and complete a small design exercise.
-
 Nearby concepts appear only as context here:
 
 | Module | Treatment here | First-teaching stage and target depth |
@@ -87,8 +94,6 @@ Nearby concepts appear only as context here:
 | 13.1 Identity and access control | Context only: trusted caller scope and fixture checks | Stage 6, D3 |
 | 4.3 Background execution systems | Deferred: no durable jobs or worker recovery | Stage 2, D3 |
 | 8.1 Document ingestion and indexing | Deferred: supplied text only, no internal knowledge pipeline | Stage 3, D3 |
-
-The other 50 modules keep their own first-teaching stages in the [curriculum map](../../progress/curriculum-map.json). A context-only mention does not count as coverage. [Coverage status](../../progress/coverage-status.csv) records authored checks separately from learner status.
 
 Plan for seven to nine study hours. You need to read basic Python, JSON, SQL and HTTP. Stop at the MVP boundary: retrieval, durable workers, caches, Kubernetes, GPU hosting and tenant scheduling wait until a requirement motivates them.
 
@@ -105,11 +110,16 @@ Fix it by moving the acknowledgement boundary:
 
 If the final write fails, return a storage error. The earlier row may stay `processing` and need investigation.
 
-This ordering leaves one honest gap. The provider might generate, and charge for, an answer the database never records. A database transaction cannot include an independent hosted-model API. So keep the request ID, do not retry automatically, and make the gap visible. Stage 2 strengthens job recovery. This lesson does not claim the model runs exactly once.
+This ordering leaves one honest gap. The provider might generate, and charge for, an answer the database never records. A database transaction cannot include an independent hosted-model API. So keep the request ID, do not retry automatically, and make the gap visible. Settling such a row later needs a **reconciliation policy**: a written procedure for deciding what happened to an uncertain request and recording the outcome. Stage 2 strengthens job recovery. This lesson does not claim the model runs exactly once.
 
 ## 2. Learn and Design
 
-**In this part:** the smallest architecture that keeps the contract, how identity and the network fit on the path, and the exact API and database contracts.
+**In this part** you will:
+
+- choose the smallest architecture that keeps the contract, and reject three others
+- scope every read to a trusted tenant and user
+- locate each network failure on the request path
+- write the API contract and the database schema that enforce it
 
 ### 5. Choose the Smallest Architecture
 
@@ -123,6 +133,10 @@ This ordering leaves one honest gap. The provider might generate, and charge for
 **SQLite** is a relational database that runs inside the application process, so the exercise needs no database server. It allows one writer at a time, which makes short transactions important. It is not evidence that several hosts could share the file safely. A real pilot also needs a durable volume and a tested restore: an ephemeral serverless file cannot hold saved history. The [SQLite isolation documentation](https://www.sqlite.org/isolation.html) describes how its writers and readers interact.
 
 **Logical roles, one process.** The API Gateway, Identity/Policy Service and Model Gateway named below are roles inside the AI App Service. A separate deployed service for each box would add network failure paths and help nothing at this workload. Keep each role a clear boundary in the code, so a later stage can split one out with an explicit decision.
+
+**Why relational.** Requests have a fixed shape, need a uniqueness rule for duplicate keys and are read by tenant and user in time order. A relational table gives all three with a unique constraint and one index. A document or key-value store could hold the rows, but the duplicate-key rule and the scoped, ordered history read would move into application code.
+
+**Go deeper:** [Monoliths, microservices, and the evolution model](https://forwarddeployedprep.com/learn/ai-systems-design/architecture-patterns/monoliths-microservices-and-the-evolution-model) covers when to split one application into services.
 
 #### Checkpoint 1: Answer Before Revealing
 
@@ -157,29 +171,29 @@ flowchart LR
 
 After diagram. Text alternative: Client crosses the application boundary over HTTPS. The AI App Service checks trusted identity/policy, stores request state in Metadata DB, invokes the model through its adapter, and emits metadata-only telemetry. The hosted model is outside the application trust boundary. The lab replaces external identity and generation with local fixtures.
 
-Each part has one job:
+Three facts the diagram cannot show:
 
-- **Client:** an API consumer. The lab builds no production web client.
-- **Application:** owns request policy, response shape and persistence.
-- **Model adapter:** converts to the provider's payload and translates its deadlines and errors.
-- **Metadata DB:** owns request state.
-- **Telemetry:** a design contract here. The lab installs no production trace or metrics exporter.
+- The Client is an API consumer. The lab builds no production web client.
+- The **model adapter** is the one piece of code that knows the provider: it converts requests to the provider's payload and translates its deadlines and errors.
+- Telemetry is a design contract here. The lab installs no production trace or metrics exporter.
 
 #### Identity and Tenant Scope
 
-**Authentication** establishes who made the request. **Authorisation** decides which resources that identity may use. Take `(tenant_id, user_id)` from trusted identity, never from the request body or the model's output, and apply both fields to every history query. Return the same `404` for a missing request and for another tenant's request, so the response never confirms that someone else's request exists. This follows the server-side enforcement in the [OWASP authorisation guidance](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html).
+**Authentication** establishes who made the request. **Authorisation** decides which resources that identity may use. Take `(tenant_id, user_id)` from trusted identity, never from the request body or the model's output, and filter every history query on both fields. Return the same `404` for a missing request and for another tenant's request, so the response never confirms that someone else's request exists. This follows the server-side enforcement in the [OWASP authorisation guidance](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html).
 
-The exercise maps the public fixture tokens `demo-a` and `demo-b` to identities. It implements no login or OAuth. In a deployment, use an identity provider and validate the token's signature or introspection result, issuer, audience, expiry and algorithm, as that provider specifies. If identity cannot be established, fail closed. Anyone holding a bearer token can use it, so protect tokens in transport and storage ([RFC 6750](https://www.rfc-editor.org/rfc/rfc6750.html)). Plain HTTP on localhost is allowed only for the fixture lab.
+The exercise maps the public fixture tokens `demo-a` and `demo-b` to identities. It implements no login or OAuth. In a deployment, use an identity provider and validate the token's signature (or ask the issuer about it, called introspection), issuer, audience, expiry and that it uses an accepted signing algorithm, as that provider specifies. If identity cannot be established, **fail closed**: reject the request rather than let it through. Anyone holding a bearer token can use it, so protect tokens in transport and storage ([RFC 6750](https://www.rfc-editor.org/rfc/rfc6750.html)). Plain HTTP on localhost is allowed only for the fixture lab.
 
 **Go deeper:** [Authorise every object](https://forwarddeployedprep.com/learn/engineering-foundations/apis-and-backend/authorise-every-object) works through object-level checks like the history read. [SSO, OIDC and tokens](https://forwarddeployedprep.com/learn/fde-deploying-in-the-estate/networks-and-identity/sso-oidc-and-tokens) covers the real token validation this lab replaces with fixtures.
 
 #### Networking on This Path
 
-In a deployment, the Client looks up the application's hostname through the domain name system (DNS). A fresh HTTP/1.1 or HTTP/2 connection sets up TCP, then transport layer security (TLS), and only then carries HTTP. Reusing a connection skips that setup. The lab runs over loopback, with no DNS lookup and no TLS. HTTP/3 is out of scope.
+In a deployment, the Client looks up the application's hostname through the domain name system (DNS). A fresh HTTP/1.1 or HTTP/2 connection sets up TCP, then transport layer security (TLS), and only then carries HTTP. Reusing a connection skips that setup. HTTP/1.1 carries one request at a time on a connection, while HTTP/2 runs many requests side by side on one connection. The lab runs over loopback, with no DNS lookup and no TLS. HTTP/3 is out of scope.
 
-The application makes its own lookup and connection to the hosted provider. Give the real adapter connect, read and total deadlines: a read timeout alone may not stop a slow trickle of bytes. A DNS error, a refused connection, a TLS certificate error, an HTTP `401` and an HTTP `504` each mean a different boundary failed. Do not retry them all as if the model were slow. Check phase timings and dependency status before blaming the model.
+The application may make its own lookup and connection to the hosted provider, unless it reuses a pooled connection. Give the real adapter connect, read and total deadlines: a read timeout alone may not stop a slow trickle of bytes. A DNS error, a refused connection, a TLS certificate error, an HTTP `401` and an HTTP `504` each mean a different boundary failed. Do not retry them all as if the model were slow. Check phase timings and dependency status before changing the model.
 
-**The deadline hierarchy.** Use these proposed budgets: provider total four seconds, app 4.5 seconds, ingress 5.5 seconds, Client six seconds. Each outer layer waits a little longer than the one inside it. Reserve time for identity and the two database transactions before you set the provider timeout. If the non-provider work runs over, shorten the provider allowance from what remains. Cancelling a local wait does not prove the provider stopped computing or billing.
+**The deadline hierarchy.** Use these proposed budgets: provider total four seconds, app 4.5 seconds, ingress (the entry point that receives outside traffic) 5.5 seconds, Client six seconds. Each outer layer waits a little longer than the one inside it. Reserve time for identity and the two database transactions before you set the provider timeout. If the non-provider work runs over, shorten the provider allowance from what remains. Cancelling a local wait does not prove the provider stopped computing or billing.
+
+**Go deeper:** [Following a request through the network](https://forwarddeployedprep.com/learn/fde-deploying-in-the-estate/networks-and-identity/following-a-request-through-the-network) walks the DNS, TCP, TLS and HTTP phases one at a time.
 
 ### 7. API and Data Contracts
 
@@ -193,7 +207,7 @@ Stage 1 returns one complete JSON response. Alice needs a saved draft, and the i
 
 Streaming shortens the wait for the first visible text. It does not prove the final answer is saved, and it does not reduce the model's total work. If you add streaming later, separate partial content from a final saved request ID, and recover from a disconnect by reading history. [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html) defines HTTP request, response and status semantics. The idempotency policy below is this application's own contract.
 
-**Go deeper:** [Build a streaming chat endpoint](https://forwarddeployedprep.com/learn/engineering-foundations/apis-and-backend/build-a-streaming-chat-endpoint) builds the SSE alternative end to end. [Define the API contract with typed schemas](https://forwarddeployedprep.com/learn/engineering-foundations/apis-and-backend/define-the-api-contract-with-typed-schemas) shows how to enforce a contract like the one below in code.
+**Go deeper:** [Build a streaming chat endpoint](https://forwarddeployedprep.com/learn/engineering-foundations/apis-and-backend/build-a-streaming-chat-endpoint) builds the SSE alternative end to end. [Define the API contract with typed schemas](https://forwarddeployedprep.com/learn/engineering-foundations/apis-and-backend/define-the-api-contract-with-typed-schemas) shows how to enforce a contract like the one below in code (it returns `400` for a wrong media type, where this course returns `415`).
 
 ```http
 POST /requests HTTP/1.1
@@ -233,13 +247,13 @@ Successful response shape, with an illustrative ID:
 - The lab's optional `mode` field accepts only `success` or `timeout`. It exists only for fault injection.
 - Extra fields such as `tenant_id` never override trusted identity.
 
-These size rules protect memory and input handling. They do not enforce a token quota.
+The byte limit is checked first, so a prompt under 4,000 characters made of multi-byte characters can still get `413`. These size rules protect memory and input handling. They do not enforce a token quota.
 
-**Idempotency.** The key names one operation, not one HTTP connection. When the network leaves the outcome uncertain, reuse the same key with the same prompt and check history. A new key deliberately allows a new provider attempt, so never turn a `503` or `504` into an automatic retry with a new key. Errors stay bounded codes: the API never returns SQL errors, prompts, credentials or provider internals.
+**Idempotency.** The key names one operation, not one HTTP connection. When the network leaves the outcome uncertain, reuse the same key with the same prompt and check history. A new key deliberately allows a new provider attempt, so never turn a `503` or `504` into an automatic retry with a new key. Errors are bounded codes: the API never returns SQL errors, prompts, credentials or provider internals.
 
-The uniqueness key is `(tenant_id, user_id, request_key)`, so a key reused by another tenant never collides with Alice's. The lab compares prompts exactly. A real adapter must include every parameter that affects generation in that comparison. The test-only `mode` field stays outside the request's business identity.
+The uniqueness key is `(tenant_id, user_id, request_key)`, so a key reused by another tenant never collides with Alice's. The lab compares prompts exactly. A real adapter must include every parameter that affects generation in that comparison.
 
-**Go deeper:** [Idempotent writes and long-running jobs](https://forwarddeployedprep.com/learn/engineering-foundations/apis-and-backend/idempotent-writes-and-long-running-jobs) covers key scope and what happens when the work outlives the request, which Stage 2 builds on.
+**Go deeper:** [Idempotent writes and long-running jobs](https://forwarddeployedprep.com/learn/engineering-foundations/apis-and-backend/idempotent-writes-and-long-running-jobs) covers key scope and what happens when the work outlives the request, which Stage 2 builds on. That lesson returns `422` for a reused key with a different body and lets a retry reclaim an expired in-progress key. This course returns `409` and never reclaims a stuck key automatically, because generation is not safe to repeat.
 
 #### Schema and Transaction Boundaries
 
@@ -263,13 +277,13 @@ CREATE INDEX history_scope ON requests(tenant_id, user_id, created_at DESC);
 - **Unique constraint:** settles duplicate submissions atomically.
 - **History index:** matches the two equality filters, then the sort order. An index costs extra writes and storage to save scanning on this one access path. Prove the choice with `EXPLAIN QUERY PLAN` rather than indexing every column.
 
-Use parameterised SQL, which sends values separately from the statement. The [Python sqlite3 documentation](https://docs.python.org/3/library/sqlite3.html) explains parameter binding and transaction handling. The runnable code opens one connection per operation, keeps transactions short and always filters by tenant.
+Use parameterised SQL, which binds values separately from the statement. The [Python sqlite3 documentation](https://docs.python.org/3/library/sqlite3.html) explains parameter binding and transaction handling. The runnable code opens one connection per operation, keeps transactions short and always filters by tenant.
 
 **Two transactions, none around the model.** A transaction makes a set of local changes commit or roll back together. Here the insert is one transaction and the final state change is another. Neither surrounds the external call. History reads the same database, so once the answer commits, a read sees it, with no replica lag to worry about. Durability on disk still depends on database settings, storage and operating procedures. This stage makes no replication or disaster recovery claim.
 
-**State transitions.** The application allows only `processing → completed` and `processing → failed`. A crashed process can leave a row in `processing` forever, because this stage has no recovery worker. Treat a stale row as evidence to investigate, never as permission to repeat a charged call. Before production, add a reconciliation policy and, if needed, an explicit "unknown outcome" state.
+**State transitions.** The application allows only `processing → completed` and `processing → failed`. A crashed process can leave a row in `processing` forever, because this stage has no recovery worker. Treat a stale row as evidence to investigate, never as permission to repeat a charged call before reconciliation. Before production, add a reconciliation policy and, if needed, an explicit "unknown outcome" state.
 
-**Go deeper:** [Transactions, locking and isolation](https://forwarddeployedprep.com/learn/engineering-foundations/sql-and-data-modelling/transactions-locking-and-isolation) explains what a transaction does and does not protect, beyond SQLite.
+**Go deeper:** [Transactions, locking and isolation](https://forwarddeployedprep.com/learn/engineering-foundations/sql-and-data-modelling/transactions-locking-and-isolation) explains what a transaction does and does not protect, beyond SQLite. [Indexes and query plans](https://forwarddeployedprep.com/learn/engineering-foundations/sql-and-data-modelling/indexes-and-query-plans) shows how to read the `EXPLAIN QUERY PLAN` output the exercise asks for.
 
 #### Checkpoint 2: Answer Before Revealing
 
@@ -284,7 +298,11 @@ What goes wrong if the API returns HTTP 201 before the answer commit? What shoul
 
 ## 3. Observe and Experiment
 
-**In this part:** one request traced step by step, the capacity and latency numbers worked before buying anything, and a lab that runs the real slice and its failures.
+**In this part** you will:
+
+- trace one request through every boundary, on success and on failure
+- work out demand, tokens, cost and latency before buying capacity
+- run the real slice, break it on purpose and read what it leaves behind
 
 ### 8. Trace One Request
 
@@ -319,9 +337,9 @@ sequenceDiagram
     end
 ```
 
-Sequence diagram. Text alternative: Verify identity, commit a processing row, call the model, commit completed or failed state, then respond. If storage fails, report an error and preserve uncertainty. Invalid identity exits before persistence or generation. Duplicate keys are resolved before a new provider call.
+Sequence diagram. Text alternative: Verify identity, commit a processing row, call the model, commit completed or failed state, then respond. If storage fails, report an error and preserve uncertainty. Invalid identity exits before persistence or generation. Duplicate keys are resolved before a new provider call. In the lab, body checks (size, media type, JSON) run before identity, so a bad token with the wrong media type gets `415`, not `401`.
 
-Alice sends key `supplier-draft-001`, and her trusted scope is `(A, alice)`. The database reserves a new request ID. In the lab, the adapter returns a deterministic supplier-email draft. The completed row commits before the `201`. Alice then fetches the returned ID. Bob, with a Tenant B token, gets `404` for that ID and an empty history list.
+In the lab run below, Alice's key `supplier-draft-001` takes the success branch under her trusted scope `(A, alice)`, and Bob's Tenant B token gets `404` for her request and an empty history list.
 
 #### Request Lifecycle: Advance One Boundary at a Time
 
@@ -336,17 +354,13 @@ Open the [clickable request walkthrough](guide.html#request-walkthrough). Choose
 | 5. Metadata DB commits final state | Answer or timeout outcome plus request ID | `completed` with answer, or `failed` with error | Final write failure leaves the earlier `processing` row and an uncertain remote outcome |
 | 6. AI App Service responds to Client | Result of the final state write | 201 saved answer, 504 saved failure, or 503 storage error | A lost response requires inspection/reuse of the same key, not a blind new attempt |
 
-The three branches end like this:
-
-- **Success:** `completed` commits before `201`.
-- **Provider timeout:** `failed` commits before `504`.
-- **Final-write failure:** the row stays `processing` and the response is `503`.
-
-The walkthrough assumes identity and the first insert succeed. Earlier failures (validation, authentication, duplicates, insert) are explained at their own steps, not as extra branches.
+The walkthrough's three branches (success, provider timeout and final-write failure) assume identity and the first insert succeed. Earlier failures are explained at their own steps in the table.
 
 ### 9. Work the Numbers Before Buying Capacity
 
-Three different limits appear in these numbers. **Request rate** measures arrivals. **Concurrency** measures how much work is in flight at once. **Tokens** measure the provider's workload. The calculations assume a steady (stationary) workload, not measured latency distributions.
+Three different limits appear in these numbers. **Request rate** measures arrivals, in requests per second (RPS) or per minute (RPM). **Concurrency** measures how much work is in flight at once. **Tokens** measure the provider's workload. The calculations assume a steady (stationary) workload, not measured latency distributions.
+
+**Little's law** (`L = λW`) says the average work in flight, `L`, equals the arrival rate, `λ`, times the average time each request takes, `W`. It describes a stable average, so do not use it as a hard concurrency limit.
 
 | Quantity | Calculation | Interpretation |
 | --- | --- | --- |
@@ -358,21 +372,19 @@ Three different limits appear in these numbers. **Request rate** measures arriva
 | Workday token demand | `200 × 1,500 = 300,000 tokens/day` | 240,000 input and 60,000 output |
 | Thirty-day logical storage | `200 × 30 × 8 KiB = 46.875 MiB` | Expected row payload only; add indexes, file overhead, backups, and headroom |
 
-**Little's law** (`L = λW`) says the average work in flight equals the arrival rate times the average time each request takes. It describes a stable average, so do not use it as a hard concurrency limit.
-
 **Which quota binds first.** Take an illustrative quota of 60 requests per minute and 50,000 combined tokens per minute. The peak uses 50% of the request quota but 90% of the token quota, so tokens are the tighter limit. These quotas are invented for planning, not vendor limits. Variable text lengths and bursts can exceed them even when the average fits. This stage does not build admission control or fairness, which come later.
 
 **Cost.** If input costs `p_in` per million tokens and output costs `p_out`, the expected daily model cost is `0.24 × p_in + 0.06 × p_out`. Add platform and storage cost separately. Failed or disconnected requests may still be billed. The lesson assumes no current provider price.
 
-**Characters are not tokens.** The lab caps input at 4,000 characters as a simple body limit. Non-ASCII characters can take several UTF-8 bytes, and token counts vary by model. A real adapter needs model-specific token counting, or a conservative rejection rule, plus the provider's context and output limits. The 8 KiB row size is an average planning assumption, not a maximum.
+**Characters are not tokens.** The lab caps input at 4,000 characters as a simple body limit, and token counts vary by model. A real adapter needs model-specific token counting, or a conservative rejection rule, plus the provider's context and output limits. The 8 KiB row size is an average planning assumption, not a maximum.
 
-**Go deeper:** [Capacity, latency, and cost at scale](https://forwarddeployedprep.com/learn/production-ai/scaling-and-reliability/capacity-latency-and-cost-at-scale) extends these estimates to larger workloads. Stage 4 revisits them when traffic grows.
+**Go deeper:** [Capacity, latency, and cost at scale](https://forwarddeployedprep.com/learn/production-ai/scaling-and-reliability/capacity-latency-and-cost-at-scale) extends these estimates to larger workloads. It uses Little's law to size replicas, so add burst headroom when you do the same. Stage 4 revisits them when traffic grows.
 
 #### Latency Budget
 
 Take a deterministic healthy example: 50 ms network, 30 ms identity and app work, 20 ms request insert, 2,500 ms provider and 20 ms answer update. Total: `50 + 30 + 20 + 2,500 + 20 = 2,620 ms`.
 
-The non-provider work costs 120 ms. With a 4,000 ms provider deadline, a late model gives `4,000 + 120 = 4,120 ms`, then a `504` if the failure-state write succeeds. The 4.5-second app budget leaves 380 ms spare in this example, which real scheduling, network tails, authentication and disk delay can use up. Adding up typical component times does not give a p95. Adding up component p95 values does not give the end-to-end p95 either.
+The non-provider work costs 120 ms. With a 4,000 ms provider deadline, a late model gives `4,000 + 120 = 4,120 ms`, then a `504` if the failure-state write succeeds. Measured at the app, which does not see the 50 ms of client network, the late path takes 4,070 ms and leaves 430 ms of the 4.5-second app budget. Counting the network as well gives a conservative 380 ms. Real scheduling, network tails, authentication and disk delay can use that margin up. Adding up typical component times does not give a p95. Adding up component p95 values does not give the end-to-end p95 either.
 
 ### 10. Lab: Move the Deadline, Observe the Outcome
 
@@ -387,7 +399,7 @@ The toy rule: a provider duration at or below the deadline completes, and a long
 | Tight budget | 2,500 ms | 2,000 ms | 2,120 ms | `failed`, `504` |
 | Boundary convention | 4,000 ms | 4,000 ms | 4,120 ms | `completed`, `201` in this toy model |
 
-The visual lab assumes every database operation succeeds, folds the state-write cost into the fixed overhead, and has no network variation, rate limits or retries. It cannot prove the five-second SLO. A shorter deadline can cut waiting but raises failures. It does not make the provider faster. The static cases above stay readable without JavaScript.
+The visual lab assumes every database operation succeeds, folds the state-write cost into the fixed overhead, and has no network variation, rate limits or retries. It cannot prove the five-second SLO: a shorter deadline cuts waiting but raises failures, and never makes the provider faster. The static cases above stay readable without JavaScript.
 
 #### Build and Debug the Representative Slice
 
@@ -438,7 +450,18 @@ Expect `504 provider_timeout`. History shows `failed`, and repeating that key re
 
 **The external-call gap, reproduced.** The test suite also adds a SQLite trigger that rejects the final `completed` update after generation. Expect `503 storage_unavailable`, a row left in `processing`, and `409` for the same key. Inspect the row and the model call counter. Deleting the row and generating again would hide the ambiguity. Restarting the app against the same file keeps completed answers: the suite recreates the App object to check this, without claiming an abrupt power-loss test.
 
-**Exercises.** For the D2 database exercise, run `EXPLAIN QUERY PLAN` on the scoped history query, explain why the compound index helps, and say when a managed relational database would replace the file. For the D3 extension, build a real adapter only in an approved test environment: cap tokens, enforce total deadlines, test its error mapping, and keep every ownership and idempotency test.
+**Exercises.** For the D2 networking exercise, take a request the Client times at 3.1 seconds while the server logs 2.62 seconds. Say which phases you would time to find the missing 480 ms, what connection reuse would remove, and which boundary a DNS error, a refused connection, a certificate error, a `401` and a `504` each point to.
+
+For the D3 estimation exercise, double the input to 2,400 tokens per request and recompute the peak token demand against the 50,000-tokens-per-minute quota.
+
+<details>
+<summary>Reveal the estimation answer after working it</summary>
+
+<p>Each request now needs 2,400 + 300 = 2,700 tokens. At 30 requests per minute the peak is 81,000 tokens per minute, above the 50,000 quota, while the request quota is still only half used. Token limits, not request counts, fail first.</p>
+
+</details>
+
+For the D2 database exercise, run `EXPLAIN QUERY PLAN` on the scoped history query, explain why the compound index helps, and say when a managed relational database would replace the file. For the D3 extension, build a real adapter only in an approved test environment: cap tokens, enforce total deadlines, test its error mapping, and keep every ownership and idempotency test.
 
 #### Checkpoint 3: Answer Before Revealing
 
@@ -453,7 +476,11 @@ Generation succeeded, the final update failed, and the row still says processing
 
 ## 4. Think Like a Staff Engineer
 
-**In this part:** how to tell which boundary failed from what you can observe, what to record and alert on, and five interview questions on the design.
+**In this part** you will:
+
+- name the failed boundary from what you can observe
+- decide what to record and when to alert
+- defend the design against five interview questions
 
 ### 11. Operations and Failure Diagnosis
 
@@ -466,13 +493,13 @@ Generation succeeded, the final update failed, and the row still says processing
 | Fast server timing, slow Client | DNS/connect/TLS/network | Compare phase and end-to-end timings | Connection reuse and correct timeout configuration |
 | History contains another user's request | Authorisation regression | Block affected access and investigate scope | Fix trusted predicates and run negative tests before reopening |
 
-**What to record.** Log the request ID, route, outcome and status, elapsed time, provider duration, database duration, input and output usage where available, and a protected tenant identifier. Never put bearer tokens or raw prompts and answers in ordinary logs. Count request outcomes, provider attempts, completed commits and storage failures. A gap between attempts and commits points to the external-call gap. A metrics exporter and an alerting backend are proposed operations work, not part of this lab.
+**What to record.** Log the request ID, route, outcome and status, elapsed time, provider duration, database duration, input and output usage where available, and a protected tenant identifier. Never put bearer tokens or raw prompts and answers in ordinary logs. Count request outcomes, provider attempts, completed commits and storage failures. Provider attempts minus completed and failed commits, leaving out requests still in flight, counts requests stuck in the external-call gap. A metrics exporter and an alerting backend are proposed operations work, not part of this lab.
 
 **When to alert.** Alert when the timeout or error rate breaches its agreed window, and when a `processing` row is older than the client budget plus an investigation margin. Set the thresholds after measuring the pilot. This lesson invents no incident data.
 
 **Bad release.** Stop new generation, keep the database and roll back to compatible code. A rollback cannot recover an answer that was never saved. Before a real pilot, test backups, restore, secret handling, identity, retention deletion, request size controls and real-provider deadlines.
 
-**Go deeper:** [Logs, metrics, and traces](https://forwarddeployedprep.com/learn/production-ai/observability-and-diagnosis/logs-metrics-and-traces) covers which signal answers which question. [Backups, RTO, RPO and restore drills](https://forwarddeployedprep.com/learn/fde-deploying-in-the-estate/releases-cutover-and-recovery/backups-rto-rpo-and-restore-drills) covers the restore test this list asks for.
+**Go deeper:** [Logs, metrics, and traces](https://forwarddeployedprep.com/learn/production-ai/observability-and-diagnosis/logs-metrics-and-traces) covers which signal answers which question. Its example traces keep the full prompt and output: if you do the same, protect them like the history store. [Backups, RTO, RPO and restore drills](https://forwarddeployedprep.com/learn/fde-deploying-in-the-estate/releases-cutover-and-recovery/backups-rto-rpo-and-restore-drills) covers the restore test this list asks for.
 
 ### 12. Staff Interview Practice
 
@@ -518,7 +545,11 @@ Generation succeeded, the final update failed, and the row still says processing
 
 ## 5. Validate and Carry Forward
 
-**In this part:** the decision this stage records, what Stage 2 inherits, a self-test and the exit gates.
+**In this part** you will:
+
+- see the decision this stage records and what Stage 2 inherits
+- test your recall
+- check yourself against the exit gates
 
 ### 13. Decision and Carry-Forward
 
@@ -530,9 +561,7 @@ Questions still open before a real pilot: real identity and provider contracts, 
 
 #### Complete Stage Package
 
-Distribute the whole Stage 1 package, not the two guides alone. The archive `courses/staff-ai-system-design/dist/stage-01-mvp.zip` preserves the `10_AI_System_Design/` root, including this guide's labs/tests, plan/state, validation, font licences, curriculum/coverage records, current architecture, and ADR-001. Extract it into an empty directory and run the documented Python test command from that directory. The HTML needs no server, build, model key, or network.
-
-The package excludes caches, render captures, databases, credentials, and the archive itself. See [validation](validation.md) for clean-extraction checks and untested production boundaries. Do not treat presence of a file or a passed fixture test as learner completion.
+The archive `dist/stage-01-mvp.zip` packages this stage with its labs, records and ADR-001 for offline use. It predates the December 2026 revision of this guide, so rebuild it before distributing, and see [validation](validation.md) for its checks.
 
 ### 14. Self-Test and Recall
 
@@ -542,7 +571,15 @@ The package excludes caches, render captures, databases, credentials, and the ar
 4. **Why does a shorter provider deadline not prove a better SLO?** It can replace slow completions with failures. Count errors and measure the actual request population.
 5. **Can the lab prove identity, TLS, and hosted-provider behaviour?** No. Those boundaries are simulated or absent and need separate integration checks.
 
-For a 60-second memory card, recall these seven cues: user outcome first; trusted tenant/user scope; short transaction before model; bounded adapter call; final commit before success; external outcome may be unknown; RPS, concurrency, and tokens use different units.
+For a 60-second memory card, recall these seven cues:
+
+1. User outcome first.
+2. Trusted tenant and user scope.
+3. Short transaction before the model call.
+4. Bounded adapter call.
+5. Final commit before success.
+6. The external outcome may be unknown.
+7. RPS, concurrency and tokens use different units.
 
 ### 15. Exit Gates
 
@@ -552,6 +589,7 @@ These boxes are learner work, not claims of mastery. Review after about one, sev
 - [ ] Draw the Client, AI App Service roles, Metadata DB, hosted-model boundary, and success/failure sequence.
 - [ ] Defend synchronous JSON and local relational persistence against two credible alternatives under stated constraints.
 - [ ] Diagnose timeout and final-write failure using status, durable state, and an observable signal.
+- [ ] Compute peak arrival rate, in-flight work and token demand, and name the quota that binds first.
 - [ ] Run, modify, and debug the representative slice; retain tenant and duplicate tests while changing the adapter.
 
 Stop after these gates. Defer distributed execution, recovery workers, retrieval, and production infrastructure to their assigned stages.
