@@ -2,7 +2,7 @@
 
 Alice's supplier-policy workflow now serves a hypothetical wider enterprise rollout. The service must handle an illustrative 100 requests/second peak and still keep saved history, durable jobs and current permission-filtered evidence. App replicas help only if they share the right state, and only if the database and provider can carry the extra demand.
 
-This lesson models capacity and tests cache and history correctness locally. It does not deploy a load balancer, managed database, cluster or autoscaler. All service times, query budgets, hit rates and provider capacities are authored assumptions. Estimated time: six to eight hours.
+This lesson models capacity and tests cache and history correctness locally. It does not deploy a load balancer, managed database, cluster or autoscaler. All service times, query budgets, hit rates and provider capacities are authored assumptions. Estimated study time: six to eight hours.
 
 ## 1. Understand the Problem
 
@@ -15,7 +15,7 @@ This lesson models capacity and tests cache and history correctness locally. It 
 
 ### Preserve the Retrieval Contract
 
-**What you need from earlier stages.** [Stage 1](../01-mvp/guide.html) set the saved-answer contract: one request path, a scoped idempotency key, fixed status codes and success only after the answer commits (modules 1.1, 7.1 and 2.2). It also split capacity into request rate, concurrency and tokens (1.2). Stage 2 added durable jobs and worker epochs. [Stage 3](../03-enterprise-knowledge/guide.md) added versioned ingestion, current and tombstone metadata, trusted permission checks and exact passage citations (8.2). [Its snapshot](../03-enterprise-knowledge/architecture-after.md) is the actual before-state, and all of it stays, including the model adapter and the metadata-only Telemetry contract.
+**What you need from earlier stages.** [Stage 1](../01-mvp/guide.html) set the saved-answer contract: one request path, a scoped idempotency key, fixed status codes and success only after the answer commits. It also split capacity into request rate, concurrency and tokens. [Stage 2](../02-distributed-execution/guide.html) added durable jobs and worker epochs. [Stage 3](../03-enterprise-knowledge/guide.html) added versioned ingestion, current and tombstone metadata, trusted permission checks and exact passage citations. [Its snapshot](../03-enterprise-knowledge/architecture-after.md) is the actual before-state, and all of it stays, including the model adapter and the metadata-only Telemetry contract.
 
 What changes now for those revisited modules:
 
@@ -31,7 +31,7 @@ flowchart TD
  A --> M[Hosted-model adapter boundary]
 ```
 
-Before diagram. One application host owns the local prototype state. The Queue/Workers and source ingestion remain, but they do not add interactive app capacity.
+Before diagram. One application host owns the local prototype state. The Queue, Workers and source ingestion remain, but they do not add interactive app capacity.
 
 ### The New Failure and Its Symptoms
 
@@ -54,14 +54,16 @@ Before diagram. One application host owns the local prototype state. The Queue/W
 | Module | Treatment | Depth and application here |
 | --- | --- | --- |
 | 6.2 Caching systems | Taught at mapped depth | D2: key scope, immutable version, TTL, bounded LRU eviction, live policy and outage exercise |
-| 12.1 Scaling and traffic engineering | Taught at mapped depth | D3: load path, capacity budgets, replicas, health/warmup/drain, autoscaling and failure tests |
-| 1.1 Requirements and architecture methodology | Revisited from Stage 1 | D3: change the workload and preserve the saved-answer/security contract |
-| 1.2 Estimation and capacity planning | Revisited from Stage 1 | D3: find the minimum app/DB/provider budget rather than repeat the basic units tutorial |
-| 2.2 APIs and streaming protocols | Revisited from Stage 1 | D3: preserve key/status/commit semantics across instances and retry paths |
+| 12.1 Scaling and traffic engineering | Taught at mapped depth | D3: load path, capacity budgets, replicas, health, warmup and drain, autoscaling and failure tests |
+| 1.1 Requirements and architecture methodology | Revisited from Stage 1 | D3: change the workload and preserve the saved-answer and security contract |
+| 1.2 Estimation and capacity planning | Revisited from Stage 1 | D3: find the minimum app, DB and provider budget rather than repeat the basic units tutorial |
+| 2.2 APIs and streaming protocols | Revisited from Stage 1 | D3: preserve key, status and commit semantics across instances and retry paths |
 | 7.1 End-to-end AI application design | Revisited from Stage 1 | D3: shared state and provider boundaries across replicas |
 | 8.2 Search architecture | Revisited from Stage 3 | D3: cache only what current retrieval authority can safely validate |
-| 5.1 Rate limiting and admission control | Context only | Stage 5, D3: identify unserved demand now; design fair rejection next |
+| 5.1 Rate limiting and admission control | Context only | Stage 5, D3: identify unserved demand now. Design fair rejection next |
 | 16.1 Container and orchestration architecture | Deferred | Stage 9, D2: no Kubernetes implementation needed to reason about a replica |
+
+Terms in this table are explained in Part 2.
 
 By the end you can keep history correct across app instances, choose a safe cache scope, prove that warm hits respect changes, find the limiting budget, and plan warmup and draining without inventing measured throughput.
 
@@ -96,10 +98,10 @@ Avoid casual dual writes to both databases: two authorities can break job owners
 
 | Option | Where it helps | Cost or failure | Decision |
 | --- | --- | --- | --- |
-| Larger single app instance | Modest CPU/memory growth, simple operation | One failure domain and a finite vertical ceiling | Baseline alternative, not enough for the modelled peak |
+| Larger single app instance | Modest CPU and memory growth, simple operation | One failure domain and a finite vertical ceiling | Baseline alternative, not enough for the modelled peak |
 | Stateless app replicas with shared durable state | Independent app CPU and replacement | DB pools, cold starts, load routing, shared dependency limits | Choose for application scaling |
 | Per-replica immutable-passage cache | Repeated source bytes with simple local fallback | Duplicated memory, cold misses, does not remove live policy checks | Choose a bounded local cache |
-| Distributed cache | Shared hit pool and larger central capacity | Network dependency, key isolation, outage/stampede operation | Defer until measured locality/memory justify it |
+| Distributed cache | Shared hit pool and larger central capacity | Network dependency, key isolation, outage and stampede operation | Defer until measured locality and memory justify it |
 | Cache final answers by question alone | Looks fast in an unsafe demo | Cross-tenant leaks, stale policy, user-specific and model-version mismatch | Reject |
 
 **The cache key.** A cache keeps a reusable value under a key. For exact passage bytes the key is `(tenant, document, source version, chunk)`, never a mutable "latest policy" pointer. The current policy, version and tombstone check runs before any cached text is returned. Changed content gets a new key, and a deleted or revoked document makes the old entry unusable even while its bytes stay in memory.
@@ -109,13 +111,19 @@ Avoid casual dual writes to both databases: two authorities can break job owners
 - **Least recently used (LRU) eviction:** a touched entry moves to the recent end, and the oldest goes when the cache is full. Production bounds should also count bytes.
 - **Time-to-live (TTL):** limits how long an entry is reused and held. It is not authorisation: a one-second-old entry can already be forbidden.
 
-**What never to cache.** Cache only immutable body data, never authentication, permission decisions, candidate ranking or final answers. Another user may reuse permitted bytes after passing their own live gate, but tenant identity stays in the key. If the cache is down, read the authoritative store with the same check. If the authority is down, the cache never decides access.
+**What never to cache.** Cache only immutable body data, never authentication, permission decisions, candidate ranking or final answers. Another user may reuse permitted bytes after passing their own live gate, but tenant identity stays in the key. A permission signature in the key never replaces the live check on every hit. If the cache is down, read the authoritative store with the same check. If the authority is down, the cache never decides access.
 
-**Cache patterns.** This stage uses cache-aside: the application checks the cache, fetches on a miss and fills the entry. A read-through cache service hides that fetch behind its own interface, adding a service boundary. Write-through updates cache and source together, and write-behind delays the source write. Neither may weaken the saved-history commit contract. Immutable entries never change in place, because a new version gets a new key. A negative-result cache, which remembers "not found", would need its own scope and freshness policy and is not built here.
+**Cache patterns.** This stage uses cache-aside: the application checks the cache, fetches on a miss and fills the entry. Three other patterns exist:
+
+- read-through: a cache service fetches on a miss behind its own interface, which adds a service boundary
+- write-through: a write updates the cache and the source together
+- write-behind: a write updates the cache now and the source later.
+
+None of them may weaken the saved-history commit contract. Immutable entries never change in place, because a new version gets a new key. A negative-result cache, which remembers "not found", would need its own scope and freshness policy and is not built here.
 
 **HTTP caches are a different layer.** Keep `Cache-Control: no-store` on sensitive request and history responses. [RFC 9111](https://www.rfc-editor.org/rfc/rfc9111.html) defines HTTP caching, which does not govern an application passage entry.
 
-**Go deeper:** [Caching in GenAI Systems](https://forwarddeployedprep.com/learn/production-ai/cost-and-latency/caching-in-genai-systems) builds tenant-, permission- and version-aware keys and clears entries when sources change. It also covers answer caching, which this stage rejects until a richer scope contract exists.
+**Go deeper:** [Caching in GenAI Systems](https://forwarddeployedprep.com/learn/production-ai/cost-and-latency/caching-in-genai-systems) builds tenant-, permission- and version-aware keys and clears entries when sources change. Unlike this stage, it also caches answers and retrieval results, and puts a permission signature in the key.
 
 ```mermaid
 flowchart TD
@@ -127,27 +135,27 @@ flowchart TD
  K --> M[Model adapter: fixed dependency budget]
 ```
 
-After diagram. The managed DB and load balancer are proposed roles. Local tests run several application objects on one host.
+After diagram. Each replica retains identity, policy and source-context boundaries. The managed DB and load balancer are proposed roles. Local tests run several application objects on one host.
 
 ### Checkpoint 1: Warm Is Not Authorised
 
 Alice loaded a passage one second ago. Her access is then revoked. Does a 30-second cache TTL allow using it for another 29 seconds?
 
-<details><summary>Answer before revealing</summary><p>No. Current trusted policy is checked on every cache use. TTL is not a grant of access. The entry may remain physically cached, but the gate blocks its return after the revocation is observed by authority.</p></details>
+<details><summary>Reveal after answering</summary><p>No. Current trusted policy is checked on every cache use. TTL is not a grant of access. The entry may remain physically cached, but the gate blocks its return after the revocation is observed by authority.</p></details>
 
 ### Scale-Out Is a Control Loop With Delay
 
 **Readiness and liveness.** A readiness check keeps a new replica out of routing until its dependencies and configuration work. A liveness check detects a process stuck beyond recovery, not every downstream timeout.
 
-**Cold replicas cost something.** Warming caches and opening pools add demand, so aggressive scaling can multiply database misses and connections.
+**Cold replicas cost something.** A cold replica can initially be slower than a warm one. Warming caches and opening pools add demand, so aggressive scaling can multiply database misses and connections.
 
 **An illustrative rule.** Scale out gradually when app utilisation stays above 70% with rising admitted-request latency, while database and provider budgets have headroom. Cap replicas and connections, watch warmup, and scale in on a slower stabilisation window.
 
-**Scale-in.** Remove readiness, drain bounded in-flight requests, and leave durable jobs to their lease protocol. Killing a pod does not cancel a charged provider call.
+**Scale-in.** Remove readiness, drain bounded in-flight requests, and leave durable jobs to their lease protocol. Never assume killing a replica's container cancels a charged provider call.
 
-**The delay.** A controller acts only after observation, decision, scheduling and warmup, so keep baseline headroom for shorter bursts. CPU-only autoscaling misses provider-wait saturation, and queue age alone can ask for workers the provider cannot serve. The [Kubernetes Horizontal Pod Autoscaler (HPA) documentation](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/) shows metric-driven scaling. No autoscaler is shipped here.
+**The delay.** A controller acts only after observation, decision, scheduling and warmup, so keep baseline headroom for shorter bursts. CPU-only autoscaling misses provider-wait saturation. Queue age alone can ask for workers the provider cannot serve. The [Kubernetes Horizontal Pod Autoscaler (HPA) documentation](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/) shows metric-driven scaling. No autoscaler is shipped here.
 
-**Go deeper:** [Choose a Runtime and Scale It](https://forwarddeployedprep.com/learn/engineering-foundations/cloud-containers-deployment/choose-a-runtime-and-scale-it) covers scaling signals and load-balancer timeouts for slow model calls. Where it suggests sticky sessions for warm state, keep this stage's rule: history never depends on them.
+**Go deeper:** [Choose a Runtime and Scale It](https://forwarddeployedprep.com/learn/engineering-foundations/cloud-containers-deployment/choose-a-runtime-and-scale-it) covers scaling signals and load-balancer timeouts for slow model calls. It suggests sticky sessions for warm state, which this stage never relies on for history.
 
 ## 3. Observe and Experiment
 
@@ -186,12 +194,12 @@ Sequence diagram. Cache reuse changes byte-fetch cost, not the source of permiss
 
 | Step | Input and owner | Output and possible failure |
 | --- | --- | --- |
-| Route | Load balancer sees healthy-ready replica set | Request selects a ready instance; failed instances are drained |
-| Establish scope | App verifies caller and operation identity | Trusted scope; sticky state is not required for history |
-| Read authority | App reads current source/policy and durable operation state | Forbidden/stale evidence rejected even if cached |
-| Reuse bytes | Cache looks up immutable scoped passage key | Warm hit or trusted-store miss; outage bypasses cache only |
-| Persist | App shares authoritative requests/jobs database | Committed saved result across replicas; no independent local DB fork |
-| Respond | App returns saved answer or original scoped refusal/error | Lost response reuses the same key; it is not a new operation |
+| Route | Load balancer sees healthy-ready replica set | Request selects a ready instance. Failed instances are drained |
+| Establish scope | App verifies caller and operation identity | Trusted scope. Sticky state is not required for history |
+| Read authority | App reads current source and policy and durable operation state | Forbidden or stale evidence rejected even if cached |
+| Reuse bytes | Cache looks up immutable scoped passage key | Warm hit or trusted-store miss. An outage bypasses only the cache |
+| Persist | App shares authoritative requests and jobs database | Committed saved result across replicas. No independent local DB fork |
+| Respond | App returns saved answer or original scoped refusal or error | Lost response reuses the same key. It is not a new operation |
 
 ### Calculate Three Budgets in the Same Units
 
@@ -217,10 +225,10 @@ Open the [capacity experiment](guide.html#lab). Adjust replicas (1–8), passage
 
 | Case | Inputs | Planned capacity | Meaning |
 | --- | --- | --- | --- |
-| Single app | 1 replica, 0% hits, 100 offered, 120 provider | 28 RPS; 72 unserved | App budget limits first |
-| More replicas only | 4 replicas, 0% hits, 100 offered, 120 provider | 83.33 RPS; 16.67 unserved | Database becomes the limit |
-| Reuse immutable bytes | 4 replicas, 80% hits, 100 offered, 120 provider | 112 RPS; 0 unserved | Modelled demand fits the planned budgets |
-| Provider ceiling | 8 replicas, 80% hits, 100 offered, 60 provider | 60 RPS; 40 unserved | More app CPU cannot create provider capacity |
+| Single app | 1 replica, 0% hits, 100 offered, 120 provider | 28 RPS, 72 unserved | App budget limits first |
+| More replicas only | 4 replicas, 0% hits, 100 offered, 120 provider | 83.33 RPS, 16.67 unserved | Database becomes the limit |
+| Reuse immutable bytes | 4 replicas, 80% hits, 100 offered, 120 provider | 112 RPS, 0 unserved | Modelled demand fits the planned budgets |
+| Provider ceiling | 8 replicas, 80% hits, 100 offered, 60 provider | 60 RPS, 40 unserved | More app CPU cannot create provider capacity |
 
 **Unserved offered rate** is `max(0, offered − planned capacity)`: a steady demand shortfall, not a latency percentile or a rejection count. Queued indefinitely, it would grow backlog at that rate until a finite limit stepped in.
 
@@ -230,7 +238,7 @@ Run the Python tests:
 python3 courses/staff-ai-system-design/stages/04-application-scaling/labs/test_scaling.py
 ```
 
-[scaling.py](labs/scaling.py) adds bounded cache behaviour and capacity arithmetic. The tests run the actual Stage 1 application on a shared SQLite file to check cross-replica history and key replay. They use the actual Stage 3 store to check warm policy checks, update, delete, revocation, tenant key separation, TTL, eviction, cache outage and bottleneck boundaries. None of this is a benchmark.
+[scaling.py](labs/scaling.py) adds bounded cache behaviour and capacity arithmetic. The tests run the actual Stage 1 application on a shared SQLite file to check cross-replica history and key replay. They use the actual Stage 3 store to check warm policy checks, update, delete, revocation, tenant key separation, TTL, eviction, cache outage and bottleneck boundaries. None of this is a benchmark or a managed-database migration test.
 
 **Exercises.** For D3, instrument offered versus completed requests and dependency time under a controlled local load, with no paid model calls. Predict the limiting budget first. Swap a warm replica for a cold one and record misses and DB calls, keeping measurements apart from assumed capacity. For D2 caching, say which property comes from the key, the live gate, TTL and eviction.
 
@@ -238,7 +246,7 @@ python3 courses/staff-ai-system-design/stages/04-application-scaling/labs/test_s
 
 Eight app replicas are mostly waiting on a provider capped at 60 RPS. Incoming traffic is 100 RPS. Should you double app replicas to recover the missing 40 RPS?
 
-<details><summary>Answer before revealing</summary><p>No. The dependency cap remains 60 RPS. Extra replicas can increase waiting, connections, and retries without increasing completions. Preserve bounded demand now, then use explicit admission and dependency-capacity decisions rather than calling more idle app CPU a fix.</p></details>
+<details><summary>Reveal after answering</summary><p>No. The dependency cap remains 60 RPS. Extra replicas can increase waiting, connections, and retries without increasing completions. Preserve bounded demand now, then use explicit admission and dependency-capacity decisions rather than calling more idle app CPU a fix.</p></details>
 
 ## 4. Think Like a Staff Engineer
 
@@ -251,15 +259,17 @@ Eight app replicas are mostly waiting on a provider capped at 60 RPS. Incoming t
 
 ### Operations and Safe Replacement
 
-**What to measure.** Offered, admitted and completed rates separately, app CPU, in-flight requests, DB pool wait and query time, policy lookup time, provider latency and limits, and startup and drain time. Count cache hits, misses, evictions and lookups rejected as stale or forbidden: a high hit rate is not a safety metric. Never log cached source text or tokens by default.
+**What to measure.** Offered, admitted and completed rates separately, app CPU, in-flight requests, DB pool wait and query time, source and policy lookup time, provider latency and limits, and startup and drain time. Count cache hits, misses, evictions and lookups rejected as stale or forbidden: a high hit rate is not a safety metric. Protect per-tenant identifiers in telemetry, and never log cached source text or tokens by default.
 
 **Find the wait before you scale.** If p95 rises, DB pool wait with low CPU points to contention. Provider wait with low CPU points to dependency capacity. A miss spike just after scaling may be warmup. Removing the live authority gate to flatten a latency graph breaks the security contract.
 
-**Cache stampede.** A stampede is many requests missing one entry at once and all fetching it. Bounded single-flight (one fetch per key while others wait) and jittered expiry help, but never by serving forbidden or version-mismatched content. The fixture has a bounded LRU and a bypass flag, not a stampede solution. If authority fails, return the established refusal. Stale cache never becomes authority.
+**Cache stampede.** A stampede is many requests missing one entry at once and all fetching it. Bounded single-flight (one fetch per key while others wait), jittered expiry and a controlled stale-safe body strategy may help, but never by serving forbidden or version-mismatched content. The fixture has a bounded LRU and a bypass flag, not a stampede solution. If authority fails, return the established error or refusal. Stale cache never becomes authority.
 
-**Still unchecked.** Database migration, ingress, real provider deadlines, load generation and autoscaler stability.
+**Still unchecked.** Database migration, ingress, session identity, real provider deadlines, load generation and autoscaler stability.
 
-**Go deeper:** [Retries, Circuit Breakers, and Bulkheads](https://forwarddeployedprep.com/learn/production-ai/scaling-and-reliability/retries-circuit-breakers-and-bulkheads) shows how to stop retries and slow dependencies multiplying load. Keep this course's rule that a retry reuses the same operation key.
+**Retries.** A retry reuses the same operation key. A timeout on a generation or side-effecting call is an unknown outcome, never retried automatically.
+
+**Go deeper:** [Retries, Circuit Breakers, and Bulkheads](https://forwarddeployedprep.com/learn/production-ai/scaling-and-reliability/retries-circuit-breakers-and-bulkheads) shows how to stop retries and slow dependencies multiplying load. Its retry-on-timeout example applies only to calls known to be safe to repeat.
 
 ### Interview 1: What Does Stateless Mean?
 
@@ -296,11 +306,7 @@ Eight app replicas are mostly waiting on a provider capped at 60 RPS. Incoming t
 
 ## 5. Validate and Carry Forward
 
-**In this part:**
-
-- Test your recall of replica state, cache scope and capacity.
-- Check yourself against the exit gates.
-- Record the decision and the pressure Stage 5 picks up.
+**In this part:** recall questions, exit gates, and what the next stage inherits.
 
 ### Recall and Exit Gates
 
@@ -310,7 +316,17 @@ Eight app replicas are mostly waiting on a provider capped at 60 RPS. Incoming t
 4. **Why are TTL and version different?** TTL bounds reuse time. The version identifies content, and live policy controls access.
 5. **What is not measured here?** Actual database throughput, managed migration, load balancing, autoscaling, and production p95.
 
-The 60-second card: preserve one durable authority, route only to ready replicas, cache immutable scoped bytes, recheck permission, count DB pools, model the minimum resource and keep burst headroom. Review after about one, seven, and 21 days.
+The 60-second card:
+
+1. Preserve one durable authority.
+2. Route only to ready replicas.
+3. Cache immutable scoped bytes.
+4. Recheck permission.
+5. Count DB pools.
+6. Model the minimum resource.
+7. Keep burst headroom.
+
+Review after about one, seven, and 21 days.
 
 - [ ] Explain replica state, authority, and cache scope without notes in two minutes.
 - [ ] Draw retained ingestion and workers plus the new interactive replica path.
@@ -326,7 +342,7 @@ Stage 5 tackles one tenant flooding a fixed model budget. It keeps scoped histor
 
 ### Primary References
 
-- [PostgreSQL explicit locking](https://www.postgresql.org/docs/current/explicit-locking.html): transaction/locking semantics that must be reviewed during the proposed migration.
+- [PostgreSQL explicit locking](https://www.postgresql.org/docs/current/explicit-locking.html): transaction and locking semantics that must be reviewed during the proposed migration.
 - [Kubernetes horizontal pod autoscaling](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/): example of a metric-driven controller, not an installed platform requirement.
 - [RFC 9111](https://www.rfc-editor.org/rfc/rfc9111.html): HTTP cache behaviour, distinct from the application passage cache.
 

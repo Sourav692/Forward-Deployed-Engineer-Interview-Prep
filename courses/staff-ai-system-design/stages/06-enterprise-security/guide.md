@@ -1,8 +1,8 @@
 # Stage 6: Enterprise Security
 
-Alice's company will allow its supplier-policy workflow only if another organisation cannot read its data, revoked access stops at a defined boundary, and sensitive retrieval is auditable. A fast, fairly scheduled answer is still a failure if it crosses the wrong tenant or provider boundary. Strengthen those boundaries without replacing the platform built in Stages 1–5.
+Alice's company will allow its supplier-policy workflow only if another organisation cannot read its data, revoked access stops at a defined boundary, and sensitive retrieval is auditable. A fast, fairly scheduled answer is still a failure if it crosses the wrong tenant or provider boundary. Strengthen those boundaries without replacing the platform built in Stages 1 to 5.
 
-The customer, workload, policy ages and costs are hypothetical. The executable verifies local signed-claim fixtures, policy decisions and durable audit behaviour against the actual Stage 3 retrieval code. Its public demonstration keys are not secrets, and the envelope is not JWT or OIDC. No production identity provider, mutual TLS (mTLS), private endpoint, KMS, firewall or row-level security deployment is made. Estimated time: seven to nine hours.
+The customer, workload, policy ages and costs are hypothetical. The executable verifies local signed-claim fixtures, policy decisions and durable audit behaviour against the actual Stage 3 retrieval code. Its public demonstration keys are not secrets, and the envelope is not a JSON Web Token (JWT) or an OpenID Connect (OIDC) token. No production identity provider, mutual TLS (mTLS), private endpoint, key management service (KMS), firewall or row-level security deployment is made. Estimated study time: seven to nine hours.
 
 ## 1. Understand the Problem
 
@@ -14,9 +14,9 @@ The customer, workload, policy ages and costs are hypothetical. The executable v
 
 ### Preserve the Actual Platform
 
-**What you need from earlier stages.** [Stage 3](../03-enterprise-knowledge/guide.html) built the retrieval gate: current version, tombstone and reader checks before any passage leaves the application. Stage 4 added shared state, ready replicas and scoped immutable caches. [Stage 5](../05-overload-fairness/guide.md) bounded tenant queues, set fair service shares and guarded provider request, token and concurrency budgets. [Its snapshot](../05-overload-fairness/architecture-after.md) and [ADR-005](../../architecture/decisions/ADR-005-bounded-fair-dispatch.md) are the before-state. Shared history, stable keys, durable worker epochs, versioned ingestion and unknown-outcome handling all stay.
+**What you need from earlier stages.** [Stage 3](../03-enterprise-knowledge/guide.html) built the retrieval gate: current version, tombstone and reader checks before any passage leaves the application. Stage 4 added shared state, ready replicas and scoped immutable caches. [Stage 5](../05-overload-fairness/guide.html) bounded tenant queues, set fair service shares and guarded provider request, token and concurrency budgets. [Its snapshot](../05-overload-fairness/architecture-after.md) and [ADR-005](../../architecture/decisions/ADR-005-bounded-fair-dispatch.md) are the before-state. Shared history, stable keys, durable worker epochs, versioned ingestion and unknown-outcome handling all stay.
 
-**Networking, revisited (module 2.1).** [Stage 1](../01-mvp/guide.html) traced DNS, TCP, TLS and HTTP failures on the request path. Those basics stay as they were. What changes now is the question asked of each hop: which network boundary is trusted, and for what. This stage places three of them: ingress, service-to-service calls and provider egress.
+**Networking, revisited.** [Stage 1](../01-mvp/guide.html) traced DNS, TCP, TLS and HTTP failures on the request path. Those basics stay as they were. What changes now is the question asked of each hop: which network boundary is trusted, and for what. This stage places three of them: ingress, service-to-service calls and provider egress.
 
 ```mermaid
 flowchart TD
@@ -26,7 +26,7 @@ flowchart TD
  Q --> M[Model adapter and saved history]
 ```
 
-Before diagram. Baseline tenant predicates and budgets exist, but they are not a complete enterprise identity, audit or network control plane.
+Before diagram. Baseline tenant predicates and budgets exist, but they are not a complete enterprise identity, audit or network control plane. Existing fixtures cannot establish real corporate identity.
 
 ### Trace an Attempted Tenant Escape
 
@@ -40,24 +40,26 @@ Decide these consequences before choosing security products.
 
 | Supplier-workflow consequence | Formal term | Boundary |
 | --- | --- | --- |
-| Establish which account actually called | Authentication | Signed identity is verified, not inferred from a body/header |
+| Establish which account actually called | Authentication | Signed identity is verified, not inferred from a body or header |
 | Decide what that account may do now | Authorisation | Current membership, action and resource policy still apply |
 | Let a worker act narrowly for Alice | Delegated capability | Service audience, action, tenant, expiry and actor need explicit scope |
-| Keep readable document text from becoming control instructions | Data/control separation | Authorisation/tool policy never comes from model output |
+| Keep readable document text from becoming control instructions | Data and control separation | Authorisation and tool policy never come from model output |
 | Know which protected source IDs were disclosed | Security audit | Durable metadata record, not a raw prompt dump or an ordinary debug log |
 
 ### Coverage and Learning Outcomes
 
 | Module | Treatment | Mapped depth and evidence |
 | --- | --- | --- |
-| 2.3 Gateway and service communication | Taught at mapped depth | D3: ingress trust, service audience/capability, mTLS/egress boundaries and failure tests |
-| 8.3 Enterprise retrieval governance | Taught at mapped depth | D3: policy authority, freshness/epoch, current resource checks, provenance and audited disclosure |
-| 13.1 Identity and access control | Taught at mapped depth | D3: signature/issuer/audience/expiry, membership, least privilege and rotation tests |
-| 13.2 Enterprise AI security | Taught at mapped depth | D3: prompt/tool boundaries, scoped secret references, egress, audit failure and threat exercise |
-| 13.3 Multi-tenant platform design | Taught at mapped depth | D3: shared versus isolated data/compute options, administrative paths and negative access tests |
-| 2.1 Networking fundamentals | Revisited from Stage 1 | D2: locate ingress, service and provider network trust boundaries rather than repeat DNS/TLS basics |
-| 3.1 Distributed system fundamentals | Context only | Stage 7, D3: authority outages/freshness matter now; failover/partition design follows |
-| 16.2 Cloud networking and deployment | Deferred | Stage 11, D2: no multi-region residency/network implementation here |
+| 2.3 Gateway and service communication | Taught at mapped depth | D3: ingress trust, service audience and capability, mTLS and egress boundaries, and failure tests |
+| 8.3 Enterprise retrieval governance | Taught at mapped depth | D3: policy authority, freshness and epoch, current resource checks, provenance and audited disclosure |
+| 13.1 Identity and access control | Taught at mapped depth | D3: signature, issuer, audience and expiry, membership, least privilege and rotation tests |
+| 13.2 Enterprise AI security | Taught at mapped depth | D3: prompt and tool boundaries, scoped secret references, egress, audit failure and threat exercise |
+| 13.3 Multi-tenant platform design | Taught at mapped depth | D3: shared versus isolated data and compute options, administrative paths and negative access tests |
+| 2.1 Networking fundamentals | Revisited from Stage 1 | D2: locate ingress, service and provider network trust boundaries rather than repeat DNS and TLS basics |
+| 3.1 Distributed system fundamentals | Context only | Stage 7, D3: authority outages and freshness matter now. Failover and partition design follows |
+| 16.2 Cloud networking and deployment | Deferred | Stage 11, D2: no multi-region residency or network implementation here |
+
+Terms in this table are explained in Part 2.
 
 By the end you can reject forged scope, verify a bounded identity or capability, block stale or revoked context, require durable audit before disclosure, and defend isolation and egress choices. Passing fixture tests is not a security certification.
 
@@ -72,19 +74,27 @@ By the end you can reject forged scope, verify a bounded identity or capability,
 
 ### Establish Identity Before Trusting Scope
 
-**Real verification.** In deployment, use the corporate identity provider and a maintained verifier. Pin the issuer, expected audience, approved algorithms and key source, handle expiry and not-before, and keep token types separate. A decodable token is not a verified identity, and a token meant for another service stays invalid here even when the same organisation signed it. [RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html) explains these verification and audience-confusion boundaries.
+**Real verification.** In deployment, use the corporate identity provider and a maintained verifier. Pin the issuer, the expected audience (the service the token was issued for), approved algorithms and key source, handle expiry and not-before, and keep token types separate. A decodable token is not a verified identity, and a token meant for another service stays invalid here even when the same organisation signed it. [RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html) explains these verification and audience-confusion boundaries.
 
-**The lab fixture.** The lab uses a smaller signed JSON envelope with a server-chosen fixed HMAC algorithm and a local allowlisted key ID. It checks signature, issuer, service audience, expiry, not-before, principal shape and action list. All keys are public fixtures. It demonstrates decision boundaries and negative tests, and must never be deployed as authentication.
+**The lab fixture.** The lab uses a smaller signed JSON envelope with a fixed HMAC (keyed-hash signature) algorithm chosen by the server and a local allowlisted key ID. It checks signature, issuer, service audience, expiry, not-before, principal shape and action list. All keys are public fixtures. It demonstrates decision boundaries and negative tests, not a production token format or an identity bootstrap, and must never be deployed as authentication.
 
 **Where tenant scope comes from.** Derive tenant and subject only from verified identity plus authoritative membership, never from caller-supplied forwarding headers. The gateway strips spoofable inbound identity headers before creating a trusted internal representation. If a service should accept that representation only through authenticated gateway channels, enforce that in deployment as well as in code.
 
 **Service identity is not user identity.** Mutual TLS (mTLS) authenticates the calling workload. It does not grant that workload access to every tenant. A worker capability names its service audience, permitted actions, tenant and subject delegation, expiry and policy epoch. Never forward a broad browser bearer token to every tool, or expose the provider secret to the model. The fixture's `ingestion-worker` audience, allowed only `extract`, cannot be reused as an `ai-app` generation credential.
 
-**Go deeper:** [Identity Verification with SSO and OIDC](https://forwarddeployedprep.com/learn/production-ai/security-tenancy-prompt-injection/identity-verification-with-sso-and-oidc) walks through real token validation and group mapping. This stage adds one rule on top: current membership is checked separately from the token. [Delegated Authority and Zero Ambient Authority](https://forwarddeployedprep.com/learn/production-ai/security-tenancy-prompt-injection/delegated-authority-and-zero-ambient-authority) shows how to carry the user's authority through every hop.
+**Go deeper:** [Identity Verification with SSO and OIDC](https://forwarddeployedprep.com/learn/production-ai/security-tenancy-prompt-injection/identity-verification-with-sso-and-oidc) walks through real token validation and group mapping. [Delegated Authority and Zero Ambient Authority](https://forwarddeployedprep.com/learn/production-ai/security-tenancy-prompt-injection/delegated-authority-and-zero-ambient-authority) shows how to carry the user's authority through every hop.
 
 ### Make Current Policy and Freshness Explicit
 
-**Identity is not current access.** A valid token says who Alice is, not that she may still read this document. Before returning context, check active membership, a current policy epoch, the action, the current source version and tombstone, and the document readers. An epoch mismatch means re-establishing authority, never "try the cached allow". The Stage 3 context builder already reloads trusted stored text and rejects forged hit bodies.
+**Identity is not current access.** A valid token says who Alice is, not that she may still read this document. Before returning context, check:
+
+- active membership
+- a current policy epoch
+- the action
+- the current source version and tombstone
+- the document readers.
+
+An epoch mismatch means re-establishing authority, never "try the cached allow". The Stage 3 context builder already reloads trusted stored text and rejects forged hit bodies.
 
 **How fresh is fresh enough.** The simulator's illustrative maximum membership-policy age of 30 seconds is a local rule, not measured upstream revocation latency. If source polling takes five minutes, a 30-second cache age cannot promise 30-second corporate revocation. Track source observation lag, publication lag, authority-read age and cache reuse separately. On this protected path, missing or expired authority denies disclosure.
 
@@ -99,9 +109,9 @@ By the end you can reject forged scope, verify a bounded identity or capability,
 | Isolation design | Strength | Operational cost or risk | Choice for this teaching baseline |
 | --- | --- | --- | --- |
 | Shared tables with explicit tenant predicates | Low unit cost, common migrations | One missing predicate can expose another tenant | Retain predicates and comprehensive negative tests |
-| Database row-level policy as defence in depth | Central resource filter can reduce omission risk | Correct session identity, connection pooling and admin bypass still matter | Proposed production reinforcement; not installed in SQLite |
-| Schema or database per tenant | Clearer restore/migration and some isolation boundaries | More migrations, pools, backups and tenant routing | Consider for stronger enterprise needs |
-| Dedicated service/data plane | Stronger failure/compute boundaries | Highest fleet cost and slower pooled utilisation | Justify for contractual requirements rather than assume it by default |
+| Database row-level policy as defence in depth | Central resource filter can reduce omission risk | Correct session identity, connection pooling and admin bypass still matter | Proposed production reinforcement. Not installed in SQLite |
+| Schema or database per tenant | Clearer restore and migration and some isolation boundaries | More migrations, pools, backups and tenant routing | Consider for stronger enterprise needs |
+| Dedicated service and data plane | Stronger failure and compute boundaries | Highest fleet cost and slower pooled utilisation | Justify for contractual requirements rather than assume it by default |
 
 **Separate the boundaries.** Logical access, compute fairness and encryption differ. Stage 5 fair queues are not tenant authorisation. A shared encryption key does not make rows public, but some customers may need tenant-specific key administration or dedicated storage.
 
@@ -109,7 +119,7 @@ By the end you can reject forged scope, verify a bounded identity or capability,
 
 **Moving to stronger isolation.** Use a trusted tenant-to-destination directory, never a caller header, plus a versioned schema and cutover and restore tests. Keep stable operation and source IDs and worker scope across the move. Test list, item, search, cache, job status, export and audit retrieval with another tenant's identity: one passing negative item test does not prove every path is safe.
 
-**Go deeper:** [Tenant Isolation Levels](https://forwarddeployedprep.com/learn/production-ai/security-tenancy-prompt-injection/tenant-isolation-levels) compares the levels and argues for making the store enforce the tenant, which matches the row-level reinforcement proposed here. The SQLite fixture still relies on predicates plus negative tests.
+**Go deeper:** [Tenant Isolation Levels](https://forwarddeployedprep.com/learn/production-ai/security-tenancy-prompt-injection/tenant-isolation-levels) compares the levels and argues the store must enforce the tenant, where this stage proposes row-level policy only as defence in depth over predicates.
 
 ### Protect the Model and Network Boundary
 
@@ -137,7 +147,7 @@ After diagram. The identity provider, audit sink, secret manager and private rou
 
 Bob reaches the application through a private network and supplies Tenant A's document ID. Is the private route sufficient to return its text?
 
-<details><summary>Answer before revealing</summary><p>No. Network reachability and workload identity do not grant resource access. Verify the caller, derive trusted tenant scope, check current membership, action and document policy, and deny the cross-tenant resource even on a private path.</p></details>
+<details><summary>Reveal after answering</summary><p>No. Network reachability and workload identity do not grant resource access. Verify the caller, derive trusted tenant scope, check current membership, action and document policy, and deny the cross-tenant resource even on a private path.</p></details>
 
 ## 3. Observe and Experiment
 
@@ -177,18 +187,26 @@ Sequence diagram. Audit must commit before disclosure. It does not prove the ext
 
 | Step | Owner and input | Output and possible failure |
 | --- | --- | --- |
-| Verify | Gateway validates signed identity for this audience | Principal or rejection; a decoded payload/header is not enough |
-| Bind | Identity/Policy maps subject to active tenant membership | Trusted scope and epoch; caller tenant claims cannot replace it |
-| Govern | Policy authority checks freshness/action | Current decision or fail-closed denial; source observation lag still matters |
-| Resolve | Retrieval reloads current permitted source text | Exact cited passages; revoked/deleted/stale/forged hits drop |
-| Audit | Protected sink commits metadata decision/references | Acknowledged record before disclosure; write failure blocks output |
-| Egress | Trusted adapter checks provider and secret reference | Approved context path only; model text cannot widen capability |
+| Verify | Gateway validates signed identity for this audience | Principal or rejection. A decoded payload or header is not enough |
+| Bind | Identity/Policy maps subject to active tenant membership | Trusted scope and epoch. Caller tenant claims cannot replace it |
+| Govern | Policy authority checks freshness and action | Current decision or fail-closed denial. Source observation lag still matters |
+| Resolve | Retrieval reloads current permitted source text | Exact cited passages. Revoked, deleted, stale or forged hits drop |
+| Audit | Protected sink commits decision metadata and references | Acknowledged record before disclosure. A write failure blocks output |
+| Egress | Trusted adapter checks provider and secret reference | Approved context path only. Model text cannot widen capability |
 
 ### Quantify Freshness and Audit Cost
 
-**Revocation delay adds up.** Assume source permission polling can lag 20 seconds, local publication adds five seconds, and a membership snapshot may be reused for 30 seconds without an independent current-source recheck. A crude worst case for observation plus reuse can approach 55 seconds, not 30. That assumes the steps run one after another. Overlapping work or a live source authority changes it. Test real timestamps before promising a revocation service objective.
+**Revocation delay adds up.** Assume these illustrative delays:
 
-**Audit storage.** At an assumed 100 protected retrievals/second and a 400-byte audit event, raw event payload is `100 × 400 × 86,400 = 3.456 billion bytes/day`, about 3.22 GiB before indexes, replicas and retention overhead. A 30-day raw window is about 96.6 GiB. Logging full prompts for incident visibility would enlarge both storage and sensitive-data exposure.
+| Delay | Assumed worst case |
+| --- | --- |
+| Source permission polling lag | 20 seconds |
+| Local publication | five seconds |
+| Membership snapshot reuse without an independent current-source recheck | 30 seconds |
+
+A crude worst case for observation plus reuse can approach 55 seconds, not the 30-second policy age alone. That assumes the steps run one after another. Overlapping work or a live source authority changes it. Test real timestamps before promising a revocation service objective.
+
+**Audit storage.** At an assumed 100 protected retrievals/second and a 400-byte audit event, raw event payload is `100 × 400 × 86,400 = 3.456 billion bytes/day`, about 3.22 GiB before indexes, replicas and retention overhead. A 30-day raw window is about 96.6 GiB. Do not log full prompts for incident visibility: that would enlarge both storage and sensitive-data exposure.
 
 **Latency and availability.** If identity, policy and audit add an illustrative 2 ms, 5 ms and 3 ms on a sequential local path, they contribute 10 ms. These are assumed worksheet values, not measured overhead, and tail latency and authority availability need real measurement. Audit-before-disclosure makes audit availability part of this route's availability. A durable outbox is a possible alternative only with a defined acknowledgement and retention contract.
 
@@ -196,14 +214,14 @@ Sequence diagram. Audit must commit before disclosure. It does not prove the ext
 
 ### Lab: Identity and Policy Are Independent Gates
 
-Open the [identity/freshness experiment](guide.html#lab). One control picks valid or invalid identity, and another sets policy age from 0 to 60 seconds. The toy policy expires at age 30 exactly. It assumes the document is current and readable and audit succeeds. The Python tests cover the other cases.
+Open the [identity and freshness experiment](guide.html#lab). One control picks valid or invalid identity, and another sets policy age from 0 to 60 seconds. The toy policy expires at age 30 exactly. It assumes the document is current and readable and audit succeeds. The Python tests cover the other cases.
 
 | Case | Inputs | Expected result |
 | --- | --- | --- |
-| Valid current | Valid identity, policy age 0 | One permitted passage; durable decision required |
-| Identity rejected | Invalid identity, policy age 0 | No context; authentication rejection, no model call |
-| Policy boundary | Valid identity, age 30 | No context; stale policy denied |
-| Old policy | Valid identity, age 60 | Same denial; a valid signature does not refresh membership |
+| Valid current | Valid identity, policy age 0 | One permitted passage. Durable decision required |
+| Identity rejected | Invalid identity, policy age 0 | No context. Authentication rejection, no model call |
+| Policy boundary | Valid identity, age 30 | No context. Stale policy denied |
+| Old policy | Valid identity, age 60 | Same denial. A valid signature does not refresh membership |
 
 The experiment shows independent gates. It does not verify corporate token signatures, source polling or network routes.
 
@@ -219,7 +237,7 @@ python3 courses/staff-ai-system-design/stages/06-enterprise-security/labs/test_s
 
 The context is authorised, but the mandatory audit write fails. May the handler return the text and log later from memory?
 
-<details><summary>Answer before revealing</summary><p>Not under this stage's audit-before-disclosure contract. An in-memory later write can disappear. Fail the protected operation or adopt a separately designed durable buffering or outbox contract with explicit acknowledgement semantics. Do not silently weaken the requirement during an outage.</p></details>
+<details><summary>Reveal after answering</summary><p>Not under this stage's audit-before-disclosure contract. An in-memory later write can disappear. Fail the protected operation or adopt a separately designed durable buffering or outbox contract with explicit acknowledgement semantics. Do not silently weaken the requirement during an outage.</p></details>
 
 ## 4. Think Like a Staff Engineer
 
@@ -232,11 +250,11 @@ The context is authorised, but the mandatory audit write fails. May the handler 
 
 ### Operations and Security Failure Diagnosis
 
-**What to measure.** Authentication rejections by bounded reason, retired or unknown key rates, policy-source observation lag, epoch mismatches, stale authority denials, cross-tenant attempts, resource rejections, audit commit failures, denied provider destinations and secret-reference errors. Protect audit read access and retention: a tenant support operator never inherits a platform-wide dump permission.
+**What to measure.** Authentication rejections by bounded reason, retired or unknown key rates, policy-source observation lag, epoch mismatches, stale authority denials, cross-tenant attempts, resource rejections, audit commit failures, denied provider destinations and secret-reference errors. Protect audit read access and retention: a tenant support operator must never inherit a platform-wide dump permission.
 
-**Incidents.** When Alice is denied, record expired identity, missing membership, revoked document or stale policy internally, but never confirm externally that another tenant's document exists. During key rotation, inspect the verifier cache and accepted key set before extending trust. In an audit outage, keep the disclosure policy, recover durable writes, and never route around the sink with raw prompt logs.
+**Incidents.** When Alice is denied, record expired identity, missing membership, revoked document, or unavailable or stale policy internally, but never confirm externally that another tenant's document exists. During key rotation, inspect the verifier cache and accepted key set before extending trust. In an audit outage, keep the disclosure policy, recover durable writes, and never route around the sink with raw prompt logs.
 
-**Threat exercises.** Include forged tenant headers, guessed IDs, stale allow entries, hostile readable documents, overbroad worker credentials, an unapproved provider URL, wrong-tenant secret references, and privileged exports and restores. Configuration and operator access belong to the tenant boundary.
+**Threat exercises.** Include forged tenant headers, guessed IDs, stale allow entries, hostile readable documents, overbroad worker credentials, an unapproved provider URL, wrong-tenant secret references, and privileged exports and restores. Configuration and operator access belong to the tenant boundary. Local policy predicates do not prove production network enforcement or resistance to all model attacks.
 
 **Go deeper:** [Threat Model Each Request Path](https://forwarddeployedprep.com/learn/production-ai/security-tenancy-prompt-injection/threat-model-each-request-path) shows how to run this exercise path by path.
 
@@ -274,11 +292,7 @@ The context is authorised, but the mandatory audit write fails. May the handler 
 
 ## 5. Validate and Carry Forward
 
-**In this part:**
-
-- Test your recall of scope, audience, freshness and audit.
-- Check yourself against the exit gates.
-- Record the decision and where Stage 7 picks up.
+**In this part:** recall questions, exit gates, and what the next stage inherits.
 
 ### Recall and Exit Gates
 
@@ -304,7 +318,7 @@ Stage 7 addresses authority lag, dependency outage, failover and duplicate effec
 
 ### Primary References
 
-- [RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html): production JWT verification and audience/type-confusion boundaries; the fixture envelope is not its implementation.
+- [RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html): production JWT verification and audience and type-confusion boundaries. The fixture envelope does not implement it.
 - [OWASP authorisation guidance](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html): trusted per-resource least-privilege checks.
 - [OWASP prompt injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/): untrusted content and model-control risks that retrieval alone does not remove.
 

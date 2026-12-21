@@ -2,7 +2,14 @@
 
 Alice in Tenant A asks, "What confirmation do we need before promising a supplier delivery date?" Stage 1 could draft from supplied text. Stage 2 could prepare a document asynchronously. Neither could find a current policy Alice is allowed to read. This stage adds the path from a changing source document to authorised, versioned context before an answer is generated.
 
-The procurement customer remains hypothetical, and all corpus sizes, timings and capacity figures are illustrative. The executable uses text fixtures, SQLite FTS5 (SQLite's built-in full-text search) and current local metadata. It calls no hosted model, embedding API (a service that turns text into number vectors, called embeddings), real document connector (the component that reads a source system) or PDF parser. Estimated integrated study: six to eight hours. Learner mastery is unassessed.
+The procurement customer remains hypothetical, and all corpus sizes, timings and capacity figures are illustrative. The executable uses text fixtures, current local metadata and SQLite FTS5, SQLite's built-in full-text search. It calls none of these:
+
+- a hosted model
+- an embedding API, a service that turns text into number vectors called embeddings
+- a real document connector, the component that reads a source system
+- a PDF parser.
+
+Estimated study time: six to eight hours.
 
 ## 1. Understand the Problem
 
@@ -15,7 +22,7 @@ The procurement customer remains hypothetical, and all corpus sizes, timings and
 
 ### Inherit the Real System
 
-**What you need from earlier stages.** [Stage 1](../01-mvp/guide.md) gave the platform trusted tenant and user scope, the short draft API and saved history. [Stage 2](../02-distributed-execution/guide.md) added durable acceptance, leased worker ownership, guarded completion, bounded tools and explicit unknown external outcomes. [Its snapshot](../02-distributed-execution/architecture-after.md) and [ADR-002](../../architecture/decisions/ADR-002-durable-execution.md) are the starting architecture, including the Queue, Workers, model adapter and proposed metadata-only Telemetry.
+**What you need from earlier stages.** [Stage 1](../01-mvp/guide.html) gave the platform trusted tenant and user scope, the short draft API and saved history. [Stage 2](../02-distributed-execution/guide.html) added durable acceptance, leased worker ownership, guarded completion, bounded tools and explicit unknown external outcomes. [Its snapshot](../02-distributed-execution/architecture-after.md) and [ADR-002](../../architecture/decisions/ADR-002-durable-execution.md) are the starting architecture, including the Queue, Workers, model adapter and proposed metadata-only Telemetry.
 
 ```mermaid
 flowchart TD
@@ -39,11 +46,11 @@ Asking the model to hide a restricted paragraph after it receives it is already 
 
 | Concrete change | Formal term | Consequence |
 | --- | --- | --- |
-| Keep the exact bytes from each observed source version | Immutable object/version | Reproduce what was indexed; old bytes need retention and deletion policy |
-| Split a policy into passages with source references | Chunking | Retrieval can choose passages; boundaries can lose surrounding meaning |
-| Build a lookup structure rather than scan every document | Search index | Faster candidate discovery; publication and freshness become an operational boundary |
+| Keep the exact bytes from each observed source version | Immutable object and version | Reproduce what was indexed. Old bytes need retention and deletion policy |
+| Split a policy into passages with source references | Chunking | Retrieval can choose passages. Boundaries can lose surrounding meaning |
+| Build a lookup structure rather than scan every document | Search index | Faster candidate discovery. Publication and freshness become an operational boundary |
 | Record that a document was deleted, including its newer version | Tombstone | A late older event cannot silently bring it back |
-| Attach source, version, and passage to returned text | Provenance/citation | A reader can inspect the evidence; a citation alone does not prove the generated claim follows it |
+| Attach source, version, and passage to returned text | Provenance and citation | A reader can inspect the evidence. A citation alone does not prove the generated claim follows it |
 
 ### Coverage and Outcomes
 
@@ -53,8 +60,10 @@ Asking the model to hide a restricted paragraph after it receives it is already 
 | 8.1 Document ingestion and indexing | Taught at mapped depth | D3: versioned events, extraction and chunks, replay, update and delete, and partial failure tests |
 | 8.2 Search architecture | Taught at mapped depth | D3: lexical, semantic and hybrid choice, permission-filtered ranking, relevance fixture and context construction |
 | 4.2 Messaging and event streams | Revisited from Stage 2 | D3: apply redelivery to idempotent version publication and out-of-order source events |
-| 8.3 Enterprise retrieval governance | Context only | Stage 6, D3: baseline trusted filtering now; enterprise policy lifecycle later |
+| 8.3 Enterprise retrieval governance | Context only | Stage 6, D3: baseline trusted filtering now, enterprise policy lifecycle later |
 | 14.1 Evaluation architecture | Deferred | Stage 8, D3: a local relevance fixture is not a versioned production evaluation or release platform |
+
+Terms in this table are explained in Part 2.
 
 After this stage you can:
 
@@ -84,9 +93,9 @@ The two promises come in order:
 1. **Preserve.** Store immutable source bytes under a tenant, document and version identity.
 2. **Publish.** Prepare passages and make one consistent version visible.
 
-In production, an object store and a search service are separate systems. A failure between the two steps leaves an **orphan object**, stored but never published. The exercise keeps objects in a blob table, then updates current metadata and FTS passages atomically in a second transaction.
+In production, an object store and a search service are separate systems. A failure between the two steps can leave an **orphan object**: stored but not yet published. It must never expose a half-built visible document. The exercise keeps objects in a blob table, then updates current metadata and FTS passages atomically in a second transaction.
 
-**Revisit: messaging and redelivery (4.2).** [Stage 2](../02-distributed-execution/guide.html) taught at-least-once delivery: events can repeat or arrive late, so consumers make repeats harmless. Source events now use that job path. What is new is a version rule for each repeat:
+**Revisit: messaging and redelivery (4.2).** [Stage 2](../02-distributed-execution/guide.html) taught at-least-once delivery: events can repeat, so consumers make repeats harmless. Source events can also arrive out of order. Source events now use that job path. What is new is a version rule for each repeat:
 
 - A repeated version with the same body is a no-op.
 - Reusing an immutable identity for different text is a conflict.
@@ -94,7 +103,7 @@ In production, an object store and a search service are separate systems. A fail
 
 The exercise uses increasing integer versions. Real connectors may give opaque revision IDs or cursors, so define a source-specific ordering rule. Never compare arbitrary revision strings alphabetically.
 
-**Permissions are separate from content.** A permission change can revoke Alice without changing document bytes. The local `policy_epoch` changes when readers change. A trusted live read checks that Alice is still allowed before context assembly. If the connector has not seen an upstream revocation, this store cannot know. So state a freshness contract, and fail closed when policy information is missing or expired. Immediate global revocation is not demonstrated.
+**Permissions are separate from content.** A permission change can revoke Alice without changing document bytes. The local `policy_epoch`, a separate counter from Stage 2's job epoch, rises whenever the reader list changes. A trusted live read checks that Alice is still allowed before context assembly. If the connector has not seen an upstream revocation, this store cannot know. So state a freshness contract, and fail closed when policy information is missing or expired. Immediate global revocation is not demonstrated.
 
 **Go deeper:** [Permission-Aware Ingestion](https://forwarddeployedprep.com/learn/production-ai/enterprise-rag-in-production/permission-aware-ingestion) feeds content and permissions separately and handles two kinds of revocation. [Duplicates in Both Directions](https://forwarddeployedprep.com/learn/engineering-foundations/distributed-systems-essentials/duplicates-in-both-directions) shows inbound deduplication by event ID.
 
@@ -102,24 +111,24 @@ The exercise uses increasing integer versions. Real connectors may give opaque r
 
 **Chunk boundaries.** In production, extract text with page and section offsets, parser version, source version and chunk IDs. Choose boundaries that keep a supplier rule with its qualifier. Too-small chunks can split "confirmation required" from its exception. Too-large chunks waste context and blur ranking. The fixture splits on blank paragraphs and uses `(document, version, paragraph index)` as provenance, offsets that may not survive parser changes.
 
-**Publication design.** Publishing each passage as soon as it is ready is fresher, but readers may see a half-built document. Publishing the whole version at once, chosen here, keeps visibility consistent but delays freshness. A new parser or chunking configuration needs a new index **generation** (a separately keyed build of the index), so old and new chunk identities never mix silently.
+**Publication design.** Publishing each passage as soon as it is ready is fresher, but readers may see a half-built document. Publishing the whole version at once, chosen here, keeps visibility consistent but delays freshness. A new parser or chunking configuration needs a new index **generation** (a separately keyed set of chunks) or an equivalent key, so old and new chunk identities never mix silently.
 
 **Failed extraction is a failed job**, never an indexed empty document. Retry safe extraction with Stage 2's job protocol. A later embedding call would add an external dependency with its own ambiguity and cost, which durable job state does not remove.
 
-**Deletion.** A delete event publishes a newer tombstone and removes visible search passages. Old object bytes, backups and search-service replicas need their own deletion and retention policy. Removing a search hit is not a verified physical erase.
+**Deletion.** A delete event publishes a newer tombstone and removes visible search passages. Retain enough version metadata to reject a late upsert. Object lifecycle governance is introduced at D1 here, not implemented as a production erasure service. Old object bytes, backups and search-service replicas need their own deletion and retention policy. Removing a search hit is not a verified physical erase.
 
 **Go deeper:** [Splitter Fundamentals](https://forwarddeployedprep.com/learn/llm-and-retrieval/chunking-and-indexing/splitter-fundamentals-character-recursive-token-and-structure-aware) compares chunk sizes, overlap and structure-aware splitting. [Incremental Indexing](https://forwarddeployedprep.com/learn/llm-and-retrieval/vector-stores-and-index-operations/incremental-indexing-indexing-api-and-record-manager) shows idempotent re-indexing and what each cleanup mode may delete.
 
 ### Choose Search for This Corpus
 
-**Lexical** search matches query words, and **BM25** ranks those matches by term frequency and rarity. **Semantic** search compares embeddings, which place similar meanings close together.
+**Lexical** search matches query words, and **BM25** ranks those matches by term frequency (with saturation), term rarity and document length. **Semantic** search compares embeddings, which place similar meanings close together.
 
 | Choice | Strength | Cost or failure | Decision |
 | --- | --- | --- | --- |
-| Lexical full-text search with BM25-style ranking | Exact supplier names, identifiers, and explicit policy language | Misses paraphrases; corpus and tokenisation affect ranking | Choose SQLite FTS5 for this local baseline |
-| Dense-vector semantic retrieval | Related meanings can match different wording | Embedding cost, model and index version, approximate search and permission design | Compare conceptually; no fake embeddings in executable |
+| Lexical full-text search with BM25-style ranking | Exact supplier names, identifiers, and explicit policy language | Misses paraphrases. Corpus and tokenisation affect ranking | Choose SQLite FTS5 for this local baseline |
+| Dense-vector semantic retrieval | Related meanings can match different wording | Embedding cost, model and index version, approximate search and permission design | Compare conceptually. No fake embeddings in executable |
 | Hybrid lexical plus semantic candidates | Combine identifier and paraphrase recall | Fusion tuning, two failure paths, larger evaluation burden | Revisit when measured relevance requires it |
-| Scan all source text per question | Very small disposable corpus | Repeated work grows with corpus; policy and version joins still needed | Reject for repeated enterprise retrieval |
+| Scan all source text per question | Very small disposable corpus | Repeated work grows with corpus. Policy and version joins still needed | Reject for repeated enterprise retrieval |
 
 **Relevance is not permission.** Search finds candidates. An authoritative policy and version check decides which are usable. Restrict tenant, current version, deleted state and allowed readers before choosing the final top-k contexts, the k best passages. Recheck current metadata before building model context, and load stored text rather than trusting a hit body the caller supplied. Prompts cannot replace these trusted request and resource checks ([OWASP's authorisation guidance](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)).
 
@@ -137,7 +146,7 @@ flowchart TD
  M --> H[Saved answer with citations]
 ```
 
-After diagram. Connector, worker and metadata roles stay under application control. Only permitted current context crosses the hosted-model boundary. The fixture keeps objects, metadata and FTS in one SQLite file.
+After diagram. Connector, worker and metadata roles stay under application control. Documents are untrusted content. Only permitted current context crosses the hosted-model boundary. The fixture keeps objects, metadata and FTS in one SQLite file.
 
 **Go deeper:** [Dense and Sparse Hybrid Retrieval](https://forwarddeployedprep.com/learn/retrieval-quality-engineering/retrieval-hybrid-rerank/dense-sparse-hybrid-retrieval-with-bm25-and-ensembleretriever) explains BM25 and when hybrid retrieval pays off. [Why Access Control Shapes Enterprise RAG](https://forwarddeployedprep.com/learn/production-ai/enterprise-rag-in-production/why-access-control-shapes-enterprise-rag) shows why a pre-filter inside the tenant plus a post-check beats filtering after retrieval.
 
@@ -145,7 +154,7 @@ After diagram. Connector, worker and metadata roles stay under application contr
 
 The most relevant passage is a restricted supplier discount. Can we send it to the model with an instruction not to reveal it?
 
-<details><summary>Answer before revealing</summary><p>No. The text has already crossed the access boundary if the model receives it. Exclude unauthorised material in trusted retrieval and context code before generation. Relevance and permission are different decisions, and a prompt is not an access-control mechanism.</p></details>
+<details><summary>Reveal after answering</summary><p>No. The text has already crossed the access boundary if the model receives it. Exclude unauthorised material in trusted retrieval and context code before generation. Relevance and permission are different decisions, and a prompt is not an access-control mechanism.</p></details>
 
 ## 3. Observe and Experiment
 
@@ -184,12 +193,12 @@ Sequence diagram. The final gate is a local current-policy read. An upstream per
 
 | Step | Responsible input | Output and possible failure |
 | --- | --- | --- |
-| Observe | Connector has source identity, cursor, version and operation | Valid event enters durable job path; missed source changes require reconciliation |
-| Preserve | Ingestion worker receives immutable source bytes | Blob version stored; identity conflict rejects changed bytes |
-| Publish | Worker supplies parsed passages and metadata | One visible generation commits; partial preparation stays invisible |
-| Retrieve | API supplies trusted scope and bounded query | Ranked authorised current candidates; raw caller operators are not executed |
+| Observe | Connector has source identity, cursor, version and operation | Valid event enters durable job path. Missed source changes require reconciliation |
+| Preserve | Ingestion worker receives immutable source bytes | Blob version stored. Identity conflict rejects changed bytes |
+| Publish | Worker supplies parsed passages and metadata | One visible generation commits. Partial preparation stays invisible |
+| Retrieve | API supplies trusted scope and bounded query | Ranked authorised current candidates. Raw caller operators are not executed |
 | Recheck | Context builder reads current version, deletion and readers | Revoked, deleted or stale evidence is removed before context leaves trusted code |
-| Cite | Model adapter receives only allowed context | Source, version and chunk references accompany evidence; no evidence means no grounded answer |
+| Cite | Model adapter receives only allowed context | Source, version and chunk references accompany evidence. No evidence means no grounded answer |
 
 ### A Worked Supplier-Policy Example
 
@@ -212,16 +221,16 @@ Sequence diagram. The final gate is a local current-policy read. An upstream per
 
 ### Lab: Which Evidence May Leave the Application?
 
-Open the [policy/version experiment](guide.html#lab). Two controls vary identity and evidence condition for one candidate, version 2 of the supplier policy. It models a trusted gate, not search latency.
+Open the [policy and version experiment](guide.html#lab). Two controls vary identity and evidence condition for one candidate, version 2 of the supplier policy. It models a trusted gate, not search latency.
 
 | Case | Identity and event | Context chunks | Citation and decision |
 | --- | --- | --- | --- |
-| Allowed | Alice, current document | 1 | `supplier-policy:v2:c0`; context allowed |
-| Revoked | Unauthorised identity, current document | 0 | No citation; trusted policy blocks |
-| Deleted | Alice, tombstone | 0 | No citation; deleted evidence blocked |
-| Stale | Alice, old indexed version | 0 | No citation; current-version gate blocks |
+| Allowed | Alice, current document | 1 | `supplier-policy:v2:c0`. Context allowed |
+| Revoked | Unauthorised identity, current document | 0 | No citation. Trusted policy blocks |
+| Deleted | Alice, tombstone | 0 | No citation. Deleted evidence blocked |
+| Stale | Alice, old indexed version | 0 | No citation. Current-version gate blocks |
 
-"No model call authorised" means no call on this grounded-answer path, because no evidence remains. The separate drafting API still works. Real mixed results may keep other permitted passages. The model is deterministic, uses one candidate, and has no network or hidden relevance score.
+A blocked case means no model call is made on this grounded-answer path, because no evidence remains. The separate drafting API still works. Real mixed results may keep other permitted passages. The model is deterministic, uses one candidate, and has no network or hidden relevance score.
 
 Run the Python tests from the workspace's parent directory:
 
@@ -239,7 +248,7 @@ python3 courses/staff-ai-system-design/stages/03-enterprise-knowledge/labs/test_
 
 A deletion at version 3 commits, then a delayed version-2 content event arrives. Which state should be visible?
 
-<details><summary>Answer before revealing</summary><p>The newer tombstone remains authoritative. The old content event may leave an orphan immutable blob, but it cannot replace the visible pointer or recreate searchable passages. Replaying an old event is different from an authorised new version that deliberately restores a document.</p></details>
+<details><summary>Reveal after answering</summary><p>The newer tombstone remains authoritative. The old content event may leave an orphan immutable blob, but it cannot replace the visible pointer or recreate searchable passages. Replaying an old event is different from an authorised new version that deliberately restores a document.</p></details>
 
 ## 4. Think Like a Staff Engineer
 
@@ -297,11 +306,7 @@ A deletion at version 3 commits, then a delayed version-2 content event arrives.
 
 ## 5. Validate and Carry Forward
 
-**In this part:**
-
-- Answer five self-test questions and say the 60-second card aloud.
-- Check yourself against the five exit gates.
-- See what Stage 4 inherits.
+**In this part:** recall questions, exit gates, and what the next stage inherits.
 
 ### Self-Test and Memory Card
 
@@ -327,11 +332,11 @@ Review after about one, seven, and 21 days.
 - [ ] Draw the durable Queue and Worker path and the trusted context gate.
 - [ ] Defend lexical versus semantic or hybrid retrieval under this corpus.
 - [ ] Diagnose stale, deleted, revoked, and partially published evidence with a concrete signal.
-- [ ] Run and modify the version, relevance, and negative-access tests. Learner completion remains unassessed.
+- [ ] Run and modify the version, relevance, and negative-access tests.
 
 ### Record the Change and Its Limits
 
-[ADR-003](../../architecture/decisions/ADR-003-versioned-retrieval.md) records the versioned retrieval choice, and the [stage snapshot](architecture-after.md) records the after-state. The distribution includes earlier prerequisites and all executable and supporting files, checked by clean extraction and tests.
+[ADR-003](../../architecture/decisions/ADR-003-versioned-retrieval.md) records the versioned retrieval choice, and the [stage snapshot](architecture-after.md) records the after-state.
 
 Stage 4 may add stateless app replicas and caching when this path meets broader enterprise traffic. It must keep authoritative version and permission checks and citeable source identities. A cache hit cannot grant access. No advanced governance, embedding deployment or evaluation platform is added here.
 
@@ -339,6 +344,6 @@ Stage 4 may add stateless app replicas and caching when this path meets broader 
 
 - [SQLite FTS5](https://www.sqlite.org/fts5.html): full-text matching and ranking used by the runnable index.
 - [OWASP authorisation guidance](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html): trusted per-resource checks, not prompt-based access.
-- [Elastic semantic text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text): an implementation example of embedding/chunking concerns for the alternative, not an installed dependency.
+- [Elastic semantic text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text): an implementation example of embedding and chunking concerns for the alternative, not an installed dependency.
 
-Sources checked 2 November 2026. Numbers and fixture text are authored examples. Execution evidence and untested integrations are in validation.
+Sources checked 2 November 2026. Numbers and fixture text are authored examples.
