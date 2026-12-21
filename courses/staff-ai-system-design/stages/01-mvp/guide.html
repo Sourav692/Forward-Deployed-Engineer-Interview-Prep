@@ -479,7 +479,7 @@ CREATE INDEX history_scope ON requests(tenant_id, user_id, created_at DESC);
 <div class="flow-navigation"><button type="button" id="flow-previous">Previous</button><button type="button" id="flow-next">Next</button><button type="button" id="flow-reset">Reset walkthrough</button></div>
 <div class="flow-explanation" role="status" aria-live="polite" aria-atomic="true"><h5 id="flow-title">Step 1 of 6: Client</h5><dl><dt>Responsible component</dt><dd id="flow-owner"></dd><dt>Input</dt><dd id="flow-input"></dd><dt>Output and durable state</dt><dd id="flow-output"></dd><dt>Possible failure</dt><dd id="flow-failure"></dd></dl></div>
 <p>This is a contract model, not a live request. Early validation, identity, duplicate, and insert failures are described at their step; the selected scenario varies the model/final-write outcome.</p></div>
-<p>Open the <a href="guide.html#request-walkthrough">clickable request walkthrough</a>. Choose success, provider timeout or final-write failure, then step through with Previous and Next, predicting the visible state before each step. The walkthrough explains the application contract. It is not an execution trace or a latency benchmark.</p>
+<p>Open the <a href="guide.html#request-walkthrough">clickable request walkthrough</a>. Choose success, provider timeout or final-write failure, then step through with Previous and Next, predicting the visible state before each step. The walkthrough explains the application contract. It is not an execution trace or a latency benchmark. Without JavaScript, the step table below gives the same steps and outcomes.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable lesson table"><table>
 <thead>
 <tr>

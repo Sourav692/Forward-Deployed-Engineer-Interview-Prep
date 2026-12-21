@@ -343,7 +343,7 @@ In the lab run below, Alice's key `supplier-draft-001` takes the success branch 
 
 #### Request Lifecycle: Advance One Boundary at a Time
 
-Open the [clickable request walkthrough](guide.html#request-walkthrough). Choose success, provider timeout or final-write failure, then step through with Previous and Next, predicting the visible state before each step. The walkthrough explains the application contract. It is not an execution trace or a latency benchmark.
+Open the [clickable request walkthrough](guide.html#request-walkthrough). Choose success, provider timeout or final-write failure, then step through with Previous and Next, predicting the visible state before each step. The walkthrough explains the application contract. It is not an execution trace or a latency benchmark. Without JavaScript, the step table below gives the same steps and outcomes.
 
 | Step and responsible component | Input | Output or durable state | Possible failure |
 | --- | --- | --- | --- |
