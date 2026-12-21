@@ -143,7 +143,7 @@ This ordering leaves one honest gap. The provider might generate, and charge for
 Why is the model call outside the database write transaction? What problem would keeping that transaction open fail to solve?
 
 <details>
-<summary>Reveal the explanation after answering</summary>
+<summary>Reveal after answering</summary>
 
 <p>Keeping it open would extend database lock time while an external service responds. It would not make the hosted provider part of the local transaction. Commit the processing row first. Then expose and handle the remaining gap between the external call and the commit.</p>
 
@@ -298,7 +298,7 @@ Use parameterised SQL, which binds values separately from the statement. The [Py
 What goes wrong if the API returns HTTP 201 before the answer commit? What should the same key do after a completed response is lost?
 
 <details>
-<summary>Reveal the explanation after answering</summary>
+<summary>Reveal after answering</summary>
 
 <p>An early 201 tells Alice the draft is saved when the final write could still fail. A completed duplicate with the same key and prompt should return 200 with the stored answer and no new model call. A processing or failed duplicate returns 409 for inspection.</p>
 
@@ -470,7 +470,7 @@ Expect `504 provider_timeout`. History shows `failed`, and repeating that key re
 For the D3 estimation exercise, double the input to 2,400 tokens per request and recompute the peak token demand against the 50,000-tokens-per-minute quota.
 
 <details>
-<summary>Reveal the estimation answer after working it</summary>
+<summary>Reveal after answering</summary>
 
 <p>Each request now needs 2,400 + 300 = 2,700 tokens. At 30 requests per minute the peak is 81,000 tokens per minute, above the 50,000 quota, while the request quota is still only half used. Token limits, not request counts, fail first.</p>
 
@@ -483,7 +483,7 @@ For the D2 database exercise, run `EXPLAIN QUERY PLAN` on the scoped history que
 Generation succeeded, the final update failed, and the row still says processing. Should you delete it and retry with a new key?
 
 <details>
-<summary>Reveal the explanation after answering</summary>
+<summary>Reveal after answering</summary>
 
 <p>No. The provider may already have generated and charged for the answer. A new key can repeat the work and hide the evidence. Keep the row, inspect storage and the request ID, and use an explicit reconciliation policy. Durable recovery is deferred to Stage 2.</p>
 

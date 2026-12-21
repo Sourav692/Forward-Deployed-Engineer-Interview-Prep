@@ -144,7 +144,7 @@ After diagram. API and worker roles are separate on one host-local SQLite store.
 
 Should a worker acknowledge (remove) a delivery before saving its output?
 
-<details><summary>Answer before revealing</summary><p>No. A crash after removal but before result commit can lose the result and the recovery signal. Commit the durable result first. If delivery acknowledgement can then be lost, redelivery must recognise the saved completion and avoid repeating work.</p></details>
+<details><summary>Reveal after answering</summary><p>No. A crash after removal but before result commit can lose the result and the recovery signal. Commit the durable result first. If delivery acknowledgement can then be lost, redelivery must recognise the saved completion and avoid repeating work.</p></details>
 
 ### The Bounded Agent Workflow
 
@@ -251,7 +251,7 @@ The tests use real SQLite commits in a temporary database with a simulated clock
 
 A model call started, its worker stopped answering, and its lease expired. May the replacement call the model immediately?
 
-<details><summary>Answer before revealing</summary><p>No. A timeout or dead worker does not prove the provider stopped. The job enters unknown and requires reconciliation. Automatic redelivery is appropriate only for the defined safe portion of this exercise. An epoch fences local writes, not remote execution.</p></details>
+<details><summary>Reveal after answering</summary><p>No. A timeout or dead worker does not prove the provider stopped. The job enters unknown and requires reconciliation. Automatic redelivery is appropriate only for the defined safe portion of this exercise. An epoch fences local writes, not remote execution.</p></details>
 
 ## 4. Think Like a Staff Engineer
 

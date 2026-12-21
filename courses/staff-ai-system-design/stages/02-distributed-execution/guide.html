@@ -213,7 +213,7 @@ select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid va
 <p><strong>Go deeper:</strong> <a href="https://forwarddeployedprep.com/learn/engineering-foundations/sql-and-data-modelling/transactions-locking-and-isolation">Transactions, Locking and Isolation</a> explains the locks behind an atomic claim. <a href="https://forwarddeployedprep.com/learn/production-ai/agentic-workflow-platforms/durability-and-idempotency">Durability and Idempotency</a> shows why a lease needs a fencing token like the epoch.</p>
 <h3 id="checkpoint-1-choose-the-acknowledgement-boundary">Checkpoint 1: Choose the Acknowledgement Boundary</h3>
 <p>Should a worker acknowledge (remove) a delivery before saving its output?</p>
-<details><summary>Answer before revealing</summary><p>No. A crash after removal but before result commit can lose the result and the recovery signal. Commit the durable result first. If delivery acknowledgement can then be lost, redelivery must recognise the saved completion and avoid repeating work.</p></details>
+<details><summary>Reveal after answering</summary><p>No. A crash after removal but before result commit can lose the result and the recovery signal. Commit the durable result first. If delivery acknowledgement can then be lost, redelivery must recognise the saved completion and avoid repeating work.</p></details>
 
 <h3 id="the-bounded-agent-workflow">The Bounded Agent Workflow</h3>
 <p>Alice's document workflow can plan a short tool sequence: <code>extract</code> text, <code>validate</code> required supplier fields, <code>draft</code> a review note. The model may suggest the next action. Trusted code then checks:</p>
@@ -337,7 +337,7 @@ select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid va
 <p>The tests use real SQLite commits in a temporary database with a simulated clock. They recreate worker stores, race two claimers, expire a lease, attempt a stale completion, record an external start, exhaust safe retries, enforce a deadline and reject an unapproved tool. They start no HTTP endpoint or broker. Read <a href="labs/jobs.py">jobs.py</a>, change a lease or deadline, and say which test should fail before you rerun it.</p>
 <h3 id="checkpoint-2-lease-expiry-is-not-proof-of-failure">Checkpoint 2: Lease Expiry Is Not Proof of Failure</h3>
 <p>A model call started, its worker stopped answering, and its lease expired. May the replacement call the model immediately?</p>
-<details><summary>Answer before revealing</summary><p>No. A timeout or dead worker does not prove the provider stopped. The job enters unknown and requires reconciliation. Automatic redelivery is appropriate only for the defined safe portion of this exercise. An epoch fences local writes, not remote execution.</p></details>
+<details><summary>Reveal after answering</summary><p>No. A timeout or dead worker does not prove the provider stopped. The job enters unknown and requires reconciliation. Automatic redelivery is appropriate only for the defined safe portion of this exercise. An epoch fences local writes, not remote execution.</p></details>
 
 </section><section class="learning-phase"><h2 id="4-think-like-a-staff-engineer">4. Think Like a Staff Engineer</h2>
 <p><strong>In this part:</strong></p>
