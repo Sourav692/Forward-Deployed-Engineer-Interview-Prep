@@ -8,28 +8,30 @@ module_name: Make writes replay-safe and failures diagnosable
 lesson: 1
 lessons: ["Make writes replay-safe and failures diagnosable"]
 level: intermediate
-reading_time: "10 min"
+reading_time: "12 min"
 source: "Resilient Integrations source; expanded course checkpoint"
 author: Sourav Banerjee
-last_updated: "8 December 2026"
+last_updated: "22 December 2026"
 tags: [HTTP, Python, reliability]
 ---
 
 ## The second request must represent the same operation
 
-A creation request commits a ticket but its response times out. A client that invents a new key for the next attempt identifies a different operation. The service can then create two tickets while correctly honoring both keys.
+Your code asks the ticket service to create a ticket. The service saves it, but the reply times out on the way back. Your code can't see that the ticket exists, and it wants to try again.
 
-An **idempotency key** identifies one intended operation under a service-defined contract. The service must recognize the key, compare the payload and retain the outcome. Client headers alone cannot establish any of those behaviors.
+If the client makes up a new key for the next attempt, that new key names a different operation. The service then creates a second ticket. The service behaves correctly here. It honored two keys, and each key asked for one ticket.
+
+An **idempotency key** is a value that names one intended operation, under rules the service defines. For example, "create this one support ticket" gets one key, and every attempt at that same ticket carries that same key. For this to work, the service has to do three things: recognize the key, compare the payload (the data in the request) with what it saw before and keep the outcome. A header sent by the client can't make the service do any of those things.
 
 > **What you'll learn**
 >
-> - Distinguish unsupported write replay from a service-backed key contract.
-> - Preserve key, payload and scope across attempts and expose stable final errors.
-> - Record bounded attempt/final evidence while keeping sensitive content out of diagnostics.
+> - Tell apart a write the service won't safely replay from one backed by a service key contract.
+> - Keep the key, payload and scope the same across attempts, and give callers stable final errors.
+> - Record a fixed, limited set of facts about each attempt and the final result, and keep sensitive content out of diagnostics.
 
 ## Stop unsupported uncertain writes
 
-Without cooperation, each POST can create another ticket. Figure 1 shows why the client stops after the first uncertain response.
+Start with a service that offers no help. Without its cooperation, every POST can create another ticket. Figure 1 shows why the client stops after the first response it can't trust.
 
 ```mermaid
 flowchart LR
@@ -40,11 +42,19 @@ flowchart LR
 
 *Figure 1: An unsupported write needs reconciliation after a lost response.*
 
-The caller might query an operation receipt or search a documented business identifier before deciding what to do next. Those are proposed reconciliation mechanisms, not interfaces implemented by this toy service. A successful first write still returns normally. The unsafe case arises when another attempt would be needed without an established replay contract.
+Instead of sending the write again, the caller reconciles. **Reconciliation** means checking the service's state before deciding what to do next. The caller might look up a receipt for the operation, or search by a business identifier the service documents.
+
+Those are ways you could propose to reconcile. The toy service in this course doesn't implement them.
+
+A first write that succeeds still returns normally. Nothing changes there. The risk appears only when you'd need another attempt and no replay contract has been set up.
 
 ## Reuse a supported key and payload
 
-The fictional service scopes keys by authenticated principal, method and route. A first supported key stores a payload fingerprint and its created result under the same in-process lock as the effect. Reusing that key and payload returns the saved result. Reusing it with a different payload returns 409. Figure 2 shows the supported lost-response case.
+Now take a service that does cooperate. In this made-up service, a key's **scope** is the authenticated principal (who is calling), the method and the route. The same key string from two different callers counts as two different keys.
+
+The first time the service sees a supported key, it stores a **payload fingerprint** with the ticket it created. A payload fingerprint is a compact value computed from the payload, which lets the service check later whether a new payload is identical. The service saves this record under the same in-process lock it uses to create the ticket. Inside this one process, the ticket and its record happen as one step.
+
+Send the same key and the same payload again, and you get the saved result back with no new ticket. Send the same key with a different payload, and you get a 409 conflict. Figure 2 shows the lost-reply case with a supported key.
 
 ```mermaid
 flowchart LR
@@ -55,62 +65,72 @@ flowchart LR
 
 *Figure 2: Service cooperation lets two calls produce one ticket effect.*
 
-The client marks a write replay-safe only when support is explicitly enabled and a valid key is present. The default is conservative. A key on an unsupported service does not authorize replay. A supported service without a key also leaves an uncertain write unsafe.
+The client treats a write as **replay-safe** (safe to send again) only when two things are true. Support must be explicitly switched on for that service, and a valid key must be present. Anything else counts as unsafe by default. A key sent to a service that doesn't support keys gives you no permission to replay. A supported service called without a key also leaves an uncertain write unsafe.
 
-Table 1 states the local teaching contract, including its limits.
+Table 1 lays out the teaching contract used here, limits included.
 
 | Condition | Service behavior | Client implication |
 | --- | --- | --- |
-| First key and payload | Create and retain result | Preserve both across attempts |
-| Same scoped key and payload | Return retained result | One effect across the retry |
-| Same scoped key, changed payload | 409 conflict | Reconcile or correct caller intent |
-| Different key | New operation | It can create another ticket |
-| Service process restarts | In-memory keys are lost | No cross-restart durability promise |
+| First key and payload | Creates the ticket and keeps the result | Keep both the same on every attempt |
+| Same scoped key and payload | Returns the kept result | The retry still adds up to one ticket |
+| Same scoped key, changed payload | 409 conflict | Reconcile, or fix what the caller meant to send |
+| Different key | Treated as a new operation | It can create another ticket |
+| Service process restarts | Keys held in memory are gone | No promise that keys survive a restart |
 
 *Table 1: Key scope, payload equality and retention determine the replay guarantee.*
 
-A production design needs a documented retention window, durable atomic storage, concurrency behavior, account scope and conflict rules. These are service requirements a candidate can propose. The local lock and dictionary demonstrate the mechanism without proving production reliability or exactly-once execution.
+A real production design needs more than this. The service has to document how long it keeps keys (the retention window), store them in durable storage with atomic writes, define what happens when requests arrive at the same time, scope keys to the account and spell out its conflict rules. These are service requirements you can propose in an interview. The local lock and dictionary show how the mechanism works. They don't prove production reliability, and they don't give you exactly-once execution.
 
 ## Translate final policy failures for callers
 
-The retry owner returns a response or a policy error. The wrapper translates final outcomes into stable categories such as timeout, budget, rate-limit, unavailable, authentication, permission, conflict, bad response and unsafe write. It retains attempt count, status when known and the non-secret request ID.
+The **retry owner** is the part of the client that decides whether to try again. When it finishes, it hands back either a response or a policy error. The wrapper then turns that final outcome into a stable category: timeout, budget, rate-limit, unavailable, authentication, permission, conflict, bad response or unsafe write. With the category, it keeps the attempt count, the status code when one is known and the request ID, which isn't secret.
 
-A hinted response that cannot be parsed stops as a rate-limit policy failure. A hint that cannot fit the caller budget stops as a budget failure. An exhausted selected read timeout remains a timeout. A 401 remains an authentication failure instead of disappearing into a generic exhausted-retry message.
+Each final failure keeps its real cause. Say a response carries a hint about when to retry, and the client can't parse it. That stops as a rate-limit failure. If the hint asks for a wait longer than the caller's time budget allows, it stops as a budget failure.
 
-This translation belongs at the client boundary. Business logic should not import HTTPX exception details or parse raw exception strings to decide whether to reconcile a ticket. Input validation and local file errors remain separate from HTTP outcomes.
+When the selected read timeout runs out and no attempts are left, the result stays a timeout. A 401 stays an authentication failure. It doesn't vanish into a generic "retries exhausted" message.
+
+This translation belongs at the client boundary, the edge where your code meets HTTP. Business logic shouldn't import HTTPX exception types. It also shouldn't read raw exception strings to decide whether to reconcile a ticket. Input validation errors and local file errors stay separate from HTTP outcomes.
 
 ## Record attempts and final results with an allowlist
 
-An **allowlist** emits only approved fields. It avoids the cleanup burden of logging an entire request and trying to redact every possible secret afterward. Each attempt records service, method, route template, request ID, status, attempt number, delay, duration and category/outcome. Each operation ends with one final event.
+An **allowlist** means you log only fields you approved in advance. The other approach is to log the whole request and then try to scrub every possible secret out of it afterward. The allowlist saves you that cleanup.
 
-The route template is /tickets/{id}, not a raw URL containing identifiers or query values. The event contract excludes Authorization, tokens, idempotency keys, raw bodies, titles and exception text. Service/request identifiers must be chosen as non-secret values. A safe-character expression cannot detect sensitive content disguised as a valid identifier.
+For each attempt, the event records the service, method, route template, request ID, status, attempt number, delay, duration and category or outcome. Each operation ends with one final event.
 
-Table 2 separates diagnostic events from aggregate counters in an illustrative 503 then 200 lookup.
+A **route template** is the route with its variable parts left as placeholders. For example, the event logs /tickets/{id} in place of a raw URL that holds a real ticket ID or query values. The event contract leaves out the Authorization header, tokens, idempotency keys, raw bodies, ticket titles and exception text.
+
+Service names and request IDs have to be chosen as values that are safe to show. A check that only allows safe characters can't protect you here. A sensitive value can still look exactly like a valid identifier.
+
+Table 2 uses an example lookup that gets a 503 and then a 200. It separates the diagnostic events from the aggregate counters.
 
 | Evidence | Value | Purpose |
 | --- | --- | --- |
-| Attempt events | Retry, then success | Explain individual decisions |
-| Final event | Success with two attempts | Describe caller outcome |
-| Request counter | Two | Count actual service calls |
-| Retry counter | One | Count extra attempts |
-| Operation counter | One | Count wrapper operations |
-| Status counters | One 5xx, one 2xx | Describe received classes |
+| Attempt events | Retry, then success | Explain each decision one at a time |
+| Final event | Success with two attempts | Show what the caller got in the end |
+| Request counter | Two | Count calls actually sent to the service |
+| Retry counter | One | Count the extra attempts |
+| Operation counter | One | Count operations the wrapper ran |
+| Status counters | One 5xx, one 2xx | Show which classes of status came back |
 
 *Table 2: An operation can succeed after a failed attempt without erasing that attempt.*
 
-The capstone stores these metrics separately from events. It does not scrape its log text to reconstruct counters. Durations are observed elapsed time under the selected clock. Fake-clock examples test arithmetic and are not measured service latency. Per-page operations each receive their own final event, while a collection can span several operations.
+In the capstone, these **metrics** (the numeric counters) are stored apart from the events. The capstone never scrapes its own log text to rebuild the counters.
+
+Durations are the elapsed time observed on whichever clock is selected. In examples that use a fake clock, durations test the arithmetic. They aren't measured service latency. When results come in pages, each page's fetch is its own operation with its own final event. A whole collection can span several operations.
 
 ## Diagnose a case from safe evidence
 
-After a supported post-commit timeout, expect two calls, one effect, one retry and a final success. After an unsupported timeout, expect one call, one effect and a final unsafe-write failure. If logs contain a title or token sentinel, fix event construction even if all network behavior is correct.
+You can read a case from these safe fields alone. Take a supported key and a timeout after the ticket was saved. You should see two calls, one ticket, one retry and a final success. Now take the same timeout on an unsupported service. You should see one call, one ticket and a final unsafe-write failure.
 
-A transport-success attempt can still end in a schema failure. The attempt records the received status, while the final event records bad_response. Keeping both explains why a 200 did not become a usable ticket.
+A **sentinel** is a made-up marker value placed in a title or token to catch leaks. If a title or token sentinel shows up in the logs, fix how the events are built. That holds even when all the network behavior is correct.
+
+An attempt can succeed at the transport level and still end in a schema failure. The attempt records the status it received, such as a 200. The final event records bad_response. Keeping both explains why a 200 didn't become a usable ticket.
 
 ## Check your reasoning
 
-<details><summary>Why must a retry retain the original operation key?</summary><p>A new key denotes a new operation under this contract. The service can legitimately create another ticket. Reuse the same supported key and identical payload across attempts.</p></details>
-<details><summary>What must be known before marking a write replay-safe?</summary><p>The service must support the key contract, including scope, payload comparison and retention. A header alone provides no evidence that the service recognizes it.</p></details>
-<details><summary>Why keep metrics separate from logs?</summary><p>Metrics count operations and calls directly. Logs explain individual decisions using bounded fields. Parsing log text couples counting to formatting and risks confusing attempts with final operations.</p></details>
+<details><summary>Why must a retry retain the original operation key?</summary><p>Under this contract, a new key means a new operation, and the service is right to create another ticket for it. Reuse the same supported key with the identical payload on every attempt.</p></details>
+<details><summary>What must be known before marking a write replay-safe?</summary><p>The service has to support the key contract, including its scope, payload comparison and retention. A header on its own is no evidence that the service even recognizes it.</p></details>
+<details><summary>Why keep metrics separate from logs?</summary><p>Metrics count operations and calls directly. Logs explain single decisions using a fixed set of fields. If you parse log text to count, your counts depend on the log format, and you risk mixing up attempts with final operations.</p></details>
 
 ## References
 

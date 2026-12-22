@@ -8,36 +8,44 @@ module_name: Safe retries and jitter
 lesson: 1
 lessons: ["Retry a request within a clear budget"]
 level: intermediate
-reading_time: "10 min"
+reading_time: "12 min"
 source: "Resilient Integrations source, Day 3; expanded course checkpoint"
 author: Sourav Banerjee
-last_updated: "8 December 2026"
+last_updated: "22 December 2026"
 tags: [HTTP, retries, deadlines, idempotency]
 ---
 
 ## A second request can make the failure worse
 
-A ticket lookup receives two unavailable responses before the service recovers. Repeating that read can help. A ticket-creation request is different: if the service created the ticket and the response was lost, another request may create a second ticket.
+Picture two requests to the same ticket service. The first one looks up a ticket. It gets two "service unavailable" replies, and then the service recovers. Sending that read again helps, because looking up a ticket changes nothing.
 
-A **retry policy** decides whether another attempt is eligible, when it may start, and when the caller receives a final failure. It needs both a failure classification and an operation contract. A timeout establishes that a response was not obtained in time. It does not establish that a write had no effect.
+The second request creates a ticket. Say the service saves the ticket, but the reply gets lost on the way back. If your code sends the request again, the service may create a second ticket.
+
+A **retry policy** is the set of rules that decides three things after a failure. It decides whether another attempt is allowed, when that attempt may start and when the caller gets a final failure. To make those calls, it needs two inputs. One is a classification of the failure, the kind you built in R01. The other is the operation's contract, which tells you whether repeating it is safe.
+
+Keep one fact in mind for the whole lesson. A timeout tells you that a reply didn't arrive in time. It doesn't tell you that a write had no effect.
 
 > **What you'll learn**
 >
-> - Apply one bounded retry policy to selected failures and replay-safe operations.
-> - Calculate capped exponential backoff with full jitter.
-> - Trace attempt limits, remaining time, and stable caller outcomes.
+> - Apply one retry policy, with fixed limits, to selected failures and to operations that are safe to repeat.
+> - Calculate exponential backoff with a cap and full jitter.
+> - Trace attempt limits, remaining time and the stable outcome the caller sees.
 
-The course supplies the earlier client contract and uses a fictional local ticket service. A deterministic sender makes timing decisions inspectable without real waiting. A separate local HTTP check demonstrates the same recovery through an actual client and server.
+The course hands you the client contract from the earlier sessions and uses a made-up local ticket service. A **deterministic sender** is a fake sender that returns scripted replies on a fake clock. It lets you inspect every timing decision without any real waiting. A separate local HTTP check shows the same recovery with a real client and server.
 
 ## Decide eligibility before waiting
 
-A **replay-safe operation** can be repeated under a known service contract without introducing an unintended extra effect. HTTP defines idempotent methods, but a wrapper still needs to respect the actual endpoint's behavior. This checkpoint automatically permits read methods and requires an explicit replay contract for other methods. PUT and DELETE are idempotent by definition, but this checkpoint requires an explicit contract for them too. A client-side idempotency header alone cannot establish that contract.
+Before the wrapper waits or tries again, it checks whether a retry is allowed at all. Two checks decide that. The operation must be safe to repeat, and the failure must be one the policy selects.
 
-The source lists selected transient statuses and transport failures, not every exception. This checkpoint's policy permits 408, 429, 502, 503, and 504, plus configured connect/read timeout exceptions. Ordinary request or permission failures stop. Other transport failures stop unless a later service-specific policy establishes that they are transient.
+Start with the operation. A **replay-safe operation** is one you can repeat, under a known service contract, without causing an extra effect you didn't intend. Looking up a ticket is replay-safe. Creating a ticket isn't, unless the service's contract says it handles repeats. HTTP defines some methods as idempotent, meaning that sending one twice has the same intended effect as sending it once. Even so, your wrapper still has to respect what the real endpoint does.
 
-The reference's permanent-failure category means this configured wrapper will not retry. It does not prove that every excluded status, such as an HTTP 500, is permanently unrecoverable in every service.
+This checkpoint allows read methods automatically. Every other method needs an explicit replay contract. PUT and DELETE are idempotent by definition, but this checkpoint still asks for a contract before it replays them. An idempotency header added on the client side can't set up that contract by itself.
 
-Figure 1 shows the decision boundary after each attempt. An eligible status still cannot authorize an unsafe write replay.
+Now the failure. The source lists a few selected temporary statuses and transport failures. It doesn't cover every exception. This checkpoint's policy allows retries for 408, 429, 502, 503 and 504, plus the connect and read timeout exceptions it's configured for. Ordinary request failures and permission failures stop right away. Other transport failures stop too, unless a later policy written for that specific service shows they're temporary.
+
+The reference calls some failures permanent. That only means this wrapper, as configured, won't retry them. It doesn't prove that every status left out, such as an HTTP 500, can never recover in any service.
+
+Figure 1 shows the decision the wrapper makes after each attempt. A status that qualifies for a retry still can't approve replaying a write that isn't safe.
 
 ```mermaid
 flowchart LR
@@ -50,50 +58,58 @@ flowchart LR
 
 *Figure 1: Eligibility and both budgets control the retry loop.*
 
-For a non-replay-safe write, the first attempt is allowed. A subsequent transient signal returns an explicit unsafe-replay failure instead of creating another effect. The caller can reconcile with the service or present an uncertain result. Successful first writes remain successful.
+Take a write that isn't replay-safe, like creating a ticket. The first attempt is always allowed. If a temporary failure comes back after it, the wrapper returns an explicit unsafe-replay failure instead of creating another effect. The caller can then reconcile with the service, which means checking what really happened there, or show an uncertain result. A first write that succeeds stays a success.
 
-A retry-eligible response with a Retry-After header requires a service-hint policy. For example, a 429 or 503 can carry that hint. This R03 checkpoint returns a typed deferred-retry outcome rather than ignoring it. R04 adds parsing and deadline-aware honoring of the hint. A 429 without a hint follows the bounded jitter policy here.
+Some replies carry a **Retry-After** header. It's the service's hint about how long to wait before trying again. A 429 or a 503 can carry one. Handling that hint needs its own service-hint policy. When a retry-eligible reply carries the hint, this R03 checkpoint returns a typed deferred-retry outcome. That's a clear result telling the caller the service asked for a later retry, and the hint isn't silently dropped. R04 adds parsing of the hint and honors it within the deadline. A 429 with no hint follows this lesson's bounded jitter policy.
 
-R04 supplies an optional hint adapter to this same owner. When enabled, it parses the hint and returns a delay subject to the existing safety, attempt and remaining-budget checks. It does not wrap the policy in another loop. Default R03 behavior still stops at the explicit handoff. With an adapter, the last attempt stops before calculating another wait, and invalid adapter output stops explicitly.
+R04 also supplies an optional hint adapter that plugs into this same retry owner. When you turn it on, it parses the hint and returns a delay. That delay still has to pass the existing checks for safety, attempts and remaining time. The adapter doesn't wrap the policy in a second loop. By default, R03 still stops at the explicit handoff. With the adapter on, the last attempt stops before working out another wait. If the adapter returns something invalid, the wrapper stops with an explicit failure.
 
 ## Spread retries with full jitter
 
-**Exponential backoff** increases a waiting ceiling after failures. With attempt numbers starting at one, the ceiling is the smaller of cap and base multiplied by two to the power of attempt minus one. **Full jitter** samples uniformly from zero to that ceiling.
+When many callers fail together and then retry after the same pause, they arrive at the service together again. Jitter spreads them out by adding randomness to each wait.
 
-The source's illustrative base is 0.25 seconds and its cap is four seconds. A deterministic test selects the midpoint to expose the calculation. Table 1 traces two failures followed by recovery, with no simulated request duration.
+**Exponential backoff** raises a waiting ceiling after each failure. Number the attempts from one. The ceiling is the smaller of two values, the cap or the base multiplied by two to the power of (attempt minus one). **Full jitter** then picks the actual wait at random, with every value from zero up to that ceiling equally likely.
+
+The source's example base is 0.25 seconds and its cap is four seconds. With that base, attempt 1 gets a ceiling of 0.25 seconds, attempt 2 gets 0.5 seconds and attempt 3 gets 1 second. The ceiling keeps doubling until it reaches the four-second cap.
+
+A deterministic test picks the midpoint of each range, which makes the calculation visible. Table 1 traces two failures followed by recovery. It doesn't simulate any time spent on the requests themselves.
 
 | Attempt | Response | Waiting ceiling | Chosen midpoint wait | Next decision |
 |---|---|---|---|---|
-| 1 | 503 | 0.25 seconds | 0.125 seconds | Another attempt fits |
-| 2 | 503 | 0.5 seconds | 0.25 seconds | Another attempt fits |
-| 3 | 200 | No further wait | Zero | Return success |
+| 1 | 503 | 0.25 seconds | 0.125 seconds | There's room for another attempt |
+| 2 | 503 | 0.5 seconds | 0.25 seconds | There's room for another attempt |
+| 3 | 200 | No more waiting | Zero | Return the success |
 
 *Table 1: The scripted recovery uses three calls and 0.375 seconds of simulated waiting.*
 
-The midpoint is a test choice. A real random sample can be anywhere in the interval. Test the interval and cap at their boundaries instead of requiring one random schedule. Jitter spreads synchronized callers, while attempt and time budgets bound the amount of work each caller schedules. Jitter alone does not limit fleet-wide request volume.
+The midpoint is only a test choice. A real random pick can land anywhere in the range. Test the range and the cap at their edges instead of expecting one fixed random schedule.
+
+Jitter spreads out callers that would otherwise retry in step. The attempt and time budgets limit how much work each caller schedules. Jitter by itself doesn't limit the total number of requests across the whole fleet.
 
 ## Keep attempt limits and elapsed budgets separate
 
-An **attempt limit** bounds the number of calls. A **time budget** bounds how long the operation may keep scheduling work. Count request duration and waiting against the same monotonic clock. A remaining budget can be exhausted before the attempt limit is reached.
+An **attempt limit** caps how many calls you make, such as three. A **time budget** caps how long the operation may keep scheduling work, such as one second. Measure request time and waiting time on the same monotonic clock, a clock that only moves forward. The time budget can run out before you reach the attempt limit.
 
-Before an attempt, pass the sender no more than the smaller of its per-attempt timeout and the remaining budget. After a failure, check eligibility and attempt exhaustion before computing another wait. Do not sleep after the final attempt. If a proposed delay consumes all remaining time, return a budget failure without sleeping or issuing another call.
+The order of checks matters. Before each attempt, give the sender a timeout no longer than the smaller of two values, its per-attempt timeout or the time left in the budget. After a failure, check eligibility and whether the attempts are used up. Only then compute another wait. Never sleep after the final attempt. If the proposed wait would use up all the time that's left, return a budget failure right away, without sleeping or making another call.
 
-The synchronous sender is a boundary of this implementation. It must honor its timeout contract. The wrapper checks elapsed time after the sender returns and rejects a late success, but it cannot forcibly cancel an uncooperative in-flight operation. HTTP client's phase timeouts are not automatically a strict end-to-end deadline. A late write may still require reconciliation.
+The sender here is synchronous, meaning the wrapper waits for it to return before it does anything else. That's a boundary of this implementation. The sender must honor its own timeout. The wrapper checks the elapsed time after the sender returns and rejects a success that arrives late. It can't force-cancel a call that's still running and ignoring its timeout.
 
-Table 2 shows two time failures that an attempt counter alone cannot detect.
+An HTTP client's phase timeouts, the separate limits for steps like connecting and reading, don't automatically add up to a strict end-to-end deadline. A write that finishes late may still need reconciliation.
+
+Table 2 shows two time failures that counting attempts alone would miss.
 
 | Case | State | Correct result |
 |---|---|---|
-| Budget is 0.1 seconds, proposed wait is 0.125 seconds | Another wait cannot leave time to call | Budget failure after the first attempt |
-| Sender returns success after a one-second budget has elapsed | Response is late | Budget failure with no second attempt |
+| The budget is 0.1 seconds and the proposed wait is 0.125 seconds | After that wait, no time would be left for a call | Budget failure after the first attempt |
+| The sender returns success after a one-second budget has run out | The reply came too late | Budget failure, with no second attempt |
 
 *Table 2: Scheduling limits and observed elapsed time both affect the final outcome.*
 
 ## Give retries one owner
 
-The transport wrapper owns the loop in this checkpoint. Business logic receives a response or a stable typed error. It should not start another independent retry loop around the same operation without accounting for the combined budget.
+In this checkpoint, the transport wrapper owns the retry loop. Business logic gets back either a response or a stable typed error. It shouldn't start its own retry loop around the same operation unless it accounts for the combined budget.
 
-Figure 2 illustrates the **retry-multiplication failure**. If a caller starts three operation attempts and each inner wrapper can issue three service calls, the combined construction can issue nine calls. This arithmetic is an illustrative failure design, not a behavior encouraged by the supplied wrapper.
+Figure 2 shows what goes wrong otherwise, the **retry-multiplication failure**. Say a caller starts the operation up to three times, and each time the inner wrapper can make up to three service calls. Together they can send nine calls to the service. This arithmetic shows a bad design on purpose. The supplied wrapper doesn't encourage it.
 
 ```mermaid
 flowchart LR
@@ -103,30 +119,37 @@ flowchart LR
 
 *Figure 2: Independent retry owners can multiply load instead of sharing one operation budget.*
 
-The caller should decide its business action from the final failure category: correct a permanent request, reconcile an uncertain write, reduce demand for a rate-limit outcome, or surface exhausted availability. The wrapper's attempt events identify status or timeout category, chosen delay, and final outcome. They do not need request bodies or credentials to explain this local trace.
+The caller should pick its business action from the final failure category:
+
+- For a permanent request failure, correct the request.
+- For an uncertain write, reconcile with the service.
+- For a rate-limit outcome, reduce demand.
+- For exhausted availability, report that the service stayed unavailable.
+
+The wrapper records an event for each attempt. Each event shows the status or timeout category, the delay it chose and the final outcome. These events don't need request bodies or credentials to explain this local trace.
 
 ## Diagnose the policy from evidence
 
-Table 3 connects planted defects to checks. A loop that eventually succeeds can still be wrong if it exceeds the caller's budget or replays a write blindly.
+Table 3 links planted defects to the evidence that exposes them. A loop that succeeds in the end can still be wrong. It may have gone over the caller's budget, or it may have replayed a write blindly.
 
 | Defect | Evidence | Repair |
 |---|---|---|
-| Every status is retried | Several calls after a 401 | Classify permanent failures before waiting |
-| A POST is repeated after a timeout | Two calls without a service replay contract | Return uncertain-write failure |
-| Delay keeps growing | Ceiling exceeds the cap | Apply the cap before sampling |
-| Last failure still sleeps | A wait follows attempt exhaustion | Stop before calculating another delay |
-| Nested loops own retries | Service calls exceed the intended attempt limit | Centralize ownership and budget |
-| Header is ignored | 429 or 503 is replayed despite a Retry-After hint | Honor the hint through policy or stop explicitly |
+| Every status gets retried | Several calls after a 401 | Sort out permanent failures before any wait |
+| A POST is sent again after a timeout | Two calls with no replay contract from the service | Return an uncertain-write failure |
+| The delay keeps growing | The ceiling goes past the cap | Apply the cap before picking the random wait |
+| The last failure still sleeps | A wait comes after the attempts run out | Stop before working out another delay |
+| Nested loops each own retries | Service calls go past the intended attempt limit | Give one owner the retries and the budget |
+| The header is ignored | A 429 or 503 is replayed even though it carried a Retry-After hint | Honor the hint through a policy, or stop explicitly |
 
 *Table 3: Request counts, elapsed time, and outcomes are stronger evidence than a successful final response alone.*
 
 ## Check your reasoning
 
-<details><summary>Why is a transient status insufficient to authorize replay?</summary><p>The operation may have side effects. Its service contract must establish that repetition is safe. A lost response can leave a write's result unknown even when retrying a read would be appropriate.</p></details>
+<details><summary>Why is a transient status insufficient to authorize replay?</summary><p>The operation may have side effects. Only its service contract can show that repeating it is safe. A lost reply can leave a write's result unknown, even in a case where retrying a read would be fine.</p></details>
 
-<details><summary>How should a full-jitter test handle randomness?</summary><p>Inject the random sampler and verify the zero and ceiling boundaries, the attempt-dependent ceiling, and its cap. Use a deterministic midpoint for a worked trace, without treating that midpoint as the production schedule.</p></details>
+<details><summary>How should a full-jitter test handle randomness?</summary><p>Inject the random sampler, which lets the test control it. Check the zero and ceiling edges, the ceiling for each attempt and the cap. Use a fixed midpoint for a worked trace, and don't treat that midpoint as the production schedule.</p></details>
 
-<details><summary>Does passing the remaining time as a timeout prove a strict deadline?</summary><p>No. The sender and its transport must enforce the relevant timeout behavior. This synchronous wrapper bounds further scheduling and rejects late results, but cannot cancel an uncooperative call or undo a completed write.</p></details>
+<details><summary>Does passing the remaining time as a timeout prove a strict deadline?</summary><p>No. The sender and its transport have to enforce the timeout themselves. This synchronous wrapper limits further scheduling and rejects late results. It can't cancel a call that ignores its timeout, and it can't undo a write that already finished.</p></details>
 
 ## References
 
