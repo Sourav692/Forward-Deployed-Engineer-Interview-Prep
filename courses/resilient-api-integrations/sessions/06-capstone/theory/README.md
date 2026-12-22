@@ -8,28 +8,34 @@ module_name: Assemble and defend a resilient ticket client
 lesson: 1
 lessons: ["Assemble and defend a resilient ticket client"]
 level: intermediate
-reading_time: "10 min"
+reading_time: "12 min"
 source: "Resilient Integrations source; expanded course checkpoint"
 author: Sourav Banerjee
-last_updated: "8 December 2026"
+last_updated: "22 December 2026"
 tags: [HTTP, Python, reliability]
 ---
 
 ## A client that passes one recovery trace can still be unsafe
 
-A wrapper recovers from 503 and returns a ticket. It can still duplicate a creation request, repeat a forbidden call, accept malformed data or restart every page with a fresh time budget. The independent capstone checks those interactions together rather than treating one successful retry as completion.
+Picture a wrapper that gets a 503, tries again and returns a ticket. That looks like success. The same wrapper can still create a ticket twice, repeat a call the service has already refused, accept broken data, or give every page of a list a fresh time budget. One good retry doesn't prove the client is safe.
 
-The goal is a small ticket client with read, create and paginated collection operations. It returns canonical ticket objects or stable errors. The earlier reviewed policies are supplied explicitly as checkpoints. The candidate owns the final orchestration and response adapter instead of importing a completed capstone solution.
+This capstone checks all of those behaviors together. It's an independent exercise, which means you build the client and defend it yourself.
+
+The goal is a small ticket client with three operations. It reads one ticket, creates a ticket and collects a list of tickets that comes back in pages. Every call returns either a **canonical ticket**, the one standard ticket shape your callers rely on, or a **stable error**, a fixed, named error the caller can check for.
+
+The policies you reviewed in earlier sessions come with the lab as explicit checkpoints. You write two pieces yourself. The **orchestration** is the code that wires those policies together for each operation. The **response adapter** is the code that turns the service's reply into a canonical ticket. You don't import a finished capstone solution.
 
 > **What you'll learn**
 >
-> - Compose one retry owner with shared budgets, validation and stable caller failures.
-> - Verify safe writes, auth failures, resume state and redacted evidence together.
-> - Review unfamiliar code and adapt a response contract without silently breaking callers.
+> - Wire one retry owner together with shared time budgets, data validation and stable errors for the caller.
+> - Check safe writes, auth failures, resume state and redacted diagnostic events together.
+> - Review code you didn't write, and adapt to a changed response format without quietly breaking callers.
 
 ## Follow one operation through its owners
 
-Figure 1 shows the composition. The page collector calls the same request operation for each page with only its remaining budget. It does not own another transient retry loop.
+Figure 1 shows how the pieces fit. Each job has exactly one **owner**, the one place in the code that makes that decision.
+
+The page collector fetches a list one page at a time. For each page, it calls the same request operation as everything else and hands it only the time that's left. It doesn't run a retry loop of its own.
 
 ```mermaid
 flowchart LR
@@ -41,58 +47,85 @@ flowchart LR
 
 *Figure 1: Retry scheduling, transport and response validation have explicit owners.*
 
-Before calls, validate configuration, request identity, destination and write safety. Each attempt receives clamped phase timeouts. After a received success, decode JSON and required fields, then check elapsed time again. A late valid result still fails the declared caller budget.
+Before any call goes out, the client checks the configuration, the request identity, the destination and whether the write is safe to send. Each attempt then gets **clamped phase timeouts**. A phase timeout is the limit for one stage of a request, such as connecting or reading. Clamped means each limit is cut down to fit inside the time left in the caller's budget.
 
-For a supported write, retain the same key and payload across every attempt. For an unsupported uncertain write, stop after the first call. A body or schema problem is final under this contract. The wrapper emits one attempt event per actual call and one final event per request operation, including a failed operation.
+When a success reply arrives, the client decodes the JSON and checks the required fields. Then it checks the clock again. A valid reply that shows up late still fails, because the caller was promised an answer within a declared budget.
+
+A **supported write** is one where the service offers an idempotency contract (R05), which lets it recognise a repeat. Every attempt of a supported write reuses the same key and the same payload. For an unsupported write with an uncertain outcome, the client stops after the first call.
+
+If the body or schema of a reply is wrong, that error is final under this contract. The client doesn't retry it.
+
+The wrapper also emits diagnostic events. It sends one attempt event for each real call it makes and one final event for each request operation, even when that operation fails.
 
 ## Evaluate observable behavior rather than internal shape
 
-Table 1 states the acceptance boundaries. Tests observe calls, effects, waits, caller results and persisted state. They do not require one particular arrangement of helper functions.
+Table 1 lists what the client must do to pass. The tests only look at things you can see from outside the client. They count calls, check effects on the server, measure waits, read what the caller got back and inspect the saved state. They don't care how you split the work into helper functions.
 
-| Scenario | Observable requirement |
+A **sentinel** in the last row is a made-up marker value planted in the input. The test then searches every emitted event for it.
+
+| What happens | What the tests must see |
 | --- | --- |
-| 503, 503, 200 read | Three calls, bounded jitter, successful result |
-| 401, 403 or invalid schema | One call and the appropriate stable error |
-| Hint exceeds remaining time | No sleep or additional request |
-| Supported write loses its response | Same operation replayed, one effect |
-| Unsupported write loses its response | One call and unsafe-write outcome |
-| Page fetch fails after progress | Prior committed page survives and resumes |
-| Response arrives too late | Budget error even if status is 200 |
-| Diagnostic sentinel in input | No token, key, body or title in emitted events |
+| A read gets 503, 503, then 200 | Three calls, waits with limited random jitter, and a successful result |
+| 401, 403 or a reply with an invalid schema | One call and the matching stable error |
+| The service's wait hint is longer than the time left | No sleep and no extra request |
+| A supported write loses its reply | The same operation is sent again, and the server applies it once |
+| An unsupported write loses its reply | One call and an unsafe-write result |
+| A page fetch fails after earlier pages succeeded | The page already committed is kept, and collection resumes from it |
+| The reply arrives too late | A budget error, even if the status is 200 |
+| A diagnostic sentinel is planted in the input | No token, key, body or title appears in any emitted event |
 
 *Table 1: Recovery must preserve time, state and caller semantics together.*
 
-Deterministic transport tests inject elapsed time and selected HTTPX faults. Real loopback tests separately exercise a physical read timeout and a post-commit delayed response. A mock is useful for repeatable policy evidence, but it cannot certify actual socket timeout behavior. The real teaching server is not a load, TLS, pooling or distributed-concurrency benchmark.
+**Deterministic** tests give the same result on every run. Here they fake the transport and inject elapsed time and chosen HTTPX faults. Separate tests use a real loopback connection, where the client talks to a server on the same machine. Those cover two cases a fake can't. One is a real read timeout. The other is a reply that's delayed after the server has already committed the change.
+
+A mock gives you repeatable evidence about your policy. It can't prove how a real socket times out. The real teaching server has limits too. It isn't a benchmark for load, TLS, connection pooling or distributed concurrency.
 
 ## Adapt the changed response contract
 
-The original service returns id, title and status. The changed fixture returns ticket_id, title and status. The capstone uses an explicit version-two adapter that maps ticket_id back to the canonical id. It rejects an ambiguous object if both identifiers disagree.
+The original service returns three fields: id, title and status. A changed version, used as a test fixture, returns ticket_id, title and status. The identifier has a new name.
 
-The canonical caller result remains stable. A missing new identifier or unsupported schema version fails instead of guessing from unrelated fields. Page items pass through the same adapter before publication, which prevents a read endpoint fix from leaving pagination incompatible.
+The capstone handles this with an explicit version-two adapter. An **adapter** is a small piece of code that translates one response format into the shape your callers expect. This one maps ticket_id back to the canonical id. If a reply carries both identifiers and they disagree, the adapter rejects it as ambiguous.
 
-Changing page size from two to one is a second compatibility probe. It works only because this simulator's cursor refers to a position within an immutable snapshot independently of the page size. Existing complete state remains a saved snapshot. Returning it is a local read: it does not re-check the caller's current permission or the source's current state. The checkpoint scope comes from the configured `principal`, which is caller-supplied configuration rather than an authorization check. A fresh collection requires a deliberately new state path.
+Your callers keep getting the same canonical result. If the new identifier is missing, or the reply names a schema version the adapter doesn't support, the call fails. It doesn't guess an ID from some unrelated field.
+
+Page items go through the same adapter before the client publishes them. Without that step, you could fix the single-ticket read and still leave pagination unable to handle version-two records.
+
+Changing the page size from two to one is a second compatibility test. It works only because of how this simulator's cursor behaves. A **cursor** is the marker that tells the service where the next page starts. Here it points to a position inside an **immutable snapshot**, a fixed copy of the data that never changes. The position means the same thing whatever the page size is.
+
+The **checkpoint** is the saved state that lets a collection resume (R04). Once a collection is complete, its state stays a saved snapshot. Returning it is a local read. The client doesn't re-check whether the caller still has permission, or whether the source has changed since.
+
+The checkpoint's scope comes from the configured `principal`. That value is configuration the caller supplies. It isn't an authorization check. To collect fresh data, you have to pick a new state path on purpose.
 
 ## Review unfamiliar retry code
 
-A review exercise supplies a wrapper with an inner retry owner and an outer business loop. Its failure fixture lets the candidate count the combined service calls and trace the lost deadline. The task is to reproduce the defect, assign retry ownership and retain the caller contract while repairing it.
+One exercise hands you a wrapper someone else wrote. It has an inner retry owner and an outer business loop around it. A failure fixture lets you count the total calls the service receives and trace where the deadline gets lost. Your job is to reproduce the defect, decide which part owns retries, and fix it while keeping the caller contract intact.
 
-A useful review names the trigger, observed effect, violated requirement and a regression check. Saying that a loop looks inefficient is weaker than demonstrating that two outer starts each trigger three inner calls under what was meant to be a three-call policy. The separate reviewer key contains the worked repair and remains outside the candidate module.
+A useful review names four things. It names the trigger, the effect you observed, the requirement that was broken, and a regression check that would catch the bug next time.
+
+Saying a loop looks inefficient carries little weight. Showing the numbers carries much more. Two outer starts each trigger three inner calls, which makes six calls under a policy meant to allow three. The worked repair sits in a separate reviewer key, outside the candidate module you work in.
 
 ## Defend the remaining production decisions
 
-This client is synchronous and cannot forcibly cancel all in-flight work. Its idempotency state disappears with the simulator process. Its resume file assumes one writer and a stable source snapshot. Its quota hints coordinate only the current caller. These limits remain after passing the acceptance suite.
+Passing the acceptance suite doesn't remove these limits:
 
-A candidate can propose durable idempotency storage, explicit cancellation, shared admission control, transactional collection state or provider-specific token renewal. Each proposal needs a failure model and a test plan. The optional circuit-breaker extension should come after the retry behavior works: define open, half-open and closed transitions, how probes consume budget, and which final failures count toward opening. No breaker is implemented in the core capstone.
+- The client is synchronous, and it can't forcibly cancel all work that's already in flight.
+- Its idempotency state lives in the simulator process and disappears with it.
+- Its resume file assumes a single writer and a source snapshot that stays the same.
+- Its quota hints coordinate only the current caller.
 
-The authored session timeboxes are estimates. Agent execution demonstrates that the materials run, not that a learner completed an independent interview attempt. Record actual study and unaided assessment evidence separately when available. Use the [cumulative mock](../../../interview/mock-interview.md) and [rubric](../../../interview/rubric.md) for a separate observed assessment with provisional thresholds.
+You can propose fixes such as durable idempotency storage, explicit cancellation, shared admission control, transactional collection state or provider-specific token renewal. Each proposal needs a failure model, which says what goes wrong and how the design copes, and a test plan.
 
-The [production discussion](../../../interview/production-discussion.md) asks how an uncertain write is reconciled before any repeat, where a shared limiter belongs once the provider's quota scope is known, and why moving the checkpoint file to shared storage does not give it leases. The [remediation map](../../../interview/remediation.md) points each weak objective to a further lab or card exercise.
+There's also an optional circuit-breaker extension. A **circuit breaker** stops calls to a failing service for a while (open), lets a few probe calls through to test it (half-open), and goes back to normal traffic (closed). Build it only after the retry behavior works. You'd define the open, half-open and closed transitions, how probes use up the budget, and which final failures count toward opening. The core capstone doesn't implement a breaker.
+
+The session timeboxes are the author's estimates. When an agent runs the materials, that shows they work. It doesn't show that a learner finished an independent interview attempt. Record your actual study time and any unaided assessment results separately, when you have them. For a separate, observed assessment, use the [cumulative mock](../../../interview/mock-interview.md) and [rubric](../../../interview/rubric.md). Their thresholds are provisional.
+
+The [production discussion](../../../interview/production-discussion.md) asks how you reconcile an uncertain write before any repeat. It asks where a shared limiter belongs once you know the provider's quota scope. It also asks why moving the checkpoint file to shared storage doesn't give it leases. A **lease** is a time-limited claim that lets only one writer update the file. The [remediation map](../../../interview/remediation.md) points each weak objective to a further lab or card exercise.
 
 ## Check your reasoning
 
-<details><summary>How does a page collection preserve one elapsed budget?</summary><p>It records one outer deadline. Each page operation receives only the time still remaining, including earlier calls and waits. The request policy remains the sole retry owner.</p></details>
-<details><summary>Why adapt page items as well as a single-ticket response?</summary><p>Both operations return the same caller ticket type. Updating only the single-ticket route leaves collection unable to validate or publish version-two records consistently.</p></details>
-<details><summary>What evidence supports claiming safe write recovery?</summary><p>Show the documented server key contract, unchanged key and payload, two observed calls after the lost response and one server effect. Client success alone cannot prove the effect count.</p></details>
+<details><summary>How does a page collection preserve one elapsed budget?</summary><p>It records one outer deadline at the start. Each page operation gets only the time that's still left, after counting earlier calls and waits. The request policy stays the only retry owner.</p></details>
+<details><summary>Why adapt page items as well as a single-ticket response?</summary><p>Both operations return the same ticket type to the caller. If you update only the single-ticket route, collection can't validate or publish version-two records consistently.</p></details>
+<details><summary>What evidence supports claiming safe write recovery?</summary><p>Show the server's documented key contract. Then show that the key and payload stayed the same, that two calls were observed after the lost reply, and that the server recorded one effect. Success on the client side alone can't prove how many effects happened.</p></details>
 
 ## References
 
