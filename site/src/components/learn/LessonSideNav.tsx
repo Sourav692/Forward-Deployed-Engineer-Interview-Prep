@@ -3,6 +3,7 @@ import type { CurriculumModule, CurriculumTrack } from '@/lib/curriculum-types'
 import { learnHref, trackLabel, type LearnLesson } from '@/lib/learn'
 import type { ReadingDocument } from '@/lib/reading'
 import { cx, focusRing } from '@/components/ui'
+import { lessonGuide } from './LessonReader'
 import { LessonToc, type TocHeading } from './LessonToc'
 import { moduleTag } from '@/lib/curriculum-href'
 
@@ -34,6 +35,8 @@ export function LessonSideNav({
   // A grouped module (the final week's days) heads each group's first lesson with its title
   // and drops the running number, which would clash with the review numbers.
   const groupAt = new Map((mod.groups ?? []).map((g) => [g.lessons[0], g.title]))
+
+  const guide = lessonGuide(doc)
 
   const body = (
     <nav aria-label={`${mod.title}: lessons and contents`} className="text-[0.8125rem]">
@@ -92,7 +95,20 @@ export function LessonSideNav({
         </summary>
         <div className="border-t border-border p-3">{body}</div>
       </details>
-      <aside className="no-print sticky top-20 hidden max-h-[calc(100vh-6rem)] overflow-y-auto pb-6 pr-2 lg:block">{body}</aside>
+      <aside className="no-print sticky top-20 hidden max-h-[calc(100vh-6rem)] overflow-y-auto pb-6 pr-2 lg:block">
+        {guide && (
+          <a
+            href={guide.src}
+            target="_blank"
+            rel="noopener"
+            className={cx('mb-4 block border border-border-strong px-3 py-2 text-[0.8125rem] hover:border-text', focusRing)}
+          >
+            <span className="font-semibold underline underline-offset-2">Interview guide</span>
+            <span className="mt-0.5 block text-muted">This lesson recast for interview prep. Opens in a new tab.</span>
+          </a>
+        )}
+        {body}
+      </aside>
     </>
   )
 }

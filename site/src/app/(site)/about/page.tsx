@@ -66,7 +66,7 @@ export default function AboutPage() {
           </h2>
           <p className="mt-2">
             Most lessons are written for this site. {credited} draw on books, guides and courses by other authors,
-            summarised in our own words, and each one names its source in a credit line under the title.{' '}
+            summarised in our own words, and each one names its source in a credit line at the end.{' '}
             <Link href="/library/credits" className={link}>
               Credits
             </Link>{' '}

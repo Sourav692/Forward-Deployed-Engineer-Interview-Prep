@@ -65,6 +65,24 @@ export default async function LessonPage({ params }: { params: Promise<Params> }
   // The Editorial head is tagged with the area the lesson is served under.
   const area = isLearnTrack(track.slug) ? 'Learn' : 'Interview'
 
+  // The spec line under the title: the module, the place in it and the reader's progress.
+  const spec = (
+    <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <Link href={learnHref.module(mod)} className={cx('rounded-sm text-[0.8125rem] font-semibold hover:text-accent', focusRing)}>
+        {mod.title}
+      </Link>
+      {index >= 0 && (
+        <span className="text-[0.8125rem] text-subtle">
+          Lesson {index + 1} of {count}
+        </span>
+      )}
+      <div className="min-w-32 flex-1">
+        <ModuleProgress input={input} />
+      </div>
+      <ModuleStatusBadge input={input} size="xs" />
+    </div>
+  )
+
   return (
     <>
       <JsonLd
@@ -94,21 +112,6 @@ export default async function LessonPage({ params }: { params: Promise<Params> }
       <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10">
         <LessonSideNav track={track} module={mod} lessons={siblings} current={lesson.slug} doc={doc} />
         <div className="mx-auto w-full min-w-0 max-w-[60rem]">
-          <div className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-border bg-surface px-3 py-2">
-            <Link href={learnHref.module(mod)} className={cx('rounded-sm text-[0.8125rem] font-semibold hover:text-accent', focusRing)}>
-              {mod.title}
-            </Link>
-            {index >= 0 && (
-              <span className="text-[0.8125rem] text-subtle">
-                Lesson {index + 1} of {count}
-              </span>
-            )}
-            <div className="min-w-32 flex-1">
-              <ModuleProgress input={input} />
-            </div>
-            <ModuleStatusBadge input={input} size="xs" />
-          </div>
-
           <StorageNotice />
 
           <ReviewLinks lessonSlug={lesson.slug} />
@@ -119,7 +122,7 @@ export default async function LessonPage({ params }: { params: Promise<Params> }
             </div>
           )}
 
-          <LessonReader page={page} twins={await lessonTwins(lesson.slug)} explorer={await lessonExplorer(lesson.slug)} tag={area} />
+          <LessonReader page={page} twins={await lessonTwins(lesson.slug)} explorer={await lessonExplorer(lesson.slug)} tag={area} spec={spec} />
 
           {scenarioMock && <MockScorer lessonSlug={lesson.slug} title={lesson.title} href={lesson.href} rounds={mockRounds} />}
 
