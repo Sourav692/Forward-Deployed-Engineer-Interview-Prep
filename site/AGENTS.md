@@ -63,9 +63,10 @@ Every page follows one layout, decided on 30 October 2026 after the casebook tri
 
 - **Shell.** The header, `<main id="main">` and footer cap at 90rem (`max-w-[90rem]` in `src/app/layout.tsx`) and centre, so the gutters grow on wider screens.
 - **Fonts.**
-  - Body text is Inter everywhere. The body rule in `src/app/globals.css` and `--font-body` in `src/components/landing/tokens.css` both name `var(--font-inter)`.
+  - Body text is Inter everywhere: the body rule in `src/app/globals.css` uses `--font-body`, which names `var(--font-inter)`.
   - Never use `var(--font-sans)` for this: Tailwind inlines it, so it is empty at runtime and the text falls back to the system font.
-  - Headings and labels keep the condensed display face (Bricolage Grotesque, `--font-display`).
+  - The condensed display face (Bricolage Grotesque, `--font-display`) is for text of 20px and above. Smaller headings, labels, navigation, buttons and table heads use Inter at 500 or 600.
+  - A section heading is never smaller than the body text under it.
   - No serif body text. The one exception is the standalone interview guides in `public/guides/rag/`, which keep the `course-content` skill's fonts.
 - **Reading column.**
   - Lessons (Learn and Interview), case pages, worksheets and the Last-Day guides read in a column up to 60rem wide, centred beside any sidebar.

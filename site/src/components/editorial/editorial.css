@@ -67,17 +67,16 @@
 }
 
 /* A head set below 20px takes the text face: the condensed cut is unreadable that small. */
-.editorial-page :is(h1, h2, h3, h4):is(.text-sm, .text-base, .text-lg) { font-family: var(--font-body); font-weight: 600; font-variation-settings: normal; letter-spacing: 0; }
+.editorial-page :is(h1, h2, h3, h4):is(.text-xs, .text-sm, .text-base, .text-lg, [class*='text-[0.'], [class*='text-[1.0'], [class*='text-[1.1']) { font-family: var(--font-body); font-weight: 600; font-variation-settings: normal; letter-spacing: 0; }
 
-/* Labels, controls, nav, captions and table heads: the display face at its label cut. */
+/* Labels, controls, nav, captions and table heads: the text face. The display face starts at 20px. */
 .editorial-page :is(button, nav, label, th, small, figcaption, [role='group'], .cb-label) {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-weight: 500;
-  font-variation-settings: "opsz" 12;
   font-variant-numeric: lining-nums tabular-nums;
 }
 /* Shared components set some labels in tracked capitals; the theme never does (54). */
-.editorial-page .uppercase { text-transform: none; letter-spacing: 0; font-family: var(--font-display); font-weight: 500; font-variation-settings: "opsz" 12; }
+.editorial-page .uppercase { text-transform: none; letter-spacing: 0; font-family: var(--font-body); font-weight: 500; }
 
 .editorial-page a { text-decoration-color: var(--color-rule-2); text-underline-offset: 0.2em; }
 .editorial-page a:hover { text-decoration-color: var(--color-accent); }
@@ -180,9 +179,8 @@
 .editorial-page .cb-row-facts {
   display: flex;
   gap: 1rem;
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-weight: 500;
-  font-variation-settings: "opsz" 12;
   font-size: var(--text-sm);
   font-variant-numeric: lining-nums tabular-nums;
   color: var(--color-muted);
@@ -191,9 +189,8 @@
 .editorial-page .cb-row-twin {
   display: inline-block;
   margin: -0.375rem 0 0.875rem;
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-weight: 500;
-  font-variation-settings: "opsz" 12;
   font-size: var(--text-sm);
   color: var(--color-ink-2);
   text-decoration: underline;
@@ -225,9 +222,8 @@
   padding: 0.125rem 0.5rem;
   background: var(--color-accent);
   color: var(--color-accent-ink);
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-weight: 500;
-  font-variation-settings: "opsz" 12;
   font-size: var(--text-sm);
   text-decoration: none;
 }
@@ -243,8 +239,8 @@
   .editorial-page .cb-facts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .editorial-page .cb-facts > div, .editorial-page .cb-facts > div + div { border-left: 0; padding: 0.75rem 1rem 0 0; }
 }
-.editorial-page .cb-facts dt { font-family: var(--font-display); font-weight: 500; font-variation-settings: "opsz" 12; font-size: 0.8125rem; color: var(--color-muted); }
-.editorial-page .cb-facts dd { margin: 0.125rem 0 0; font-family: var(--font-display); font-weight: 500; font-variation-settings: "opsz" 12; font-size: 1rem; color: var(--color-ink); font-variant-numeric: lining-nums tabular-nums; }
+.editorial-page .cb-facts dt { font-family: var(--font-body); font-weight: 500; font-size: 0.8125rem; color: var(--color-muted); }
+.editorial-page .cb-facts dd { margin: 0.125rem 0 0; font-family: var(--font-body); font-weight: 500; font-size: 1rem; color: var(--color-ink); font-variant-numeric: lining-nums tabular-nums; }
 
 /* The contents sidebar: the open page carries a heavy ink bar, never a filled pill. */
 .editorial-page .cb-nav-item {
@@ -289,9 +285,8 @@
   padding: 1rem 1.25rem;
   background: var(--color-paper-2);
   border-top: var(--rule-hair) solid var(--color-rule-2);
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-weight: 500;
-  font-variation-settings: "opsz" 12;
   font-size: 1rem;
   color: var(--color-ink);
 }
@@ -325,7 +320,7 @@
 .editorial-page :is(.reading, .prose) :is(p, ul, ol, blockquote) { max-width: 75ch; }
 .editorial-page section > h2 { font-size: var(--text-h2); line-height: 1.05; margin-bottom: 1.25rem; padding-top: 1rem; border-top: var(--rule-hair) solid var(--color-rule-2); }
 .editorial-page .reading h3 { font-size: var(--text-h3); line-height: 1.15; margin-top: 2rem; }
-.editorial-page .reading :is(h4, h5) { font-family: var(--font-display); font-weight: var(--display-weight); font-variation-settings: "wdth" 75, "opsz" 24; letter-spacing: var(--tracking-display); color: var(--color-ink); font-size: 1.0625rem; }
+.editorial-page .reading :is(h4, h5) { font-family: var(--font-body); font-weight: 600; font-variation-settings: normal; letter-spacing: 0; color: var(--color-ink); font-size: 1.0625rem; }
 .editorial-page .reading strong { color: var(--color-ink); font-weight: 600; }
 .editorial-page .reading a { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-rule-2); }
 .editorial-page .reading a:hover { text-decoration-color: var(--color-accent); }
@@ -386,10 +381,10 @@
 .editorial-page .cb-entry-title a { color: var(--color-ink); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.12em; transition: text-decoration-color var(--dur-short) var(--ease-out); }
 .editorial-page .cb-entry:hover .cb-entry-title a { text-decoration-color: var(--color-accent); }
 .editorial-page .cb-entry-body { margin-top: 0.75rem; font-size: 1rem; line-height: 1.5; color: var(--color-ink-2); max-width: 46ch; }
-.editorial-page .cb-entry-facts { margin-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 1rem; font-family: var(--font-display); font-weight: 500; font-variation-settings: "opsz" 12; font-size: var(--text-sm); color: var(--color-muted); font-variant-numeric: lining-nums tabular-nums; }
+.editorial-page .cb-entry-facts { margin-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 1rem; font-family: var(--font-body); font-weight: 500; font-size: var(--text-sm); color: var(--color-muted); font-variant-numeric: lining-nums tabular-nums; }
 
-/* A small head inside a list (a module row, a path's track): the row face, not the display cut. */
-.editorial-page .cb-small-head { font-weight: 500; font-variation-settings: "wdth" 85, "opsz" 24; letter-spacing: 0; font-size: 1.125rem; line-height: 1.2; }
+/* A small head inside a list (a module row, a path's track): the text face. */
+.editorial-page .cb-small-head { font-family: var(--font-body); font-weight: 600; font-variation-settings: normal; letter-spacing: 0; font-size: 1.0625rem; line-height: 1.3; }
 
 /* The hero's On this page rows wrap: a stage title is longer than a section name. */
 .editorial-page .cb-hero-side nav[aria-label='On this page'] a { white-space: normal; }
@@ -410,7 +405,7 @@
 .editorial-page .cb-lab-frame figcaption { border-top: var(--rule-hair) solid var(--color-rule); padding: 0.5rem 1rem; font-size: 0.875rem; color: var(--color-muted); }
 /* Interactive lab in a lesson (FE-06): a ruled card with the lab's name and an Open link. */
 .editorial-page .cb-lab-card { border: var(--rule-hair) solid var(--color-rule-2); background: var(--color-paper); padding: 1.25rem 1.5rem; }
-.editorial-page .cb-lab-card__title { margin-top: 0.25rem; font-family: var(--font-display); font-weight: 700; font-size: 1.125rem; line-height: 1.25; color: var(--color-ink); }
+.editorial-page .cb-lab-card__title { margin-top: 0.25rem; font-family: var(--font-body); font-weight: 600; font-size: 1.125rem; line-height: 1.25; color: var(--color-ink); }
 .editorial-page .cb-lab-card__lead { margin-top: 0.25rem; font-size: 0.875rem; color: var(--color-muted); }
 /*
  * Animated diagram in a lesson (FE-13, AnimatedDiagram.tsx), ported from the course's
@@ -424,10 +419,10 @@
 .editorial-page .anim__canvas { overflow-x: auto; }
 .editorial-page .anim svg { display: block; width: 100%; min-width: 640px; height: auto; }
 .editorial-page .anim .lane { fill: none; stroke: var(--color-rule-2); stroke-width: 1; }
-.editorial-page .anim .lane-label { font: 500 14px var(--font-display); fill: var(--color-muted); }
+.editorial-page .anim .lane-label { font: 500 14px var(--font-body); fill: var(--color-muted); }
 .editorial-page .anim .box { fill: var(--color-node); stroke: var(--color-muted); stroke-width: 1; transition: stroke var(--dur-short) var(--ease-out); }
-.editorial-page .anim .label { font: 500 15px var(--font-display); fill: var(--color-ink); text-anchor: middle; dominant-baseline: middle; }
-.editorial-page .anim .small { font: 400 13px var(--font-display); fill: var(--color-ink-2); text-anchor: middle; dominant-baseline: middle; }
+.editorial-page .anim .label { font: 500 15px var(--font-body); fill: var(--color-ink); text-anchor: middle; dominant-baseline: middle; }
+.editorial-page .anim .small { font: 400 13px var(--font-body); fill: var(--color-ink-2); text-anchor: middle; dominant-baseline: middle; }
 .editorial-page .anim .fig { font: 400 13px var(--font-outlier); fill: var(--color-ink); text-anchor: middle; dominant-baseline: middle; }
 .editorial-page .anim .edge { fill: none; stroke: var(--color-muted); stroke-width: 1.25; transition: stroke var(--dur-short) var(--ease-out); }
 .editorial-page .anim .edge.dashed { stroke-dasharray: 5 4; }
@@ -514,7 +509,7 @@
 .editorial-page .cb-ex-panel { border: var(--rule-hair) solid var(--color-rule-2); padding: 1.25rem; background: var(--color-paper); }
 .editorial-page .cb-ex-number { font-family: var(--font-display); font-weight: var(--display-weight); font-variation-settings: "wdth" 75, "opsz" 48; font-size: var(--text-row); line-height: 1.15; color: var(--color-accent); font-variant-numeric: lining-nums tabular-nums; }
 .editorial-page .cb-ex-reveal { border: var(--rule-hair) solid var(--color-rule-2); background: var(--color-paper-2); padding: 1rem 1.25rem; }
-.editorial-page .cb-ex-reveal > summary { cursor: pointer; font-family: var(--font-display); font-weight: 500; font-size: 1.0625rem; padding-block: 0.5rem; }
+.editorial-page .cb-ex-reveal > summary { cursor: pointer; font-family: var(--font-body); font-weight: 500; font-size: 1.0625rem; padding-block: 0.5rem; }
 .editorial-page .cb-ex-contents ol { display: flex; gap: 0.375rem; overflow-x: auto; padding-bottom: 0.5rem; margin-bottom: 1rem; }
 .editorial-page .cb-ex-contents a { display: block; white-space: nowrap; padding: 0.375rem 0.625rem; border: var(--rule-hair) solid var(--color-rule); color: var(--color-muted); font-size: var(--text-sm); text-decoration: none; }
 .editorial-page .cb-ex-contents a:hover { color: var(--color-ink); border-color: var(--color-ink); }
