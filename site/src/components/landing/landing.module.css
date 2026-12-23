@@ -128,7 +128,7 @@
 .heroLead { margin-top: var(--space-lg); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-xl); }
 .express { margin-top: var(--space-md); font-family: var(--font-body); }
-.express a { font-weight: 500; }
+.express a { display: inline-block; padding-block: 0.8rem; font-weight: 500; }
 
 /* Areas: contents as rows */
 .rows { margin-top: var(--space-2xl); border-top: var(--rule-hair) solid var(--color-rule-2); }
@@ -227,7 +227,8 @@
 .insideGroups {
   margin-top: var(--space-sm);
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* Nine groups: three full rows. An empty cell would show the grid's line colour as a block. */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--rule-hair);
   background: color-mix(in oklab, var(--band-ink) 30%, transparent);
   border: var(--rule-hair) solid color-mix(in oklab, var(--band-ink) 30%, transparent);
@@ -259,12 +260,14 @@
   .beside, .tables { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-xl); }
   .insideHead { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-md); }
   .insideAreas, .insideGroups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* An odd last group takes the whole row, so no cell is empty. */
+  .insideGroup:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .row { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-xs); }
   .rowLink { justify-self: start; }
 }
 @media (max-width: 40rem) {
   .pairs, .indexRow { grid-template-columns: minmax(0, 1fr); }
-  .insideAreas { grid-template-columns: minmax(0, 1fr); }
+  .insideAreas, .insideGroups { grid-template-columns: minmax(0, 1fr); }
   .insidePurpose { min-height: 0; }
   .indexRow { row-gap: var(--space-2xs); }
   .section { margin-top: var(--section-gap-s); }

@@ -2,17 +2,14 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { NAV, UTILITY_NAV } from '@/lib/editorial'
+import { NAV } from '@/lib/editorial'
 import { cx } from '@/components/ui/cx'
 import { Icon } from './Icon'
 import { isActive, OPEN_SEARCH_EVENT } from './nav'
 
-/** Areas in the bottom bar, in order, then Progress (FE-16). */
-const BOTTOM_IDS = ['learn', 'practice', 'interview'] as const
-const BOTTOM = [
-  ...BOTTOM_IDS.map((id) => NAV.find((item) => item.id === id)!),
-  UTILITY_NAV.find((item) => item.id === 'progress')!,
-]
+/** Areas in the bottom bar, in order (FE-16). Search follows them; Progress is in the mobile menu. */
+const BOTTOM_IDS = ['learn', 'design', 'practice', 'interview'] as const
+const BOTTOM = BOTTOM_IDS.map((id) => NAV.find((item) => item.id === id)!)
 
 const ITEM =
   'flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-[0.6875rem] transition-colors'

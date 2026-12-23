@@ -191,7 +191,7 @@ export function SearchDialog() {
         onFocus={() => void loadIndex().catch(() => {})}
         aria-label="Search the site"
         aria-keyshortcuts="Meta+K Control+K /"
-        className={`flex items-center gap-2 rounded-md border border-border bg-surface px-2.5 py-1.5 text-[0.8125rem] text-subtle transition-colors hover:border-border-strong hover:text-muted ${focusRing}`}
+        className={`flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md border border-border bg-surface px-2.5 py-1.5 text-[0.8125rem] text-subtle transition-colors hover:border-border-strong hover:text-muted ${focusRing}`}
       >
         <svg viewBox="0 0 16 16" aria-hidden className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2">
           <circle cx="7" cy="7" r="4.5" />
