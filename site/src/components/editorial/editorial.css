@@ -217,6 +217,9 @@
 
 .editorial-page .cb-case-head { padding-block: 1.5rem 2rem; border-bottom: var(--rule-heavy) solid var(--color-ink); margin-bottom: 2.5rem; }
 .editorial-page .cb-case-head h1 { font-size: var(--text-h1); line-height: 0.95; max-width: 18ch; }
+/* The part of a long title after its colon (PageHead). */
+.editorial-page .cb-h1-detail { display: block; max-width: 40ch; margin-top: 0.75rem; font-family: var(--font-body); font-weight: 500; font-variation-settings: normal; font-size: var(--text-lead); letter-spacing: 0; line-height: 1.3; color: var(--color-ink-2); }
+.editorial-page .cb-h1-detail::first-letter { text-transform: uppercase; }
 .editorial-page .cb-tag {
   display: inline-block;
   padding: 0.125rem 0.5rem;

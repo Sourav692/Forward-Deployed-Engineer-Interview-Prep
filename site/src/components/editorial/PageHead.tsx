@@ -5,6 +5,12 @@ import type { TwinLink } from '@/lib/twins'
 
 export type PageFact = { term: string; value: ReactNode }
 
+/** A long "Topic: detail" title, split at its first colon. A short lead ("Part 2") stays in one piece. */
+function splitTitle(title: string): [string, string?] {
+  const at = title.indexOf(': ')
+  return title.length > 55 && at > 8 ? [title.slice(0, at), title.slice(at + 2)] : [title]
+}
+
 /**
  * The head of a casebook, practice or interview page (Hallmark, Editorial theme): the area as the
  * one green tag, the title as a condensed head, an optional standfirst, then the facts
@@ -41,11 +47,14 @@ export function PageHead({
     { term: 'By', value: AUTHOR },
     ...(updated ? [{ term: 'Last updated', value: formatDate(updated) }] : []),
   ]
+  const [head, detail] = splitTitle(title)
   return (
     <header className="cb-case-head">
       {tag && <span className="cb-tag">{tag}</span>}
-      <h1 id={titleId} className={tag ? 'mt-4' : undefined}>
-        {title}
+      {/* The label keeps the full title as the accessible name when the detail sits on its own line. */}
+      <h1 id={titleId} className={tag ? 'mt-4' : undefined} aria-label={detail && title}>
+        {head}
+        {detail && <span className="cb-h1-detail">{detail}</span>}
       </h1>
       {standfirst && <p className="cb-purpose-text mt-4 max-w-[40rem]">{standfirst}</p>}
       {all && (
