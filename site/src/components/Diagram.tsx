@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import DIAGRAMS from '../../public/diagrams/index.json'
 import { diagramAlt, diagramKey } from '@/lib/diagram-key'
 import { diagramThemeVariables } from '@/lib/diagram-theme'
@@ -36,6 +36,7 @@ function StaticDiagram({ id, alt, width, height }: { id: string; alt: string; wi
         alt={alt}
         width={width}
         height={height}
+        style={{ '--natural': `${width}px` } as CSSProperties}
         loading="lazy"
         decoding="async"
         className={`diagram-${theme} mx-auto h-auto ${natural ? 'max-w-none' : 'max-w-full'}`}
@@ -43,7 +44,14 @@ function StaticDiagram({ id, alt, width, height }: { id: string; alt: string; wi
     ))
   return (
     <div className="space-y-1.5">
-      <div ref={box} role="figure" aria-label="Diagram" className="mermaid-figure rounded-lg border border-border bg-surface p-3">
+      <div
+        ref={box}
+        role="figure"
+        aria-label="Diagram"
+        // On a phone a wide diagram scrolls inside its frame, so the frame takes focus for the arrow keys.
+        tabIndex={wide ? 0 : undefined}
+        className="mermaid-figure rounded-lg border border-border bg-surface p-3"
+      >
         {images(false)}
       </div>
       {wide && <FullSize width={width}>{images(true)}</FullSize>}
@@ -51,13 +59,13 @@ function StaticDiagram({ id, alt, width, height }: { id: string; alt: string; wi
   )
 }
 
-/** True when a diagram this wide would shrink below about two thirds to fit `box` (see FullSize). */
+/** True when a diagram this wide would shrink below three quarters to fit `box` (see FullSize). */
 function useTooWide(box: React.RefObject<HTMLDivElement | null>, width: number): boolean {
   const [wide, setWide] = useState(false)
   useEffect(() => {
     const el = box.current
     if (!el || !width) return
-    const measure = () => setWide(width > el.clientWidth * 1.5)
+    const measure = () => setWide(width * 0.75 > el.clientWidth)
     measure()
     const resize = new ResizeObserver(measure)
     resize.observe(el)

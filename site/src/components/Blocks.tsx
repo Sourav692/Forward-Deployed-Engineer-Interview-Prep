@@ -4,6 +4,7 @@ import type { Block, Cell } from '@/lib/parse'
 import { AutoTextarea } from './AutoTextarea'
 import { REVIEWS, SCORECARD_REMEDIATION, reviewHref } from '@/lib/editorial'
 import { Diagram } from './Diagram'
+import { cx } from './ui'
 
 /**
  * Renders parsed markdown blocks. The same component draws worksheets and answer
@@ -104,12 +105,14 @@ function Editable({
   id,
   label,
   placeholder,
+  rows,
   answers,
   onAnswer,
 }: {
   id: string
   label: string
   placeholder?: string
+  rows?: number
 } & BlocksProps) {
   if (!onAnswer) return <span className="text-subtle">—</span>
   return (
@@ -118,6 +121,7 @@ function Editable({
       onChange={(value) => onAnswer(id, value)}
       ariaLabel={label}
       placeholder={placeholder}
+      rows={rows}
     />
   )
 }
@@ -134,12 +138,15 @@ function TableView({ block, ...p }: { block: Extract<Block, { kind: 'table' }> }
     })),
   )
   const rows = [...block.rows, ...addedRows]
+  // A grid the reader types into stacks on a phone: one block per row, each field under its
+  // column's name. A table to read keeps its columns and scrolls.
+  const stack = Boolean(p.onAnswer) && rows.some((row) => row.some((cell) => cell.editable))
 
   return (
     <div className="space-y-2">
       <div className="overflow-x-auto rounded-lg border border-border" tabIndex={0} role="region" aria-label="Table">
-        <table className="w-full border-collapse text-left text-[0.9375rem]">
-          <thead>
+        <table className={cx('w-full border-collapse text-left text-[0.9375rem]', stack && 'max-sm:block')}>
+          <thead className={cx(stack && 'max-sm:sr-only')}>
             <tr className="bg-surface-2">
               {block.headers.map((header, i) => (
                 <th
@@ -152,15 +159,22 @@ function TableView({ block, ...p }: { block: Extract<Block, { kind: 'table' }> }
               ))}
             </tr>
           </thead>
-          <tbody>
+          <tbody className={cx(stack && 'max-sm:block')}>
             {rows.map((row, r) => (
-              <tr key={r} className="border-b border-border last:border-0">
+              <tr key={r} className={cx('border-b border-border last:border-0', stack && 'max-sm:block max-sm:py-2')}>
                 {row.map((cell, c) => (
-                  <td key={c} className="align-top px-3 py-2">
+                  <td key={c} className={cx('align-top px-3 py-2', stack && 'max-sm:block', stack && c === 0 && !cell.editable && 'max-sm:font-semibold')}>
+                    {/* The first column names the row; the field's own label already says its column aloud. */}
+                    {stack && (c > 0 || cell.editable) && (
+                      <span aria-hidden className="mb-1 block text-sm font-medium text-muted sm:hidden">
+                        {block.headers[c]}
+                      </span>
+                    )}
                     {cell.editable ? (
                       <Editable
                         id={cell.id}
                         label={`${block.headers[c]} row ${r + 1}`}
+                        rows={2}
                         {...p}
                       />
                     ) : (

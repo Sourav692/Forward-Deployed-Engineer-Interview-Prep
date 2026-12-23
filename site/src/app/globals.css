@@ -464,6 +464,21 @@ body {
 .reading tr:last-child td {
   border-bottom: 0;
 }
+/* On a phone each column is as wide as its text, up to about four words a line, and the
+   table scrolls in its wrapper. The first column stays in view, so it is narrower. */
+@media (max-width: 639px) {
+  .reading .table-wrap table {
+    width: max-content;
+    min-width: 100%;
+  }
+  .reading .table-wrap :is(td, th) {
+    min-width: 0;
+    max-width: 14rem;
+  }
+  .reading .table-wrap :is(td, th):first-child {
+    max-width: 9rem;
+  }
+}
 /* Case pages with chapters: text columns read left-aligned whatever the source table
    says, and on a phone the first column stays put while a wide table scrolls. */
 .case-chapters .reading :is(td, th)[align] {
@@ -514,13 +529,22 @@ body {
 }
 
 /*
- * Diagrams render at their natural size and the container scrolls. Fitting them to
- * the column instead would shrink a wide flowchart until its labels are unreadable,
- * which is worse than a horizontal scroll on the few diagrams wide enough to need one.
+ * A diagram shrinks to fit its column; "Open full size" covers one too wide to read there.
+ * On a phone it stops at three quarters of its natural size, where a label is still about
+ * 12px, and the frame scrolls instead.
  */
 .mermaid-figure svg {
   display: block;
   margin-inline: auto;
+}
+@media (max-width: 639px) {
+  .mermaid-figure {
+    overflow-x: auto;
+  }
+  .mermaid-figure img {
+    width: max(min(100%, var(--natural)), calc(var(--natural) * 0.75));
+    max-width: none;
+  }
 }
 
 /* Static diagrams (ENH-24b): one SVG file per theme; show the one for the page's theme. */
