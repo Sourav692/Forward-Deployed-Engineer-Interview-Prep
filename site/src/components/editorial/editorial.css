@@ -66,8 +66,9 @@
   min-width: 0;
 }
 
-/* A head set below 20px takes the text face: the condensed cut is unreadable that small. */
-.editorial-page :is(h1, h2, h3, h4):is(.text-xs, .text-sm, .text-base, .text-lg, [class*='text-[0.'], [class*='text-[1.0'], [class*='text-[1.1']) { font-family: var(--font-body); font-weight: 600; font-variation-settings: normal; letter-spacing: 0; }
+/* A head set below 20px takes the text face: the condensed cut is unreadable that small. The
+   heads in `:not()` are set at 22px or more further down, whatever size class they carry. */
+.editorial-page :is(h1, h2, h3, h4):is(.text-xs, .text-sm, .text-base, .text-lg, [class*='text-[0.'], [class*='text-[1.0'], [class*='text-[1.1']):not(:where(section > h2, .reading h3, .story-bank-card h3)) { font-family: var(--font-body); font-weight: 600; font-variation-settings: normal; letter-spacing: 0; }
 
 /* Labels, controls, nav, captions and table heads: the text face. The display face starts at 20px. */
 .editorial-page :is(button, nav, label, th, small, figcaption, [role='group'], .cb-label) {
