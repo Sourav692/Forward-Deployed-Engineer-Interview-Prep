@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T11:30:48.843Z",
+  "generatedAt": "2026-12-23T19:40:20.891Z",
   "modules": [
     {
       "id": "01-customer-discovery-and-decomposition",
@@ -187,7 +187,7 @@
               "order": 1,
               "title": "Customer Focus and Discovery",
               "minutes": 4,
-              "updated": "2026-10-28"
+              "updated": "2026-12-24"
             },
             {
               "slug": "communication-and-influence",
@@ -208,7 +208,7 @@
               "order": 4,
               "title": "Delivery Under Pressure",
               "minutes": 4,
-              "updated": "2026-10-28"
+              "updated": "2026-12-24"
             },
             {
               "slug": "ownership-standards-and-failure",
