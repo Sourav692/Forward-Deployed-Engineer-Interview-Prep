@@ -22,14 +22,13 @@ export function ContentsGroup({ group, unit }: { group: TrackGroup; unit: [strin
       </div>
       <ul className="cb-rows">
         {group.items.map((item) => {
-          // A title like "Customer Support Automation · Case Study" names its kind after the dot.
-          const [name, kind] = item.title.split(' · ')
+          // "Customer Support Automation · Case Study" names its kind after the dot; the page already says it.
+          const [name] = item.title.split(' · ')
           return (
             <li key={item.href} className="cb-row">
               <Link href={item.href} className="cb-row-link">
                 <span className="cb-row-title">{name}</span>
                 <span className="cb-row-facts">
-                  {kind && <span>{kind}</span>}
                   <span>{LEVEL_LABEL[item.level]}</span>
                   {SHOW_STUDY_TIME && item.minutes !== undefined && <span>{item.minutes} min</span>}
                 </span>
