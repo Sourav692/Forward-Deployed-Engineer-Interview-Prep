@@ -134,6 +134,10 @@ function headProblems(path, html) {
   if (canonical.length !== 1) problems.push(`${canonical.length} canonical links`)
   else if (decode(new URL(canonical[0], BASE).pathname) !== decode(path)) problems.push(`canonical ${canonical[0]} is another page`)
   if (!/<meta\b[^>]*\bproperty="og:image"/.test(html)) problems.push('no og:image')
+  // A missing value printed by a template: "NaN" anywhere, or text that opens with "undefined". Prose may use the word.
+  const text = html.replace(/<(script|style|code|pre|svg)\b[\s\S]*?<\/\1>|<!--[\s\S]*?-->/g, '')
+  const stray = text.match(/>\s*(undefined)\b|\b(NaN)\b/)
+  if (stray) problems.push(`stray "${stray[1] ?? stray[2]}" in the page text`)
   if (!/<link\b[^>]*\brel="(?:shortcut )?icon"/.test(html)) problems.push('no favicon')
   const h1 = html.match(/<h1[\s>]/g)?.length ?? 0
   if (h1 !== 1) problems.push(`${h1} <h1> elements`)
