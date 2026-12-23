@@ -580,10 +580,11 @@ test('casebook filters: count, filter, survive a reload and clear', async ({ pag
   await expect(page).toHaveURL(/\/design$/)
 })
 
-// ENH-24a: diagrams fit their column at desktop and phone widths (PQ-13); one too wide
-// to read at that size opens at full size in a dialog that closes on Escape.
+// ENH-24a: diagrams fit their column on a desktop (PQ-13). On a phone a wide one stops at
+// three quarters of its natural size and scrolls in its frame, not the page (RD-21). One too
+// wide to read opens at full size in a dialog that closes on Escape.
 for (const width of [1280, 390]) {
-  test(`diagrams fit their column at ${width}px`, async ({ page }) => {
+  test(`diagrams stay readable at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     for (const path of ['/learn/langchain-and-langgraph-fundamentals/lcel-runnables-and-chains/lcel-and-the-runnable-interface']) {
       await page.goto(path)
@@ -598,21 +599,27 @@ for (const width of [1280, 390]) {
       expect(await figures.count()).toBeGreaterThan(0)
       for (const figure of await figures.all()) {
         // A drawn diagram is an <img> (static SVG, ENH-24b) or an inline <svg> (fallback).
-        const [drawnWidth, column] = await figure.evaluate((el) => {
+        const [drawnWidth, column, natural] = await figure.evaluate((el) => {
           const drawn = [...el.querySelectorAll('img, svg')].find((d) => (d as HTMLElement).offsetParent !== null || d.getBoundingClientRect().width > 0)!
-          return [drawn.getBoundingClientRect().width, el.clientWidth]
+          return [drawn.getBoundingClientRect().width, el.clientWidth, Number(drawn.getAttribute('width'))]
         })
-        expect(drawnWidth).toBeLessThanOrEqual(column + 1)
+        if (width === 390) expect(drawnWidth).toBeGreaterThanOrEqual(natural * 0.75 - 1)
+        else expect(drawnWidth).toBeLessThanOrEqual(column + 1)
       }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
     }
-    // Casebook source figures scale to their column in every section.
+    // Casebook source figures follow the same rule in every section.
     for (const panel of ['case-brief', 'walkthrough', 'deep-dives']) {
       await page.goto(`/design/decomposition-classics-67-68-69/full#${panel}`)
       await hydrated(page)
       const sizes = await page.$$eval('.casebook-reader .source-diagram img', (images) => images
         .filter((el) => el.getClientRects().length > 0)
-        .map((el) => [el.getBoundingClientRect().width, el.closest('figure')!.clientWidth]))
-      for (const [drawn, column] of sizes) expect(drawn).toBeLessThanOrEqual(column + 1)
+        .map((el) => [el.getBoundingClientRect().width, el.closest('figure')!.clientWidth, (el as HTMLImageElement).naturalWidth]))
+      for (const [drawn, column, natural] of sizes) {
+        if (width === 390) expect(drawn).toBeGreaterThanOrEqual(natural * 0.75 - 1)
+        else expect(drawn).toBeLessThanOrEqual(column + 1)
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
     }
     await page.goto('/learn/langchain-and-langgraph-fundamentals/lcel-runnables-and-chains/lcel-and-the-runnable-interface')
     if (width === 390) {

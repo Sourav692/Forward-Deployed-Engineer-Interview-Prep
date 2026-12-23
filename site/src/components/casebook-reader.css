@@ -348,6 +348,11 @@ th { font-weight: 600; }
 }
 .dark .casebook-reader .diagram-light { display: none; }
 .dark .casebook-reader .source-diagram img.diagram-dark { display: block; width: 100%; height: auto; }
+/* On a phone a figure stops at three quarters of its natural size and scrolls inside its link, as the lesson diagrams do (globals.css). */
+@media (max-width: 639px) {
+  .casebook-reader .source-diagram a { overflow-x: auto; }
+  :is(.casebook-reader, .dark .casebook-reader) .source-diagram :is(img.diagram-light, img.diagram-dark) { width: auto; max-width: none; margin-inline: auto; zoom: 0.75; }
+}
 @media print { .casebook-reader .panel:not(#quick-review) { display: none !important; } }
 /* Tailwind preflight's [hidden] { display: none !important } sits in @layer base, and an
    important layered rule beats an unlayered one. Only an important rule in an earlier layer
