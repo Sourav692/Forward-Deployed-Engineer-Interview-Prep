@@ -7,8 +7,8 @@
  * Self-contained on purpose (no imports, helpers inside): the sync renderer serialises it.
  *
  * Mermaid's stock palettes (lavender on pale yellow) read as a foreign object on the page,
- * so the diagram uses the site's tokens. No accent: the indigo is reserved for interactive
- * affordances and progress, and a diagram is neither.
+ * so the diagram uses the site's tokens. No accent: green marks a tag or a finished state,
+ * and a diagram is neither.
  */
 export function diagramThemeVariables(dark: boolean, fontFamily: string) {
   // The tokens are oklch(), which getComputedStyle serialises as lab(), a notation

@@ -6,7 +6,6 @@ import { LinkButton, cx } from '@/components/ui'
 import { PracticePreview } from '@/components/landing/PracticePreview'
 import { LearningJourney } from '@/components/landing/LearningJourney'
 import styles from '@/components/landing/landing.module.css'
-import '@/components/landing/tokens.css'
 import { SITE_NAME, SITE_TAGLINE } from '@/lib/editorial'
 import { getTrack, notebookCount, trackHours } from '@/lib/learn'
 import { SHOW_STUDY_TIME } from '@/lib/study-time'
@@ -21,8 +20,7 @@ import { ExpressLane } from '@/components/start/ExpressLane'
  * scroll camera study. It says what the site is, who it is for and what each area
  * does, then sends the reader to /start or /learn.
  *
- * The page carries its own type and palette (tokens.css, scoped by `data-theme`, and the
- * faces in `lib/editorial-fonts.ts`), which the casebook shares; other routes are unchanged.
+ * The palette is the site's (globals.css); landing.module.css sets the page's own type scale.
  *
  * Every number on this page is computed from `curriculum.ts` or the synced manifest,
  * so the coverage claim cannot drift from what is actually published.
