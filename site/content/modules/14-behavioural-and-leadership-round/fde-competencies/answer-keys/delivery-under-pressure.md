@@ -71,7 +71,7 @@ This hypothetical tests judgement and instinct, not memory. Answer in order:
 
 > "The root cause was the reporting format, not the delivery. My updates listed technical progress: pipelines built, tests passing, defects closed. The programme lead could not map that to risk or dates. After briefing my manager, I rebuilt the reporting. Each week became one page: milestones against the baseline plan, open risks with owners, decisions needed by date. The technical detail moved to an appendix for their engineers. I derived the summary from the same tracker the team worked from, so it could not drift from reality. The cost was an hour of writing a week. The escalation stopped, and they extended us into the next phase. Status now gets designed for its reader, not its author."
 
-**NEEDS INPUT: this one is yours to write.**
+[FILL: your own story, drafted from the list below. The answer above is a worked example.]
 
 **What's being tested:** composure, and whether you're defensive about your own competence.
 
