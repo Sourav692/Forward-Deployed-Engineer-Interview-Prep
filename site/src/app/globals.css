@@ -64,6 +64,8 @@
 }
 
 .dark {
+  /* Native scrollbars and form controls follow the theme. */
+  color-scheme: dark;
   --color-paper: oklch(17% 0.010 86);
   --color-paper-2: oklch(20% 0.010 86);
   --color-paper-3: oklch(23% 0.011 84);
@@ -118,19 +120,20 @@
   --color-review-soft: var(--review-soft);
   --color-mastered: var(--mastered);
   --color-mastered-soft: var(--mastered-soft);
-  /* Radius scale. Values pin Tailwind v4's defaults, so rounded-sm/md/lg/xl utilities
-     and plain CSS share one scale: sm 4px (badges, inputs), md 6px (buttons),
-     lg 8px (cards, panels), xl 12px (dialogs, large panels). */
-  --radius-sm: 0.25rem;
-  --radius-md: 0.375rem;
-  --radius-lg: 0.5rem;
-  --radius-xl: 0.75rem;
+  /* Square corners: every rounded-sm/md/lg/xl utility and plain CSS radius resolves to 0. */
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
 }
 
-* {
-  border-color: var(--border);
+/* In the base layer, so a border colour utility (border-transparent, border-input-border) wins. */
+@layer base {
+  * {
+    border-color: var(--border);
+  }
 }
 
 html {
@@ -440,11 +443,6 @@ body {
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
 }
-/* Native scrollbars follow color-scheme, not the site's tokens: without this a table
-   that scrolls sideways draws a light scrollbar across a dark page. */
-.dark .reading .table-wrap {
-  color-scheme: dark;
-}
 .reading table {
   width: 100%;
   border-collapse: collapse;
@@ -552,7 +550,7 @@ body {
   display: inline;
   padding: 0.05em 0.35em;
   border: 1px dashed var(--warning);
-  border-radius: 0.3em;
+  border-radius: 0;
   background: color-mix(in oklch, var(--warning) 10%, transparent);
   color: var(--text);
   font-style: normal;

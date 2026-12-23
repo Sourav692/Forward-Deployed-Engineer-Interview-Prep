@@ -148,8 +148,8 @@ function MenuLink({
       // Same-page links do not change the pathname, so close explicitly.
       onClick={onPick}
       className={cx(
-        'flex min-h-11 items-center gap-3 rounded-md px-3 text-[0.9375rem] transition-colors',
-        current ? 'bg-accent-soft font-semibold text-accent' : 'text-text hover:bg-surface-2',
+        'flex min-h-11 items-center gap-3 border-l-[3px] px-3 text-[0.9375rem] transition-colors',
+        current ? 'border-text text-text' : 'border-transparent text-text hover:bg-surface-2',
       )}
     >
       <Icon name={icon} className={current ? undefined : 'text-muted'} />
