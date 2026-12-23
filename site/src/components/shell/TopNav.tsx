@@ -25,10 +25,10 @@ export function TopNav() {
               href={item.href}
               aria-current={current ? 'page' : undefined}
               className={cx(
-                'whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm transition-colors',
+                'whitespace-nowrap border-b-2 px-2.5 py-1.5 text-sm transition-colors',
                 current
-                  ? 'bg-accent-soft font-semibold text-accent'
-                  : 'text-muted hover:bg-surface-2 hover:text-text',
+                  ? 'border-text text-text'
+                  : 'border-transparent text-muted hover:border-border-strong hover:text-text',
               )}
             >
               {item.label}
@@ -45,8 +45,8 @@ export function TopNav() {
               href={item.href}
               aria-current={current ? 'page' : undefined}
               className={cx(
-                'whitespace-nowrap rounded-md px-2 py-1.5 text-[0.8125rem] transition-colors hover:bg-surface-2 hover:text-text',
-                current ? 'font-semibold text-text' : 'text-muted',
+                'whitespace-nowrap border-b-2 px-2 py-1.5 text-[0.8125rem] transition-colors hover:text-text',
+                current ? 'border-text text-text' : 'border-transparent text-muted hover:border-border-strong',
               )}
             >
               {item.label}

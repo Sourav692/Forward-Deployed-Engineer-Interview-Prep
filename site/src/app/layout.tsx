@@ -73,7 +73,7 @@ export default async function RootLayout({
 
         {/* The layout stays a Server Component. Only TopNav, MobileNav, BottomBar,
             SearchDialog and ThemeToggle are Client Components ('use client'). */}
-        <header className="shell-chrome no-print sticky top-0 z-30 border-b border-border bg-bg/85 backdrop-blur-md">
+        <header className="shell-chrome no-print sticky top-0 z-30 border-b border-border bg-bg">
           <div className="mx-auto flex h-[3.75rem] max-w-[90rem] items-center gap-2 px-4 sm:px-6 lg:gap-4">
             <MobileNav />
             <Logo />

@@ -214,8 +214,8 @@ export function SearchDialog() {
           <h2 id={`${id}-title`} className="sr-only">
             Search
           </h2>
-          <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" onClick={closeDialog} />
-          <div className="relative flex max-h-[70vh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-[var(--shadow-lg)]">
+          <div className="absolute inset-0 bg-[var(--overlay)]" onClick={closeDialog} />
+          <div className="relative flex max-h-[70vh] w-full max-w-xl flex-col overflow-hidden border border-border-strong bg-surface">
             <div className="flex items-center gap-2.5 border-b border-border px-4 focus-within:ring-4 focus-within:ring-inset focus-within:ring-accent-ring">
               <svg viewBox="0 0 16 16" aria-hidden className="h-4 w-4 shrink-0 text-subtle" fill="none" stroke="currentColor" strokeWidth="2">
                 <circle cx="7" cy="7" r="4.5" />
