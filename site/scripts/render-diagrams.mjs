@@ -8,8 +8,9 @@
  *   and swaps them with the theme in CSS.
  * - Cached by key: only fences without both files are drawn, so an unchanged fence is
  *   never re-rendered and a sync on another machine (CI) changes nothing. Files whose
- *   fence is gone are removed.
- * - Drawn in one headless Chromium page (Playwright's, already a dev dependency) with
+ *   fence is gone are removed. `theme.txt` holds a hash of the palette the files were drawn
+ *   in; when the palette changes, every fence is drawn again.
+ * - Drawn in one headless Chromium page (Playwright's, already a dev dependency, or the installed Chrome) with
  *   the installed mermaid bundle, the site's colour tokens and an Arial-like font: an
  *   SVG shown as an image cannot load the page's web font, so it is measured and drawn
  *   in a font every system has. Labels are SVG text, not HTML (`htmlLabels: false`).
@@ -19,12 +20,14 @@
  * - No Chromium (a Vercel build) or a fence mermaid cannot parse: a warning, never a
  *   failed sync. `check:content` fails when a fence has no files.
  */
+import { createHash } from 'node:crypto'
 import { createRequire } from 'node:module'
 import { existsSync } from 'node:fs'
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { diagramKey, diagramSource } from '../src/lib/diagram-key.ts'
 import { diagramThemeVariables } from '../src/lib/diagram-theme.ts'
+import { editorialSvg } from './diagram-palette.mjs'
 
 const require = createRequire(import.meta.url)
 const THEMES = ['light', 'dark']
@@ -42,6 +45,14 @@ export function mermaidFences(markdown) {
     i = j
   }
   return out
+}
+
+/** Changes when the colours a diagram is drawn in change: the palette tokens, the theme and the recolouring. */
+export async function diagramTheme(siteDir) {
+  const read = (...path) => readFile(join(siteDir, ...path), 'utf8')
+  const css = await read('src', 'app', 'globals.css')
+  const parts = [css.match(/^\s*--color-[\w-]+: oklch\(.*$/gm).join('\n'), await read('src', 'lib', 'diagram-theme.ts'), await read('scripts', 'diagram-palette.mjs')]
+  return createHash('sha256').update(parts.join('\n').replace(/\r/g, '')).digest('hex').slice(0, 16)
 }
 
 /** Root <svg> sized to its viewBox, so the file has a natural size as an image; numbers rounded. */
@@ -70,7 +81,7 @@ async function draw(items, siteDir) {
   const { chromium } = await import('@playwright/test')
   const css = await readFile(join(siteDir, 'src', 'app', 'globals.css'), 'utf8')
   const tokens = [/^:root \{[\s\S]*?^\}/m, /^\.dark \{[\s\S]*?^\}/m].map((re) => css.match(re)?.[0] ?? '').join('\n')
-  const browser = await chromium.launch()
+  const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }))
   try {
     const page = await browser.newPage()
     await page.setContent(`<!doctype html><html><head><style>${tokens}\nbody { font-family: ${FONT}; }</style></head><body></body></html>`)
@@ -128,7 +139,10 @@ export async function renderDiagrams({ siteDir }) {
     }
   }
   const fileOf = (key, theme) => join(outDir, `${key}-${theme}.svg`)
-  const missing = [...fences].filter(([key]) => THEMES.some((t) => !existsSync(fileOf(key, t))))
+  const stamp = join(outDir, 'theme.txt')
+  const theme = await diagramTheme(siteDir)
+  const stale = (await readFile(stamp, 'utf8').catch(() => '')).trim() !== theme
+  const missing = [...fences].filter(([key]) => stale || THEMES.some((t) => !existsSync(fileOf(key, t))))
 
   let drawn = 0
   const failed = []
@@ -146,10 +160,11 @@ export async function renderDiagrams({ siteDir }) {
       }
       for (const theme of THEMES) {
         const fixed = fixedSize(result[theme])
-        if (fixed) await writeFile(fileOf(key, theme), `${fixed.svg}\n`)
+        if (fixed) await writeFile(fileOf(key, theme), `${editorialSvg(fixed.svg)}\n`)
       }
       drawn++
     }
+    if (results) await writeFile(stamp, `${theme}\n`)
   }
 
   // Remove files whose fence is gone; rebuild the size index from what is on disk.

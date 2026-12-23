@@ -36,11 +36,11 @@ export function diagramThemeVariables(dark: boolean, fontFamily: string) {
     background: token('--surface'),
     primaryColor: surface,
     primaryTextColor: text,
-    primaryBorderColor: token('--border-strong'),
+    primaryBorderColor: token('--text-muted'),
     secondaryColor: cluster,
     tertiaryColor: cluster,
     mainBkg: surface,
-    nodeBorder: token('--border-strong'),
+    nodeBorder: token('--text-muted'),
     nodeTextColor: text,
     textColor: text,
     titleColor: text,
@@ -48,5 +48,11 @@ export function diagramThemeVariables(dark: boolean, fontFamily: string) {
     edgeLabelBackground: token('--surface'),
     clusterBkg: cluster,
     clusterBorder: token('--border'),
+    noteBkgColor: token('--accent-soft'),
+    noteBorderColor: token('--text-muted'),
+    noteTextColor: text,
+    // Flat, ruled boxes, as everywhere else on the site.
+    useGradient: false,
+    dropShadow: 'none',
   }
 }

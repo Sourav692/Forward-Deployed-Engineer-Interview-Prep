@@ -42,7 +42,7 @@ import { SEARCH_AREA_BUDGET_BYTES, SEARCH_AREAS } from '../src/lib/search-areas.
 import { LESSONS, MODULES as CURRICULUM_MODULES, TRACKS as CURRICULUM_TRACKS } from '../src/lib/curriculum.ts'
 import { AREA_TRACKS, curriculumHref } from '../src/lib/curriculum-href.ts'
 import { diagramKey } from '../src/lib/diagram-key.ts'
-import { mermaidFences } from './render-diagrams.mjs'
+import { diagramTheme, mermaidFences } from './render-diagrams.mjs'
 import { CASEBOOK_REWRITES, RAG_COURSE, SD_COURSE } from '../src/lib/repo-paths.ts'
 import { CASEBOOK_MODULE, MODULE_AREAS, scenarioHref } from '../src/lib/scenario.ts'
 import { EXERCISE_SLUG, exerciseHref, findUnsafeHtml, headingAnchors, isAllowedSource, lessonDecision, lessonKey, slugGuard, splitH2 } from './learn.mjs'
@@ -489,6 +489,9 @@ for (const mod of manifest.modules) {
   const missing = [...keys].filter((k) => !index[k] || ['light', 'dark'].some((t) => !existsSync(join(dir, `${k}-${t}.svg`))))
   if (missing.length) {
     failures.push(`diagrams: ${missing.length} of ${keys.size} have no SVG files; run npm run sync (it needs Playwright's Chromium: npx playwright install chromium)`)
+  }
+  if ((await readFile(join(dir, 'theme.txt'), 'utf8').catch(() => '')).trim() !== (await diagramTheme(SITE_ROOT))) {
+    failures.push('diagrams: the SVG files were drawn in another palette; run npm run sync')
   }
   rows.push(`\n  diagrams: ${keys.size - missing.length} of ${keys.size} drawn to static SVG`)
 }
