@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { SITE_NAME, SITE_URL } from './editorial'
+import { SITE_NAME, SITE_TAGLINE, SITE_URL } from './editorial'
 
 /**
  * Search-engine helpers (plan §11, SEO-01): the production origin, canonical and Open
@@ -9,9 +9,31 @@ import { SITE_NAME, SITE_URL } from './editorial'
 export const absoluteUrl = (path: string) => `${SITE_URL}${path === '/' ? '' : path}`
 
 /**
+ * The share image of the section a path is in (RD-25), or the site's own. The files come
+ * from `scripts/share-images.mjs`.
+ */
+const SHARE_IMAGES: Record<string, string> = {
+  start: 'Choose Your Path',
+  learn: 'Learn',
+  design: 'Casebook',
+  practice: 'Practice',
+  interview: 'Interview',
+}
+export function shareImage(path: string) {
+  const section = path.split('/')[1]
+  const name = SHARE_IMAGES[section]
+  return {
+    url: `/share/${name ? section : 'site'}.png`,
+    width: 1200,
+    height: 630,
+    alt: name ? `${name}: ${SITE_NAME}` : `${SITE_NAME}: ${SITE_TAGLINE}`,
+  }
+}
+
+/**
  * Canonical URL plus Open Graph title, description, URL and image for one page.
- * A page's `openGraph` replaces the layout's, so the default share image
- * (`src/app/opengraph-image.tsx`) is named here or the page would have none.
+ * A page's `openGraph` replaces the layout's, so the share image is named here or the
+ * page would have none.
  * `title` is left out on the home page, which keeps the layout's default title.
  */
 export function pageMetadata({
@@ -39,7 +61,7 @@ export function pageMetadata({
       siteName: SITE_NAME,
       type,
       locale: 'en_GB',
-      images: '/opengraph-image',
+      images: shareImage(path),
     },
   }
 }
