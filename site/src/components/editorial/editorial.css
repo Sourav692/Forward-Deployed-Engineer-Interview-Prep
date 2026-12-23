@@ -2,7 +2,6 @@
  * hero: Settled (/design), Settled (/practice), Settled (/interview), none (app screens) · nav: kept (site shell) · footer: kept (site shell) · imagery: the product (the case list as a magazine contents page; the reading view), no photographs · signature: each index set as a contents page, every case, worksheet or round a ruled row with its level and reading time
  * axes: light/display-condensed/chromatic-green · posture: restrained · scope: /design, /practice and /interview with their pages, tokens on .editorial-page · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H3 E4 S4 R4 V4 · weakest: H, the index hero is a word and two sentences with the reading progress beside it; the contents rows below carry the page */
-/* Hallmark · waive 72 · div.editorial-page paints its paper with a 100vmax spread shadow, so its 0px edge is the container edge · no text sits in a box; the casebook has no cards */
 /* Hallmark · waive 44c · the /design hero is the name, one standfirst and the progress action; the contents head and the theme filters sit in the same 1440x900 screen · the index's object is the list, so the list starts in the fold instead of a taller hero */
 /* Hallmark · waive 79 · the space under the /design hero holds the contents head and the theme filters, not empty paper · the list is the index's object, so it starts in the first screen instead of a taller hero */
 /* Hallmark · waive 49b · links inside the Introduction's sections table wrap at 320px because table cells keep an 8rem minimum · the table scrolls sideways with a sticky first column, so the full link stays readable */
@@ -20,11 +19,10 @@
 /* Hallmark · dropped the ModuleCard status badge and progress bar on the topic hubs' Study the Gaps rows and on /interview's module cards · /interview shows each module's progress beside its rows, and every module page keeps its status and progress */
 
 /*
- * The Editorial system (Hallmark) for the casebook, practice and interview areas, scoped to
- * `.editorial-page`, the wrapper the /design, /practice and /interview layouts render. Colour and font tokens come from globals.css; this file sets the scale, re-points the site's tokens so
- * shared components take the theme, and styles the reading view. Rules here are not in
- * a cascade layer, so they win over Tailwind utilities on the same element: keep every
- * selector under `.editorial-page`.
+ * The Editorial system (Hallmark) for the whole site. The root layout puts `.editorial-page` on
+ * <body>. Colour and font tokens come from globals.css; this file sets the scale and styles the
+ * heads, controls, index pages and reading view. Rules here are not in a cascade layer, so they
+ * win over Tailwind utilities on the same element: keep every selector under `.editorial-page`.
  */
 .editorial-page {
   --rule-hair: 1px;
@@ -43,28 +41,6 @@
   --dur-short: 220ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
-  /* The site's tokens, re-pointed inside the wrapper only. */
-  --bg: var(--color-paper);
-  --surface: var(--color-paper);
-  --surface-2: var(--color-paper-2);
-  --border: var(--color-rule);
-  --border-strong: var(--color-rule-2);
-  --input-border: var(--color-muted);
-  --text: var(--color-ink);
-  --text-muted: var(--color-muted);
-  --text-subtle: var(--color-muted);
-  --accent: var(--color-ink);
-  --accent-hover: var(--color-ink-2);
-  --accent-soft: var(--color-paper-3);
-  --accent-ring: var(--color-focus);
-  --success: var(--color-accent);
-  --success-soft: var(--color-paper-2);
-  --danger: var(--color-error);
-
-  /* The paper runs edge to edge behind the capped container, without 100vw. */
-  background: var(--color-paper);
-  box-shadow: 0 0 0 100vmax var(--color-paper);
-  clip-path: inset(0 -100vmax);
   color: var(--color-ink-2);
   font-family: var(--font-body);
   font-size: var(--text-body);
@@ -324,6 +300,8 @@
   color: var(--color-ink);
   font-family: var(--font-body);
 }
+/* The search dialog's field: the dialog frames it and shows its focus. */
+.editorial-page input[role='combobox'] { border: 0; background: none; outline: none; box-shadow: none; }
 .editorial-page textarea::placeholder { color: var(--color-muted); }
 
 /* A worksheet section: its number and title as one condensed head under a hairline. */

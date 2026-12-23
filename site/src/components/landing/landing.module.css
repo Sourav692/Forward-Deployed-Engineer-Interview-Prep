@@ -42,26 +42,6 @@
   --dur-short: 220ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
-  /* The site's tokens, re-pointed for this page only. */
-  --bg: var(--color-paper);
-  --surface: var(--color-paper);
-  --surface-2: var(--color-paper-2);
-  --border: var(--color-rule);
-  --border-strong: var(--color-rule-2);
-  --input-border: var(--color-rule-2);
-  --text: var(--color-ink);
-  --text-muted: var(--color-muted);
-  --text-subtle: var(--color-muted);
-  --accent: var(--color-ink);
-  --accent-hover: var(--color-ink-2);
-  --accent-soft: var(--color-paper-3);
-  --accent-ring: var(--color-focus);
-  --danger: var(--color-error);
-
-  /* The paper runs edge to edge behind the capped container, without 100vw. */
-  background: var(--color-paper);
-  box-shadow: 0 0 0 100vmax var(--color-paper);
-  clip-path: inset(0 -100vmax);
   color: var(--color-ink-2);
   font-family: var(--font-body);
   font-size: var(--text-body);
@@ -119,7 +99,8 @@
 .section { margin-top: var(--section-gap); }
 .sectionTight { margin-top: var(--section-gap-s); }
 .opens { border-top: var(--rule-heavy) solid var(--color-ink); padding-top: var(--space-lg); }
-.sectionHead { font-size: var(--text-section); max-width: 18ch; }
+/* The reset undoes the shared `section > h2` rule in editorial.css. */
+.home .sectionHead.sectionHead { margin: 0; border: 0; padding: 0; font-size: var(--text-section); line-height: 1; max-width: 18ch; }
 .lead { font-size: var(--text-lead); line-height: 1.45; max-width: 46ch; color: var(--color-ink-2); }
 .caption { font-family: var(--font-display); font-weight: 500; font-variation-settings: "opsz" 12; font-size: var(--text-sm); color: var(--color-muted); margin-top: var(--space-lg); }
 

@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { editorialDisplay } from '@/lib/editorial-fonts'
 import Link from 'next/link'
 import { siteCounts } from '@/components/areas/data'
 import { LinkButton, cx } from '@/components/ui'
@@ -78,7 +77,7 @@ export default async function HomePage() {
   ]
 
   return (
-    <div data-theme="editorial" className={cx(editorialDisplay.variable, styles.home)}>
+    <div className={styles.home}>
       <JsonLd data={webSiteJsonLd()} />
       <section aria-labelledby="hero-heading" className={styles.hero}>
         <div>

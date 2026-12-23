@@ -12,6 +12,7 @@ import { MobileNav } from '@/components/shell/MobileNav'
 import { editorialDisplay } from '@/lib/editorial-fonts'
 import { TopNav } from '@/components/shell/TopNav'
 import './globals.css'
+import '@/components/editorial/editorial.css'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -61,7 +62,7 @@ export default async function RootLayout({
       {/* Below 768 px the bottom bar is fixed over the viewport; this padding keeps the
           end of every page clear of it. */}
       <body
-        className="min-h-screen pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0"
+        className="editorial-page min-h-screen pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0"
       >
         <a
           href="#main"
