@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readFile, readdir } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
+import { editorialSvg } from './diagram-palette.mjs'
 import { CUT } from './site-text-edits.mjs'
 import { CASEBOOK_REWRITES, REFERENCE_LIBRARY, STUDY_PLANS } from '../src/lib/repo-paths.ts'
 
@@ -60,7 +61,9 @@ export async function checkCasebookRewrites(repoRoot, siteDir, { expected = 33 }
       const name = asset.path.replace(/^source-assets\//, '')
       const original = await readFile(join(source, 'source-assets', name))
       const published = await readFile(join(siteDir, 'public', 'casebook-assets', slug, name))
-      requireThat(digest(original) === asset.sha256 && digest(published) === asset.sha256, `${slug}: changed source figure ${name}`)
+      requireThat(digest(original) === asset.sha256, `${slug}: changed source figure ${name}`)
+      const expected = name.endsWith('.svg') ? Buffer.from(editorialSvg(original.toString())) : original
+      requireThat(digest(published) === digest(expected), `${slug}: ${name} is not the published copy of its source; run npm run sync`)
       assets++
     }
   }

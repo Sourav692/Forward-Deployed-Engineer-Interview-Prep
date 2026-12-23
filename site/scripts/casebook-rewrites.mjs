@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { TITLE_OVERRIDES, TRACKS, readingMinutes } from '../src/lib/editorial.ts'
 import { CASEBOOK_MODULE, scenarioHref } from '../src/lib/scenario.ts'
 import { CASEBOOK_REWRITES, INTERVIEW_VIEW_DIR } from '../src/lib/repo-paths.ts'
+import { editorialSvg } from './diagram-palette.mjs'
 
 const hash = value => createHash('sha256').update(value).digest('hex')
 
@@ -47,7 +48,11 @@ export async function syncCasebookRewrites({ repoRoot, siteDir, sourceUrls }) {
         html: html.toString(), html_sha256: snapshot.html_sha256, subtitle: config.subtitle, updated,
         config: { slug: config.slug, title: config.title, source_url: config.source_url, aliases: config.aliases },
       }))
-      await cp(join(directory, 'source-assets'), join(siteDir, 'public', 'casebook-assets', slug), { recursive: true })
+      const assets = join(siteDir, 'public', 'casebook-assets', slug)
+      await cp(join(directory, 'source-assets'), assets, { recursive: true, filter: (file) => !file.endsWith('.svg') })
+      for (const file of await readdir(join(directory, 'source-assets'))) {
+        if (file.endsWith('.svg')) await writeFile(join(assets, file), editorialSvg(await readFile(join(directory, 'source-assets', file), 'utf8')))
+      }
       sourceUrls?.set(directory, scenarioHref({ moduleId: CASEBOOK_MODULE, trackId: track.id, slug }))
       scenarios.push({ slug, order, title: TITLE_OVERRIDES[`${track.id}/${slug}`] ?? config.title, tabs, minutes: readingMinutes(markdown.toString()), updated })
     }
