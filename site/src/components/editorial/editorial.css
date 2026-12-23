@@ -230,6 +230,8 @@
   font-size: var(--text-sm);
   text-decoration: none;
 }
+/* One line of facts under a case's title: level and theme. */
+.editorial-page .cb-spec { margin-top: 1rem; font-family: var(--font-body); font-weight: 500; font-size: 1rem; color: var(--color-ink-2); }
 .editorial-page .cb-facts {
   display: flex;
   flex-wrap: wrap;
