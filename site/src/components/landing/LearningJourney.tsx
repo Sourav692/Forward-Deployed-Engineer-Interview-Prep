@@ -1,14 +1,5 @@
-'use client'
-
-import { useCallback, useEffect, useRef, useState } from 'react'
-import dynamic from 'next/dynamic'
 import Link from 'next/link'
-import { Button } from '@/components/ui'
-import { JourneyBoundary } from './JourneyBoundary'
 import styles from './landing.module.css'
-
-// The renderer stays out of the initial HTML and is requested only near the journey.
-const JourneyWorld = dynamic(() => import('./JourneyWorld'), { ssr: false })
 
 const SCENES = [
   { title: 'Understand the problem', body: 'Start with the person, the task, and what cannot go wrong. A useful system begins with a useful question.', href: '/start', cta: 'Choose your path', detail: 'Discovery notes become a clear brief.' },
@@ -80,7 +71,7 @@ function Island({ scene, x = 0 }: { scene: 0 | 1; x?: number }) {
             <path d="m457 216 35 18v42l-35-18Z" fill="var(--surface)" />
             <path d="m467 239 14 7m-14 5 14 7" />
           </g>
-          <g fill="var(--text-muted)" fontSize="11" fontWeight="550">
+          <g fill="var(--text-muted)" fontSize="18" fontWeight="550">
             <text x="120" y="347">Identity</text><text x="258" y="157">Retrieval</text>
             <text x="447" y="326">Answer</text><text x="243" y="404">Evidence</text>
           </g>
@@ -92,81 +83,6 @@ function Island({ scene, x = 0 }: { scene: 0 | 1; x?: number }) {
 }
 
 export function LearningJourney() {
-  const root = useRef<HTMLElement>(null)
-  const panel = useRef<HTMLDivElement>(null)
-  const progress = useRef(0)
-  const requestRender = useRef<(() => void) | null>(null)
-  const [staticView, setStaticView] = useState(false)
-  const [eligible, setEligible] = useState(false)
-  const [nearViewport, setNearViewport] = useState(false)
-  const [ready, setReady] = useState(false)
-  const [unavailable, setUnavailable] = useState(false)
-  const handleUnavailable = useCallback(() => { setUnavailable(true); setReady(false) }, [])
-  const handleReady = useCallback(() => setReady(true), [])
-  const handleInvalidate = useCallback((render: (() => void) | null) => {
-    requestRender.current = render
-    if (!render) setReady(false)
-  }, [])
-
-  useEffect(() => {
-    const element = root.current
-    if (!element) return
-    const observer = new IntersectionObserver(([entry]) => setNearViewport(entry.isIntersecting), { rootMargin: '200px 0px' })
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [])
-
-  useEffect(() => {
-    const element = root.current
-    if (!element) return
-    const media = window.matchMedia('(min-width: 960px) and (prefers-reduced-motion: no-preference)')
-    let frame = 0
-    let enabled = false
-
-    function update() {
-      frame = 0
-      if (!element || !panel.current || !enabled) return
-      const bounds = element.getBoundingClientRect()
-      const travel = Math.max(1, bounds.height - panel.current.offsetHeight)
-      const next = Math.max(0, Math.min(1, (88 - bounds.top) / travel))
-      // Render a frame only when the camera moves. No React renders per scroll frame.
-      if (progress.current !== next) { progress.current = next; requestRender.current?.() }
-      element.style.setProperty('--journey-progress', String(next))
-      const scene = next < 0.5 ? '0' : '1'
-      element.dataset.scene = scene
-      element.querySelectorAll<HTMLButtonElement>('[data-scene-button]').forEach((button) => {
-        if (button.dataset.sceneButton === scene) button.setAttribute('aria-current', 'step')
-        else button.removeAttribute('aria-current')
-      })
-    }
-    function schedule() {
-      if (!frame && enabled) frame = requestAnimationFrame(update)
-    }
-    function syncMode() {
-      enabled = media.matches && !staticView && !unavailable
-      element!.dataset.motion = enabled ? 'true' : 'false'
-      setEligible(enabled)
-      schedule()
-    }
-    syncMode()
-    media.addEventListener('change', syncMode)
-    window.addEventListener('scroll', schedule, { passive: true })
-    window.addEventListener('resize', schedule, { passive: true })
-    return () => {
-      cancelAnimationFrame(frame)
-      media.removeEventListener('change', syncMode)
-      window.removeEventListener('scroll', schedule)
-      window.removeEventListener('resize', schedule)
-    }
-  }, [staticView, unavailable])
-
-  function goToScene(index: number) {
-    if (!root.current || !panel.current) return
-    const bounds = root.current.getBoundingClientRect()
-    const travel = bounds.height - panel.current.offsetHeight
-    window.scrollTo({ top: window.scrollY + bounds.top - 88 + travel * index, behavior: 'smooth' })
-  }
-
   return (
     <section aria-labelledby="journey-heading" className="mt-12 border-t-4 border-text pt-6 sm:mt-16">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -176,51 +92,17 @@ export function LearningJourney() {
         </div>
         <a href="#areas" className="inline-flex min-h-11 items-center text-base text-accent underline">Skip journey</a>
       </div>
-      <section ref={root} aria-label="Discovery to architecture journey" className={styles.journeyTrack} data-motion="false" data-scene="0">
-        <div ref={panel} className={styles.journeyPanel}>
-          <div className={styles.journeyHeader}>
-            <p className="text-sm text-muted">{unavailable ? 'Showing the static journey.' : 'Two scenes. One connected idea.'}</p>
-            {!unavailable && <Button variant="ghost" onClick={() => setStaticView(!staticView)} aria-pressed={staticView} className={styles.viewToggle}>
-              {staticView ? 'Use 3D view' : 'Use static view'}
-            </Button>}
-          </div>
-          <div className={styles.motionLayout}>
-            <div className={styles.journeyCopy}>
-              {SCENES.map((scene, index) => (
-                <article key={scene.title} className={styles.sceneCopy} data-copy-scene={index}>
-                  <h3>
-                    <button type="button" data-scene-button={index} onClick={() => goToScene(index)} className={styles.sceneButton}>
-                      <span className="text-base">0{index + 1}</span>
-                      <span className="text-2xl leading-tight">{scene.title}</span>
-                    </button>
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{scene.body}</p>
-                  <Link href={scene.href} className="mt-3 inline-flex min-h-11 items-center text-base text-accent underline">{scene.cta}</Link>
-                </article>
-              ))}
-              <p className="mt-7 text-sm text-muted">Scroll to follow the idea, or choose a scene.</p>
-              <div className={styles.journeyProgress} aria-hidden><span /></div>
+      <section aria-label="Discovery to architecture journey" className={styles.journey}>
+        {SCENES.map((scene, index) => (
+          <article key={scene.title} className={styles.staticScene}>
+            <svg viewBox="30 110 580 390" role="img" aria-label={scene.detail} className={styles.staticMap}><Island scene={index as 0 | 1} /></svg>
+            <div className="px-5 pb-6 pt-5">
+              <h3 className="text-2xl">{scene.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{scene.body}</p>
+              <Link href={scene.href} className="mt-3 inline-flex min-h-11 items-center text-base text-accent underline">{scene.cta}</Link>
             </div>
-            <div className={styles.mapWindow} data-ready={ready && eligible && nearViewport}>
-              <svg viewBox="0 0 650 510" aria-hidden="true" className={styles.worldPreview}><Island scene={0} /></svg>
-              {eligible && nearViewport && <JourneyBoundary onUnavailable={handleUnavailable}>
-                <JourneyWorld progress={progress} onInvalidate={handleInvalidate} onReady={handleReady} onUnavailable={handleUnavailable} />
-              </JourneyBoundary>}
-            </div>
-          </div>
-          <div className={styles.staticLayout}>
-            {SCENES.map((scene, index) => (
-              <article key={scene.title} className={styles.staticScene}>
-                <svg viewBox="30 110 580 390" role="img" aria-label={scene.detail} className={styles.staticMap}><Island scene={index as 0 | 1} /></svg>
-                <div className="px-5 pb-6">
-                  <h3 className="text-2xl">{scene.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{scene.body}</p>
-                  <Link href={scene.href} className="mt-3 inline-flex min-h-11 items-center text-base text-accent underline">{scene.cta}</Link>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
+          </article>
+        ))}
       </section>
       <p className="mt-4 text-sm leading-relaxed text-muted">Next: test the system, practise your explanation, and prepare for the interview.</p>
     </section>
