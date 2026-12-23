@@ -5,8 +5,8 @@ import { LinkButton, cx } from '@/components/ui'
 import { PracticePreview } from '@/components/landing/PracticePreview'
 import { LearningJourney } from '@/components/landing/LearningJourney'
 import styles from '@/components/landing/landing.module.css'
-import { SITE_NAME, SITE_TAGLINE } from '@/lib/editorial'
-import { getTrack, notebookCount, trackHours } from '@/lib/learn'
+import { AUTHOR, SITE_NAME, SITE_TAGLINE } from '@/lib/editorial'
+import { getLearnManifest, getTrack, trackHours } from '@/lib/learn'
 import { SHOW_STUDY_TIME } from '@/lib/study-time'
 import { LEARN_STAGES, groupHref } from '@/lib/learn-stages'
 import { pageMetadata, webSiteJsonLd } from '@/lib/seo'
@@ -56,7 +56,7 @@ export default async function HomePage() {
   const inside: { label: string; count: number; unit: string; purpose: string; rows: [string, string | number][]; href: string; cta: string }[] = [
     {
       label: 'Learn', count: counts.learnLessons, unit: 'lessons', purpose: 'The curriculum, from foundations to production AI, grouped by topic.',
-      rows: [['Topic groups live', `${liveGroups} of ${LEARN_STAGES.length}`], ['Tracks', counts.learnTracks], ['Modules', counts.learnModules], ['Notebooks', counts.learnNotebooks]],
+      rows: [['Topic groups live', `${liveGroups} of ${LEARN_STAGES.length}`], ['Tracks', counts.learnTracks], ['Modules', counts.learnModules]],
       href: '/learn', cta: 'Browse the curriculum',
     },
     {
@@ -90,6 +90,9 @@ export default async function HomePage() {
             <LinkButton href="/learn" variant="secondary" className={cx(styles.btn, styles.btnSecondary)}>Explore curriculum</LinkButton>
           </div>
           <ExpressLane className={styles.express} />
+          <p className={styles.author}>
+            By <Link href="/about">{AUTHOR}</Link>, a Senior Forward Deployed Engineer with more than 12 years of experience.
+          </p>
         </div>
         <PracticePreview />
       </section>
@@ -125,10 +128,10 @@ export default async function HomePage() {
           {LEARN_STAGES.map((g, i) => {
             const tracks = g.tracks.flatMap((slug) => getTrack(slug) ?? [])
             const hours = tracks.reduce((sum, t) => sum + trackHours(t), 0)
-            const notebooks = notebookCount(tracks)
+            const lessons = getLearnManifest().filter((l) => l.kind === 'sync' && g.tracks.includes(l.track)).length
             const facts = [
               `${tracks.length} ${tracks.length === 1 ? 'track' : 'tracks'}`,
-              ...(notebooks ? [`${notebooks} ${notebooks === 1 ? 'notebook' : 'notebooks'}`] : []),
+              `${lessons} lessons`,
               ...(SHOW_STUDY_TIME ? [`about ${hours} h`] : []),
             ]
             const body = (
@@ -146,7 +149,7 @@ export default async function HomePage() {
           })}
         </ul>
         <p className={cx(styles.caption, styles.insideNote)}>
-          {counts.learnReady} of {counts.learnModules} Learn modules are ready, and {counts.learnComingSoon} more are planned and marked Coming soon. Each module page says what is still missing. Your reading and practice progress stays in this browser.
+          {counts.learnLessons} lessons are ready to read. {counts.learnComingSoon} more modules are planned and marked Coming soon. Your reading and practice progress stays in this browser.
         </p>
       </section>
 
