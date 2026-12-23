@@ -12,6 +12,12 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-24',
+    title: 'One design on every page',
+    summary:
+      'Every page, the header, the footer and the diagrams now share one look: warm paper, ink and a single green. A lesson opens with its title and what you will learn, and its source, author and date moved to the end. Text runs 68 to 75 characters a line. Every row in a list is one large link, wide tables and diagrams fit a phone screen, and a lab opens when you ask for it. The home page has a still illustration in place of the 3D scene, and the footer groups its links. Search results and shared links now show each page\'s own title and description, with an image for its section.',
+  },
+  {
     date: '2026-11-29',
     title: 'Every AI Engineering track has an exercise page',
     summary:
