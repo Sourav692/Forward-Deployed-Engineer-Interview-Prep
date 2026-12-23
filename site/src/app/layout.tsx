@@ -9,6 +9,7 @@ import { ThemeToggle } from '@/components/ThemeToggle'
 import { BottomBar } from '@/components/shell/BottomBar'
 import { Logo } from '@/components/shell/Logo'
 import { MobileNav } from '@/components/shell/MobileNav'
+import { editorialDisplay } from '@/lib/editorial-fonts'
 import { TopNav } from '@/components/shell/TopNav'
 import './globals.css'
 
@@ -53,14 +54,14 @@ export default async function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${editorialDisplay.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       {/* Below 768 px the bottom bar is fixed over the viewport; this padding keeps the
           end of every page clear of it. */}
       <body
-        className={`${inter.variable} min-h-screen pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0`}
+        className="min-h-screen pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0"
       >
         <a
           href="#main"

@@ -9,10 +9,8 @@
 /* Hallmark · reworded the lede, the area lines, the persona lines and the four differentiators to fit 58; every line is listed in the handoff */
 
 /*
- * The landing page's own system (Hallmark, Editorial theme), scoped to `.home`, so
- * the rest of the site keeps its indigo and Inter. The site's tokens are re-pointed
- * inside `.home` too, so shared pieces (Button, the practice card, the journey) take
- * this theme on the landing page only. Colour and font tokens are in ./tokens.css.
+ * The landing page's own system (Hallmark, Editorial theme), scoped to `.home`, which
+ * sets its own type scale. Colour and font tokens are in globals.css.
  */
 .home {
   --rule-hair: 1px;

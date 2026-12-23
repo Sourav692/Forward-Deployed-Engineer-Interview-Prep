@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import { cx } from '@/components/ui'
 import { editorialDisplay } from '@/lib/editorial-fonts'
-import '@/components/landing/tokens.css'
 import './editorial.css'
 
 /**
