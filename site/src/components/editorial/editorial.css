@@ -66,6 +66,9 @@
   min-width: 0;
 }
 
+/* A head set below 20px takes the text face: the condensed cut is unreadable that small. */
+.editorial-page :is(h1, h2, h3, h4):is(.text-sm, .text-base, .text-lg) { font-family: var(--font-body); font-weight: 600; font-variation-settings: normal; letter-spacing: 0; }
+
 /* Labels, controls, nav, captions and table heads: the display face at its label cut. */
 .editorial-page :is(button, nav, label, th, small, figcaption, [role='group'], .cb-label) {
   font-family: var(--font-display);
@@ -358,6 +361,10 @@
 
 /* A page head's heavy rule already opens the first section under it (the topic hubs). */
 .editorial-page .cb-case-head + section .cb-opens { border-top: 0; padding-top: 0; }
+
+.editorial-page .cb-case-head + .cb-rows { border-top: 0; margin-top: -1.25rem; }
+.editorial-page .cb-case-head + :is(div, ol) > :first-child:is(section, li),
+.editorial-page .cb-case-head + :is(div, ol) > section:first-child > h2 { border-top: 0; padding-top: 0; }
 
 /* Start and Learn ------------------------------------------------------------------ */
 

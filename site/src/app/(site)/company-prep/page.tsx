@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { AreaHeader, AreaSection } from '@/components/areas/Area'
+import { PageHead } from '@/components/editorial/PageHead'
+import { EditorialSection } from '@/components/editorial/EditorialSection'
 import { LIVE } from '@/components/areas/data'
 import { EmptyState, LinkButton } from '@/components/ui'
 import { getAllScenarios } from '@/lib/content'
@@ -22,11 +23,9 @@ export default async function CompanyPrepPage() {
   const guides = (await getAllScenarios()).filter((s) => s.moduleId === LIVE.companyPrep && s.trackId === 'blitzy-prep')
   return (
     <div className="py-12">
-      <AreaHeader eyebrow="Company Prep" title="Prepare for One Company’s Loop">
-        <p>{MODES['company-prep'].summary}</p>
-      </AreaHeader>
+      <PageHead title="Prepare for One Company’s Loop" standfirst={MODES['company-prep'].summary} />
 
-      <AreaSection id="packs" title="Company Packs" description="Start with the company’s context, then practise the decisions its interview tests.">
+      <EditorialSection id="packs" title="Company Packs" description="Start with the company’s context, then practise the decisions its interview tests.">
         {guides.length > 0 ? (
           <article className="max-w-2xl rounded-xl border border-border-strong bg-surface p-6">
             <div className="flex items-center justify-between gap-4">
@@ -42,7 +41,7 @@ export default async function CompanyPrepPage() {
             <LinkButton href="/interview" className="mt-5 min-h-11">Explore interview preparation</LinkButton>
           </div>
         )}
-      </AreaSection>
+      </EditorialSection>
     </div>
   )
 }

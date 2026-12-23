@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { PageHead } from '@/components/editorial/PageHead'
 import { LinkButton } from '@/components/ui'
 import { LinkList } from '@/components/areas/Area'
 
@@ -28,31 +29,33 @@ const AREAS = [
 export default function NotFound() {
   return (
     <div className="py-16 sm:py-24">
-      <div className="max-w-2xl">
-        <p className="text-xs font-semibold uppercase tracking-[0.1em] text-subtle">Error 404</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-[-0.02em]">Page Not Found</h1>
-        <p className="mt-3 text-base leading-relaxed text-muted">
-          That address does not match a page. It may have been mistyped, or the page may have moved. Search the whole
-          site with{' '}
-          <kbd className="rounded border border-border bg-surface-2 px-1.5 py-0.5 font-mono text-[0.8125rem] text-text">
-            ⌘K
-          </kbd>{' '}
-          (Ctrl K on Windows and Linux), or use the search button in the header.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <LinkButton href="/learn">Browse the curriculum</LinkButton>
-          <LinkButton href="/start" variant="secondary">
-            Pick a path
-          </LinkButton>
-          <LinkButton href="/" variant="ghost">
-            Home
-          </LinkButton>
-        </div>
+      <PageHead
+        tag="Error 404"
+        title="Page Not Found"
+        standfirst={
+          <>
+            That address does not match a page. It may have been mistyped, or the page may have moved. Search the whole
+            site with{' '}
+            <kbd className="rounded border border-border bg-surface-2 px-1.5 py-0.5 font-mono text-[0.8125rem] text-text">
+              ⌘K
+            </kbd>{' '}
+            (Ctrl K on Windows and Linux), or use the search button in the header.
+          </>
+        }
+      />
+      <div className="flex flex-wrap gap-3">
+        <LinkButton href="/learn">Browse the curriculum</LinkButton>
+        <LinkButton href="/start" variant="secondary">
+          Pick a path
+        </LinkButton>
+        <LinkButton href="/" variant="ghost">
+          Home
+        </LinkButton>
       </div>
-      <h2 className="mt-12 text-base font-semibold">Or go to an area</h2>
-      <div className="mt-3 -mx-2 max-w-3xl">
+      <section className="mt-16">
+        <h2>Or go to an area</h2>
         <LinkList items={AREAS} />
-      </div>
+      </section>
     </div>
   )
 }

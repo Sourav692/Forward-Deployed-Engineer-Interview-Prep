@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { PageHead } from '@/components/editorial/PageHead'
 import Link from 'next/link'
 import { Dashboard } from '@/components/progress/Dashboard'
 import { dashboardData } from '@/lib/dashboard'
@@ -19,16 +20,18 @@ export default async function ProgressPage() {
   const data = await dashboardData()
   return (
     <>
-      <header className="mb-8 max-w-3xl">
-        <h1 className="text-3xl font-semibold tracking-[-0.02em]">Progress</h1>
-        <p className="mt-3 text-base text-muted">
-          Your study, measured from what you have done in this browser.{' '}
-          <Link href="/settings" className="text-accent underline underline-offset-2">
-            Settings
-          </Link>{' '}
-          has {SHOW_STUDY_TIME ? 'your weekly hours and ' : 'your path and '}export, import and reset.
-        </p>
-      </header>
+      <PageHead
+        title="Progress"
+        standfirst={
+          <>
+            Your study, measured from what you have done in this browser.{' '}
+            <Link href="/settings" className="text-accent underline underline-offset-2">
+              Settings
+            </Link>{' '}
+            has {SHOW_STUDY_TIME ? 'your weekly hours and ' : 'your path and '}export, import and reset.
+            </>
+        }
+      />
       <Dashboard modules={data.modules} sheets={data.sheets} />
     </>
   )

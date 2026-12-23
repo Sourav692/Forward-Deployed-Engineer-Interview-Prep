@@ -70,7 +70,7 @@ export default async function DesignPage() {
             </div>
           }
         >
-          <FilteredGroups groups={groups} levels={LEVEL_LABEL} noun="designs" unit={['case', 'cases']} time contents />
+          <FilteredGroups groups={groups} levels={LEVEL_LABEL} noun="designs" unit={['case', 'cases']} time />
         </Suspense>
       </section>
 

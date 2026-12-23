@@ -1,5 +1,6 @@
 'use client'
 
+import { PageHead } from '@/components/editorial/PageHead'
 import Link from 'next/link'
 import { useEffect } from 'react'
 import { Button, buttonClass } from '@/components/ui'
@@ -29,12 +30,11 @@ export default function SiteError({
     <div className="py-16 sm:py-24">
       <ThemeSync />
       <div role="alert" className="max-w-2xl">
-        <p className="text-xs font-semibold uppercase tracking-[0.1em] text-subtle">Something went wrong</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-[-0.02em]">This Page Did Not Load</h1>
-        <p className="mt-3 text-base leading-relaxed text-muted">
-          Something failed while showing this page. Your saved progress is in this browser and is not affected. Try
-          again, or go back to the curriculum.
-        </p>
+        <PageHead
+          tag="Something went wrong"
+          title="This Page Did Not Load"
+          standfirst="Something failed while showing this page. Your saved progress is in this browser and is not affected. Try again, or go back to the curriculum."
+        />
         {error.digest && <p className="mt-2 text-xs text-subtle">Reference: {error.digest}</p>}
       </div>
       <div className="mt-6 flex flex-wrap gap-3">

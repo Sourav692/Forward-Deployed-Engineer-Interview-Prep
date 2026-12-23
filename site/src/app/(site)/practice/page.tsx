@@ -83,7 +83,7 @@ export default async function PracticePage() {
               </div>
             }
           >
-            <FilteredGroups groups={worksheets.groups} levels={LEVEL_LABEL} noun="worksheets" unit={['worksheet', 'worksheets']} contents />
+            <FilteredGroups groups={worksheets.groups} levels={LEVEL_LABEL} noun="worksheets" unit={['worksheet', 'worksheets']} />
           </Suspense>
         </div>
       </EditorialSection>

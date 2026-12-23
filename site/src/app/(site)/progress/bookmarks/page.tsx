@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { PageHead } from '@/components/editorial/PageHead'
 import { Breadcrumbs } from '@/components/learn/Breadcrumbs'
 import { BookmarkList } from '@/components/progress/ProgressLists'
 
@@ -13,10 +14,7 @@ export default function Page() {
   return (
     <div className="max-w-3xl">
       <Breadcrumbs items={[{ label: 'Progress', href: '/progress' }, { label: 'Bookmarks' }]} />
-      <header className="mb-6">
-        <h1 className="text-3xl font-semibold tracking-[-0.02em]">Bookmarks</h1>
-        <p className="mt-3 text-base text-muted">Lessons and pages you bookmarked.</p>
-      </header>
+      <PageHead title="Bookmarks" standfirst="Lessons and pages you bookmarked." />
       <BookmarkList />
     </div>
   )

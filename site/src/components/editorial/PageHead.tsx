@@ -28,14 +28,15 @@ export function PageHead({
   /** The h1's id, when a wrapper is labelled by it (a lesson's article). */
   titleId?: string
   standfirst?: ReactNode
-  facts: PageFact[]
+  /** The spec line, with the author and date. Utility pages leave it out. */
+  facts?: PageFact[]
   updated?: string | null
   twins?: TwinLink[]
   /** The page the report is about: its title and path go in the email subject. Index pages have none. */
   report?: { title: string; path: string }
   children?: ReactNode
 }) {
-  const all: PageFact[] = [
+  const all: PageFact[] | undefined = facts && [
     ...facts,
     { term: 'By', value: AUTHOR },
     ...(updated ? [{ term: 'Last updated', value: formatDate(updated) }] : []),
@@ -47,14 +48,16 @@ export function PageHead({
         {title}
       </h1>
       {standfirst && <p className="cb-purpose-text mt-4 max-w-[40rem]">{standfirst}</p>}
-      <dl className="cb-facts">
-        {all.map((f) => (
-          <div key={f.term}>
-            <dt>{f.term}</dt>
-            <dd>{f.value}</dd>
-          </div>
-        ))}
-      </dl>
+      {all && (
+        <dl className="cb-facts">
+          {all.map((f) => (
+            <div key={f.term}>
+              <dt>{f.term}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       <TwinLinks links={twins} />
       {report && (
         <p className="cb-label mt-3 text-[0.875rem]">

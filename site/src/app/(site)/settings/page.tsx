@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { PageHead } from '@/components/editorial/PageHead'
 import { StorageNotice } from '@/components/learn/ProgressIslands'
 import { SettingsView } from '@/components/progress/SettingsView'
 import { Toaster } from '@/components/ui'
@@ -17,12 +18,10 @@ export const metadata: Metadata = {
 export default function SettingsPage() {
   return (
     <div className="py-8 sm:py-10">
-      <header className="mb-8 max-w-3xl">
-        <h1 className="text-3xl font-semibold tracking-[-0.02em]">Settings</h1>
-        <p className="mt-3 text-base text-muted">
-          Your path, pace and progress live only in this browser. Nothing is sent to a server.
-        </p>
-      </header>
+      <PageHead
+        title="Settings"
+        standfirst="Your path, pace and progress live only in this browser. Nothing is sent to a server."
+      />
       <StorageNotice />
       <SettingsView />
       <Toaster />

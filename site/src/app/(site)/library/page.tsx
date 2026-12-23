@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { AreaHeader, LinkList } from '@/components/areas/Area'
+import { PageHead } from '@/components/editorial/PageHead'
+import { LinkList } from '@/components/areas/Area'
 import { breadcrumbJsonLd, pageMetadata } from '@/lib/seo'
 import { JsonLd } from '@/components/JsonLd'
 
@@ -42,12 +43,11 @@ export default function LibraryPage() {
   return (
     <div className="py-12">
       <JsonLd data={breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Library', path: '/library' }])} />
-      <AreaHeader eyebrow="Library" title="Library">
-        <p>Reference pages that support every area: terms, where the material comes from, and what has changed.</p>
-      </AreaHeader>
-      <div className="mt-8 -mx-2 max-w-3xl">
-        <LinkList items={ITEMS} columns={1} />
-      </div>
+      <PageHead
+        title="Library"
+        standfirst="Reference pages that support every area: terms, where the material comes from, and what has changed."
+      />
+      <LinkList items={ITEMS} />
     </div>
   )
 }
