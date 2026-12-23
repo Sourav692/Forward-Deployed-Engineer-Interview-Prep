@@ -158,9 +158,20 @@ function headProblems(path, html) {
   return problems
 }
 
+// Pages whose headings skip a level (an h2 then an h4), by page type. A report, not a failure:
+// every skip left is in a lesson's Markdown source, none in a component.
+const skipping = {}
+function countSkips(path, html) {
+  const levels = [...html.matchAll(/<h([1-6])[\s>]/g)].map((m) => Number(m[1]))
+  if (!levels.some((level, i) => level > (levels[i - 1] ?? 0) + 1)) return
+  const type = `/${path.split('/')[1]}`
+  skipping[type] = (skipping[type] ?? 0) + 1
+}
+
 await pool(pages, async (path) => {
   const res = await get(path)
   status.set(path, res.status || res.error)
+  countSkips(path, res.body)
   if (res.body) for (const p of headProblems(path, res.body)) errors.push(`${path}: ${p}`)
   for (const m of res.body.matchAll(LINK)) {
     const link = decode(m[1])
@@ -226,6 +237,7 @@ console.log(
   `check-routes: ${pages.length} sitemap URLs, ${extra.length} more internal links, ${status.size} fetched (${redirects} redirects), ${fixed.length} mapped redirects, ${readable} ready/partly modules checked`,
 )
 console.log(`check-routes: ${longTitles} of ${byTitle.size} titles are over 60 characters`)
+console.log(`check-routes: pages that skip a heading level: ${Object.entries(skipping).map(([type, n]) => `${type} ${n}`).join(', ') || 'none'}`)
 if (errors.length) {
   console.error(`\n${errors.length} problem(s):`)
   for (const e of errors) console.error(`  ${e}`)
