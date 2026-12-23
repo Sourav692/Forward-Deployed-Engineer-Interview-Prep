@@ -1,12 +1,23 @@
 import 'server-only'
 
-import { cache } from 'react'
 import { getContentSearchEntries, SEARCH_TEXT_CAP } from './content'
 import { isLearnTrack } from './curriculum-href'
 import { getLearnManifest, getLessonPage, getModule, getTrack, getTracks, learnHref, trackLabel, trackModules } from './learn'
 import { readingText, toPlainText } from './reading'
 import type { SearchEntry } from './scenario'
 import type { SearchArea } from './search-areas'
+
+/**
+ * Keeps the first result for the life of a production process. React's `cache` memoises
+ * only while a component renders; this index is read by a route handler, where every
+ * `/search/*.json` file rebuilt all of it. On Vercel's one build worker the files came to
+ * about 60 seconds together, Next's limit for a page. `next dev` recomputes, so an edited
+ * page shows up in search.
+ */
+function once<T>(make: () => T): () => T {
+  let made: { value: T } | undefined
+  return () => (process.env.NODE_ENV === 'production' ? (made ??= { value: make() }).value : make())
+}
 
 /** Characters of lesson opening text kept as the excerpt. */
 const EXCERPT_CAP = 240
@@ -16,7 +27,7 @@ const EXCERPT_CAP = 240
  * a whole (title, module and track context, an excerpt and their headings) rather than
  * section by section, which keeps the area file small.
  */
-const getLearnSearchEntries = cache((): SearchEntry[] => {
+const getLearnSearchEntries = once((): SearchEntry[] => {
   const entries: SearchEntry[] = []
 
   for (const track of getTracks()) {
@@ -75,11 +86,13 @@ function splitByPage(entries: SearchEntry[]): [SearchEntry[], SearchEntry[]] {
   return halves
 }
 
+const contentEntries = once(getContentSearchEntries)
+
 /** The entries for one `/search/{area}.json` file. */
 export async function getSearchArea(area: SearchArea): Promise<SearchEntry[]> {
-  if (area === 'learn-1') return splitByPage(await getLearnSearchEntries())[0]
-  if (area === 'learn-2') return splitByPage(await getLearnSearchEntries())[1]
-  const content = await getContentSearchEntries()
+  if (area === 'learn-1') return splitByPage(getLearnSearchEntries())[0]
+  if (area === 'learn-2') return splitByPage(getLearnSearchEntries())[1]
+  const content = await contentEntries()
   if (area === 'design-1') return splitByPage(content.design)[0]
   if (area === 'design-2') return splitByPage(content.design)[1]
   return content[area]
