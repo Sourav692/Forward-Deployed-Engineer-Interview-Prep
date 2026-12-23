@@ -1,6 +1,10 @@
 # Optional combined project: tickets to answers
 
-Do this after the three capstones. It connects work you have already completed:
+Do this after the three capstones.
+
+The integrations course now teaches the client in [seven core notebooks](../resilient-api-integrations/README.md). This combined project retains its supplied, importable R06 checkpoint and persistent-resume interface. Finish [optional notebook 08](../resilient-api-integrations/notebooks/08_resumable_checkpoints.ipynb) to study that persistence contract before this project. You do not need to convert your personal notebook into Python files to run the supplied combined checkpoint.
+
+It connects work you have already completed:
 
 - the integrations course's ticket client (R06);
 - the ingestion course's pipeline (I06);

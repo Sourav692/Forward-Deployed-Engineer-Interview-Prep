@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "413d9880",
+  "operation": "REWRITE",
+  "source_scope": "Six authored local sessions and their existing source manifests; original diagrams and HTML remain at their existing paths.",
+  "units": [
+    {
+      "id": "R01-SRC-01",
+      "source_item": "RS-001: caller, gateway and service failure boundaries",
+      "source": "sessions/01-contracts/theory/README.md",
+      "source_anchor": "map-the-boundaries-of-one-request",
+      "notebooks": [
+        "notebooks/01_requests_and_failures.ipynb"
+      ],
+      "importance": "critical",
+      "status": "preserved-and-reorganised",
+      "evidence": "Notebook namespace contract 01; retained theory and legacy behavioural suite",
+      "retained_source": true
+    },
+    {
+      "id": "R01-SRC-02",
+      "source_item": "RS-001: read/write contract, auth, shape, side effects and caller actions",
+      "source": "sessions/01-contracts/theory/README.md",
+      "source_anchor": "choose-the-caller-action-from-evidence",
+      "notebooks": [
+        "notebooks/01_requests_and_failures.ipynb"
+      ],
+      "importance": "critical",
+      "status": "preserved-and-reorganised",
+      "evidence": "Notebook namespace contract 01; retained theory and legacy behavioural suite",
+      "retained_source": true
+    },
+    {
+      "id": "R01-SRC-03",
+      "source_item": "Source safety rule and quick reference: uncertain write, transient selection and reconciliation",
+      "source": "sessions/01-contracts/theory/README.md",
+      "source_anchor": "trace-a-lost-write-response",
+      "notebooks": [
+        "notebooks/01_requests_and_failures.ipynb"
+      ],
+      "importance": "critical",
+      "status": "preserved-and-reorganised",
+      "evidence": "Notebook namespace contract 01; retained theory and legacy behavioural suite",
+      "retained_source": true
+    },
+    {
+      "id": "R02-SRC-01",
+      "source_item": "RS-002 and RC-001: client reuse, configuration, Bearer auth and clean closure",
+      "source": "sessions/02-client-deadlines/theory/README.md",
+      "source_anchor": "reuse-a-client-with-an-explicit-lifetime",
+      "notebooks": [
+        "notebooks/02_a_small_reusable_client.ipynb"
+      ],
+      "importance": "critical",
+      "status": "preserved-and-reorganised",
+      "evidence": "Notebook namespace contract 02; retained theory and legacy behavioural suite",
+      "retained_source": true
+    },
+    {
+      "id": "R02-SRC-02",
+      "source_item": "RS-002: connect/read/write/pool 2/8/5/2 defaults and total deadline addition",
+      "source": "sessions/02-client-deadlines/theory/README.md",
+      "source_anchor": "bound-phases-without-claiming-a-hard-deadline",
+      "notebooks": [
+        "notebooks/02_a_small_reusable_client.ipynb"
+      ],
+      "importance": "critical",
+      "status": "preserved-and-reorganised",
+      "evidence": "Notebook namespace contract 02; retained theory and legacy behavioural suite",
+      "retained_source": true
+    },
+    {
+      "id": "R02-SRC-03",
+      "source_item": "RS-002 and quick reference: parse JSON and expose stable errors",
+      "source": "sessions/02-client-deadlines/theory/README.md",
+      "source_anchor": "decode-and-classify-once",
+      "notebooks": [
+        "notebooks/02_a_small_reusable_client.ipynb"
+      ],
+      "importance": "critical",
+      "status": "preserved-and-reorganised",
+      "evidence": "Notebook namespace contract 02; retained theory and legacy behavioural suite",
+      "retained_source": true
+    },
+    {
+      "id": "R03-SRC-01",
+      "source_item": "RS-003: selected transient statuses/transport failures and permanent 4xx handling",
+      "source": "sessions/03-retries/theory/README.md",
+      "source_anchor": "decide-eligibility-before-waiting",
+      "notebooks": [
+        "notebooks/03_bounded_retries.ipynb"
+      ],
+      "importance": "critical",
+      "status": "preserved-and-reorganised",
+      "evidence": "Notebook namespace contract 03; retained theory and legacy behavioural suite",
+      "retained_source": true
+    },
+    {
+      "id": "R03-SRC-02",
+      "source_item": "RS-003: safe operations and no blind write repetition",
+      "source": "sessions/03-retries/theory/README.md",
+      "source_anchor": "decide-eligibility-before-waiting",
+      "notebooks": [
+        "notebooks/03_bounded_retries.ipynb"
+      ],
+      "importance": "critical",
+      "status": "preserved-and-reorganised",
+      "evidence": "Notebook namespace contract 03; retained theory and legacy behavioural suite",
+      "retained_source": true
+    },
+    {
+      "id": "R03-SRC-03",
+      "source_item": "RC-002: exponential backoff with cap and full jitter",
+      "source": "sessions/03-retries/theory/README.md",
+      "source_anchor": "spread-retries-with-full-jitter",
+      "notebooks": [
+        "notebooks/03_bounded_retries.ipynb"
+      ],
+      "importance": "critical",
+      "status": "preserved-and-reorganised",
+      "evidence": "Notebook namespace contract 03; retained theory and legacy behavioural suite",
+      "retained_source": true
+    },
+    {
+      "id": "R03-SRC-04",
+      "source_item": "RS-003: attempt and elapsed budgets, typed final failure",
+      "source": "sessions/03-retries/theory/README.md",
+      "source_anchor": "keep-attempt-limits-and-elapsed-budgets-separate",
+      "notebooks": [
+        "notebooks/03_bounded_retries.ipynb"
+      ],
+      "importance": "critical",
+      "status": "preserved-and-reorganised",
+      "evidence": "Notebook namespace contract 03; retained theory and legacy behavioural suite",
+      "retained_source": true
+    },
+    {
+      "id": "R03-SRC-05",
+      "source_item": "RS-003: one retry layer and retry multiplication",
+      "source": "sessions/03-retries/theory/README.md",
+      "source_anchor": "give-retries-one-owner",
+      "notebooks": [
+        "notebooks/03_bounded_retries.ipynb"
+      ],
+      "importance": "critical",
+      "status": "preserved-and-reorganised",
+      "evidence": "Notebook namespace contract 03; retained theory and legacy behavioural suite",
+      "retained_source": true
+    },
+    {
+      "id": "R03-SRC-06",
+      "source_item": "RS-003 build: 503, 503, 200 simulation and bounded schedule",
+      "source": "sessions/03-retries/theory/README.md",
+      "source_anchor": "spread-retries-with-full-jitter",
+      "notebooks": [
+        "notebooks/03_bounded_retries.ipynb"
+      ],
+      "importance": "critical",
+      "status": "preserved-and-reorganised",
+      "evidence": "Notebook namespace contract 03; retained theory and legacy behavioural suite",
+      "retained_source": true
+    },
+    {
+      "id": "R03-SRC-07",
+      "source_item": "R04 integration: backwards-compatible optional hint adapter in the existing retry owner",
+      "source": "sessions/03-retries/theory/README.md",
+      "source_anchor": "decide-eligibility-before-waiting",
+      "notebooks": [
+        "notebooks/03_bounded_retries.ipynb"
+      ],
+      "importance": "critical",
+      "status": "preserved-and-reorganised",
+      "evidence": "Notebook namespace contract 03; retained theory and legacy behavioural suite",
+      "retained_source": true
+    },
+    {
+      "id": "R04-SRC-01",
+      "source_item": "RS-004: 429, Retry-After seconds/date/missing and deadline fit",
+      "source": "sessions/04-rate-limits-pagination/theory/README.md",
+      "source_anchor": "interpret-hints-inside-the-existing-retry-owner",
+      "notebooks": [
+        "notebooks/04_rate_limits_and_retry_after.ipynb",
+        "notebooks/05_pagination.ipynb",
+        "notebooks/08_resumable_checkpoints.ipynb"
+      ],
+      "importance": "critical",
+      "status": "preserved-and-reorganised",
+      "evidence": "Notebook namespace contract 04; retained theory and legacy behavioural suite",
+      "retained_source": true
+    },
+    {
+      "id": "R04-SRC-02",
+      "source_item": "RS-004: quota/reset fields, downstream/credential scope and local/fleet limits",
+      "source": "sessions/04-rate-limits-pagination/theory/README.md",
+      "source_anchor": "separate-local-waiting-from-shared-quota-coordination",
+      "notebooks": [
+        "notebooks/04_rate_limits_and_retry_after.ipynb",
+        "notebooks/05_pagination.ipynb",
+        "notebooks/08_resumable_checkpoints.ipynb"
+      ],
+      "importance": "critical",
+      "status": "preserved-and-reorganised",
+      "evidence": "Notebook namespace contract 04; retained theory and legacy behavioural suite",
+      "retained_source": true
+    },
+    {
+      "id": "R04-SRC-03",
+      "source_item": "R04-B addition: scoped resumable pages under explicit snapshot/cursor contract",
+      "source": "sessions/04-rate-limits-pagination/theory/README.md",
+      "source_anchor": "publish-one-complete-page-transition",
+      "notebooks": [
+        "notebooks/04_rate_limits_and_retry_after.ipynb",
+        "notebooks/05_pagination.ipynb",
+        "notebooks/08_resumable_checkpoints.ipynb"
+      ],
+      "importance": "critical",
+      "status": "preserved-and-reorganised",
+      "evidence": "Notebook namespace contract 04; retained theory and legacy behavioural suite",
+      "retained_source": true
+    },
+    {
+      "id": "R04-SRC-04",
+      "source_item": "R04-B addition: one budget across page operations",
+      "source": "sessions/04-rate-limits-pagination/theory/README.md",
+      "source_anchor": "share-one-budget-across-pages",
+      "notebooks": [
+        "notebooks/04_rate_limits_and_retry_after.ipynb",
+        "notebooks/05_pagination.ipynb",
+        "notebooks/08_resumable_checkpoints.ipynb"
+      ],
+      "importance": "critical",
+      "status": "preserved-and-reorganised",
+      "evidence": "Notebook namespace contract 04; retained theory and legacy behavioural suite",
+      "retained_source": true
+    },
+    {
+      "id": "R05-SRC-01",
+      "source_item": "RS-005/RS-006: supported idempotency keys and no blind duplication",
+      "source": "sessions/05-writes-diagnostics/theory/README.md",
+      "source_anchor": "reuse-a-supported-key-and-payload",
+      "notebooks": [
+        "notebooks/06_safe_writes_and_diagnostics.ipynb"
+      ],
+      "importance": "critical",
+      "status": "preserved-and-reorganised",
+      "evidence": "Notebook namespace contract 05; retained theory and legacy behavioural suite",
+      "retained_source": true
+    },
+    {
+      "id": "R05-SRC-02",
+      "source_item": "RS-005: LegacyTimeout/RateLimited/Unavailable/BadResponse and final caller contract",
+      "source": "sessions/05-writes-diagnostics/theory/README.md",
+      "source_anchor": "translate-final-policy-failures-for-callers",
+      "notebooks": [
+        "notebooks/06_safe_writes_and_diagnostics.ipynb"
+      ],
+      "importance": "critical",
+      "status": "preserved-and-reorganised",
+      "evidence": "Notebook namespace contract 05; retained theory and legacy behavioural suite",
+      "retained_source": true
+    },
+    {
+      "id": "R05-SRC-03",
+      "source_item": "RS-005: per-attempt/final service/method/route/request/status/attempt/delay/duration/category and redaction",
+      "source": "sessions/05-writes-diagnostics/theory/README.md",
+      "source_anchor": "record-attempts-and-final-results-with-an-allowlist",
+      "notebooks": [
+        "notebooks/06_safe_writes_and_diagnostics.ipynb"
+      ],
+      "importance": "critical",
+      "status": "preserved-and-reorganised",
+      "evidence": "Notebook namespace contract 05; retained theory and legacy behavioural suite",
+      "retained_source": true
+    },
+    {
+      "id": "R05-SRC-04",
+      "source_item": "RS-005: metrics separate from logs and business logic outside transport",
+      "source": "sessions/05-writes-diagnostics/theory/README.md",
+      "source_anchor": "record-attempts-and-final-results-with-an-allowlist",
+      "notebooks": [
+        "notebooks/06_safe_writes_and_diagnostics.ipynb"
+      ],
+      "importance": "critical",
+      "status": "preserved-and-reorganised",
+      "evidence": "Notebook namespace contract 05; retained theory and legacy behavioural suite",
+      "retained_source": true
+    },
+    {
+      "id": "R06-SRC-01",
+      "source_item": "RS-006: ticket read/create client and simulated 429/transient 503 recovery",
+      "source": "sessions/06-capstone/theory/README.md",
+      "source_anchor": "evaluate-observable-behavior-rather-than-internal-shape",
+      "notebooks": [
+        "notebooks/07_ticket_client_capstone.ipynb",
+        "notebooks/08_resumable_checkpoints.ipynb",
+        "notebooks/09_debugging_and_interview_practice.ipynb"
+      ],
+      "importance": "critical",
+      "status": "preserved-and-reorganised",
+      "evidence": "Notebook namespace contract 06; retained theory and legacy behavioural suite",
+      "retained_source": true
+    },
+    {
+      "id": "R06-SRC-02",
+      "source_item": "RS-006: five acceptance requirements and structured final outcomes",
+      "source": "sessions/06-capstone/theory/README.md",
+      "source_anchor": "follow-one-operation-through-its-owners",
+      "notebooks": [
+        "notebooks/07_ticket_client_capstone.ipynb",
+        "notebooks/08_resumable_checkpoints.ipynb",
+        "notebooks/09_debugging_and_interview_practice.ipynb"
+      ],
+      "importance": "critical",
+      "status": "preserved-and-reorganised",
+      "evidence": "Notebook namespace contract 06; retained theory and legacy behavioural suite",
+      "retained_source": true
+    },
+    {
+      "id": "R06-SRC-03",
+      "source_item": "R06-B addition: unfamiliar review and response/pagination compatibility",
+      "source": "sessions/06-capstone/theory/README.md",
+      "source_anchor": "adapt-the-changed-response-contract",
+      "notebooks": [
+        "notebooks/07_ticket_client_capstone.ipynb",
+        "notebooks/08_resumable_checkpoints.ipynb",
+        "notebooks/09_debugging_and_interview_practice.ipynb"
+      ],
+      "importance": "critical",
+      "status": "preserved-and-reorganised",
+      "evidence": "Notebook namespace contract 06; retained theory and legacy behavioural suite",
+      "retained_source": true
+    },
+    {
+      "id": "R06-SRC-04",
+      "source_item": "RS-006 optional circuit breaker after working retries; extension and production limits",
+      "source": "sessions/06-capstone/theory/README.md",
+      "source_anchor": "defend-the-remaining-production-decisions",
+      "notebooks": [
+        "notebooks/07_ticket_client_capstone.ipynb",
+        "notebooks/08_resumable_checkpoints.ipynb",
+        "notebooks/09_debugging_and_interview_practice.ipynb"
+      ],
+      "importance": "critical",
+      "status": "preserved-and-reorganised",
+      "evidence": "Notebook namespace contract 06; retained theory and legacy behavioural suite",
+      "retained_source": true
+    },
+    {
+      "id": "R06-SRC-05",
+      "source_item": "CC-08 authored addition: cumulative assessment, production discussion and objective-level remediation",
+      "source": "sessions/06-capstone/theory/README.md",
+      "source_anchor": "defend-the-remaining-production-decisions",
+      "notebooks": [
+        "notebooks/07_ticket_client_capstone.ipynb",
+        "notebooks/08_resumable_checkpoints.ipynb",
+        "notebooks/09_debugging_and_interview_practice.ipynb"
+      ],
+      "importance": "critical",
+      "status": "preserved-and-reorganised",
+      "evidence": "Notebook namespace contract 06; retained theory and legacy behavioural suite",
+      "retained_source": true
+    }
+  ],
+  "core_scope_change": "Persistent resume moves to optional notebook 08 and extended capstone; interview drills move to optional notebook 09. No source material is deleted.",
+  "human_pilot": "pending"
+}

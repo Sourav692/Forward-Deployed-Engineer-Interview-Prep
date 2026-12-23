@@ -5,13 +5,15 @@ The release archive holds three courses, an optional combined project and the sh
 | Course | Sessions | Provisional budget |
 | --- | --- | --- |
 | [Docker for AI Engineers](../docker-for-ai-engineers/README.md) | D01–D04, capstone, interview pack | 11.5 hours |
-| [Resilient API Integrations with Python](../resilient-api-integrations/README.md) | R01–R06, capstone, interview pack | 10 hours |
+| [Resilient API Integrations with Python](../resilient-api-integrations/README.md) | Four phases, seven core notebooks, two optional extensions | Self-paced; timing unmeasured |
 | [Messy Data Ingestion](../messy-data-ingestion/README.md) | I01–I06, capstone, interview pack | 10 hours |
 | [Combined project](../combined-project/README.md) (optional) | Tickets to answers, across all three | 2–3 hours |
 
 The budgets are authored estimates, not measured learning times. Take the courses in any order. Do the combined project last, after the three capstones.
 
 ## What the archive contains
+
+The integrations course's default route is notebook-first. It includes setup, seven core learner/reference pairs, two optional extension pairs, generated prerequisite modules, and a fresh-kernel verifier. Its old six-session files remain for deeper reading and the combined project's importable interface.
 
 - 16 theory lessons, each as Markdown (`theory/README.md`) and a self-contained HTML page (`theory/lesson.html`) with a source manifest. The HTML pages embed their fonts, styles and diagrams. They work offline, and they work with scripting turned off.
 - For every session: a lab with a starter, a separate reference solution, tests, and a learner notebook with a reference notebook.
@@ -74,4 +76,4 @@ Build the archive from committed work only. The build reads `HEAD`, not the work
    `build` fails on a relative link that points outside the archive. `verify` checks the archive checksum, every file checksum and the links again.
 7. Extract the archive into a new folder outside the repository. Run setup and step 2 there, then delete the folder.
 
-The `Crash courses` CI workflow runs steps 1, 2 and 6 on every pull request that changes these courses. Steps 3 to 5 need Docker or a browser and are run by hand. Building the same commit twice gives byte-identical archives.
+The `Crash courses` CI workflow runs steps 1, 2 and 6 on every pull request that changes these courses. It also executes the integrations solution notebooks, learner smoke notebooks, and extended capstone in fresh kernels. Other courses' notebook runs, Docker assessments, and theory browser checks remain manual. Building the same commit twice gives byte-identical archives.

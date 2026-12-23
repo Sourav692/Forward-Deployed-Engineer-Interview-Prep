@@ -4,6 +4,8 @@ The root environment and shared execution tools serve all three crash courses. C
 
 ## Session files and ownership
 
+The default module-first format below applies unless a course explicitly declares the notebook-first mode described at the end of this document.
+
 Each course root has a `course.json` curriculum map and a `README.md` overview. Session IDs and objective IDs remain stable. A session starts with a complete theory/lab pair and preserves its assigned source inventory. Initially all 16 session entries are planned. Change an entry to authored only when its files and actual validation evidence exist. The shared setup example is not one of those sessions.
 
 ```text
@@ -62,3 +64,15 @@ Use [the capstone brief](templates/capstone.md) to define independent requiremen
 Run helper tests, explicit starter smoke checks, explicit reference behavior checks, and fresh-kernel checks for both notebooks. Verify the untouched starter's expected exercise failures once, then verify a completed learner variant without changing test expectations. Check manifests and local links, inspect offline HTML at mobile/desktop in light/dark with scripting disabled, and record actual results under `.website_spec/`.
 
 Run staged notebook hygiene after staging relevant notebooks. The `Crash courses` workflow runs the Python tests and the release check on pull requests. Docker, notebook and browser checks are not in CI, so the task evidence must include their commands and results. A completed setup example does not satisfy any whole-course readiness threshold.
+
+## Notebook-first integrations course
+
+Resilient API Integrations declares `learning_format: notebook-first` in `course.json`. Its learner code lives in `notebooks/*.ipynb`, with separate answers in `solutions/*.ipynb`. The notebook is the maintained source for its application implementation. This exception replaces the module-only exercise rule and the prohibition on application code in notebook cells for this course. Other crash courses retain the default format.
+
+Each notebook contains explanations, an inspectable example, marked exercise cells, immediate behavioural checks, a changed input, and explanation prompts. It runs independently with explicit earlier-lesson prerequisites. The current exercise must use its own in-memory definitions. A missing or unfinished candidate cannot select a reference. A smoke pass is not completion.
+
+Export reusable earlier-lesson code from tagged solution cells with the course's `export_checkpoints.py`. Commit those generated modules and verify them with `--check`. Do not maintain separate handwritten Python answers. Python remains appropriate for services, shared infrastructure, behavioural checks, automation, and existing importable consumers.
+
+Keep the original R01–R06 session and objective IDs. Phase and notebook identities are presentation metadata. Preserve old session paths for existing links and the combined project until those consumers migrate and a human pilot supports retiring them. Persistent resume is an optional extension with its own extended capstone gate; core pagination is in memory.
+
+The crash-course workflow runs the new namespace contracts, solution notebooks, starter smoke notebooks, generated-export check, and extended capstone. Its original Python-session checks continue to protect compatibility. Follow the [integrations authoring notes](../resilient-api-integrations/AUTHORING.md) for commands and scope. Human usability, timings, and observed interview readiness require separate evidence.

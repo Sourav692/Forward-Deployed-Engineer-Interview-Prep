@@ -2,6 +2,8 @@
 
 This kit supplies the file structure, execution tools, and authoring examples for Docker for AI Engineers, Resilient API Integrations, and Messy Data Ingestion. All three courses are authored. The [release guide](RELEASE.md) describes the offline archive and how to check it. The included record-validation example checks the workflow and does not count as a completed course session.
 
+The [integrations course](../resilient-api-integrations/README.md) now uses four phases and seven core notebooks. Follow its [setup](../resilient-api-integrations/SETUP.md) and edit its exercise cells directly. The module-first examples below still apply to the other courses and retained compatibility labs. The integrations course does not require the record-validation Python exercise.
+
 ## Set up the shared environment
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/), clone the repository, and run these commands from the repository root:

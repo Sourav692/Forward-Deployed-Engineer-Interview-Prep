@@ -43,7 +43,6 @@ Every command below runs from the repository root. The tests, runner and noteboo
    ```bash
    uv sync --locked --group integrations
    ```
-
 3. **Read the task.** Open [lab/README.md](lab/README.md) for the interface, the rules the tests enforce and what each run should show. Look through `lab/fixtures/` so you know the inputs.
 4. **Run the untouched starter.** The smoke check proves the scaffold loads. The runner shows the starter's wrong or missing behavior:
 
@@ -51,7 +50,6 @@ Every command below runs from the repository root. The tests, runner and noteboo
    uv run --locked --group integrations pytest -q courses/resilient-api-integrations/sessions/01-contracts/lab/tests --variant starter -m smoke
    uv run --locked --group integrations python courses/resilient-api-integrations/sessions/01-contracts/lab/run.py --variant starter
    ```
-
 5. **Predict, then inspect.** Open the [learner notebook](lab/walkthrough.ipynb). Write down what you expect each cell to show before you run it.
 6. **Implement.** Allow about 45 minutes. Edit [lab/starter/exercise.py](lab/starter/exercise.py). Keep the supplied interface and leave the tests unchanged.
 7. **Run the full suite and the runner** until every check passes. The untouched starter fails these on purpose.

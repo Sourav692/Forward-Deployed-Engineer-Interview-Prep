@@ -74,6 +74,161 @@
   "capstone": {
     "path": "capstone",
     "status": "authored",
-    "learner_review": "pending-owner-measurements"
-  }
+    "learner_review": "pending-owner-measurements",
+    "notebook": "notebooks/07_ticket_client_capstone.ipynb"
+  },
+  "learning_format": "notebook-first",
+  "setup_notebook": "notebooks/00_setup.ipynb",
+  "learner_review": "pending-human-pilot",
+  "phases": [
+    {
+      "id": "phase-1",
+      "title": "Make one request you can trust",
+      "notebooks": [
+        "N01",
+        "N02"
+      ]
+    },
+    {
+      "id": "phase-2",
+      "title": "Recover safely",
+      "notebooks": [
+        "N03",
+        "N04"
+      ]
+    },
+    {
+      "id": "phase-3",
+      "title": "Fetch records and write safely",
+      "notebooks": [
+        "N05",
+        "N06"
+      ]
+    },
+    {
+      "id": "phase-4",
+      "title": "Combine and explain",
+      "notebooks": [
+        "N07"
+      ]
+    }
+  ],
+  "notebooks": [
+    {
+      "id": "N01",
+      "path": "notebooks/01_requests_and_failures.ipynb",
+      "solution": "solutions/01_requests_and_failures.ipynb",
+      "objectives": [
+        "R01-A",
+        "R01-B"
+      ],
+      "optional": false,
+      "status": "authored"
+    },
+    {
+      "id": "N02",
+      "path": "notebooks/02_a_small_reusable_client.ipynb",
+      "solution": "solutions/02_a_small_reusable_client.ipynb",
+      "objectives": [
+        "R02-A",
+        "R02-B"
+      ],
+      "optional": false,
+      "status": "authored"
+    },
+    {
+      "id": "N03",
+      "path": "notebooks/03_bounded_retries.ipynb",
+      "solution": "solutions/03_bounded_retries.ipynb",
+      "objectives": [
+        "R03-A",
+        "R03-B"
+      ],
+      "optional": false,
+      "status": "authored"
+    },
+    {
+      "id": "N04",
+      "path": "notebooks/04_rate_limits_and_retry_after.ipynb",
+      "solution": "solutions/04_rate_limits_and_retry_after.ipynb",
+      "objectives": [
+        "R04-A"
+      ],
+      "optional": false,
+      "status": "authored"
+    },
+    {
+      "id": "N05",
+      "path": "notebooks/05_pagination.ipynb",
+      "solution": "solutions/05_pagination.ipynb",
+      "objectives": [
+        "R04-B"
+      ],
+      "optional": false,
+      "status": "authored"
+    },
+    {
+      "id": "N06",
+      "path": "notebooks/06_safe_writes_and_diagnostics.ipynb",
+      "solution": "solutions/06_safe_writes_and_diagnostics.ipynb",
+      "objectives": [
+        "R05-A",
+        "R05-B"
+      ],
+      "optional": false,
+      "status": "authored"
+    },
+    {
+      "id": "N07",
+      "path": "notebooks/07_ticket_client_capstone.ipynb",
+      "solution": "solutions/07_ticket_client_capstone.ipynb",
+      "objectives": [
+        "R06-A",
+        "R06-B"
+      ],
+      "optional": false,
+      "status": "authored"
+    },
+    {
+      "id": "N08",
+      "path": "notebooks/08_resumable_checkpoints.ipynb",
+      "solution": "solutions/08_resumable_checkpoints.ipynb",
+      "objectives": [
+        "R04-B",
+        "R06-A"
+      ],
+      "optional": true,
+      "status": "authored"
+    },
+    {
+      "id": "N09",
+      "path": "notebooks/09_debugging_and_interview_practice.ipynb",
+      "solution": "solutions/09_debugging_and_interview_practice.ipynb",
+      "objectives": [
+        "R06-B"
+      ],
+      "optional": true,
+      "status": "authored"
+    }
+  ],
+  "completion": {
+    "core": [
+      "N01",
+      "N02",
+      "N03",
+      "N04",
+      "N05",
+      "N06",
+      "N07"
+    ],
+    "extended": [
+      "N08"
+    ],
+    "interview_practice": [
+      "N09"
+    ],
+    "core_pagination": "in-memory; persistent resume is assessed only in the extended milestone",
+    "human_independence": "not certified by automated checks"
+  },
+  "legacy_sessions": "Retained for stable objective IDs, deeper theory, existing links, and importable combined-project compatibility."
 }

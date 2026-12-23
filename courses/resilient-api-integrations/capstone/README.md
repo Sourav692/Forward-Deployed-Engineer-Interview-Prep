@@ -1,5 +1,7 @@
 # Independent ticket-client capstone
 
+The default course capstone is now [notebook 07](../notebooks/07_ticket_client_capstone.ipynb). Complete it inside the notebook. Add [notebook 08](../notebooks/08_resumable_checkpoints.ipynb) for the extended persistent-resume milestone. The Python instructions below remain for existing links and importable compatibility consumers.
+
 Complete [R06's candidate task](../sessions/06-capstone/lab/README.md) after R01 through R05. It covers R06-A/B and integrates the earlier contracts. The candidate entry is `sessions/06-capstone/lab/starter/exercise.py`. Its explicit earlier-session checkpoints are allowed. The same session's solution, notebook solution and interview keys remain closed during an independent attempt.
 
 Implement read, create and resumed collection against the fictional service. Preserve one retry owner, selected failures, one caller budget, safe supported writes, auth/schema errors, canonical ticket results and allowlisted diagnostics. Observe calls, effects, waits, persisted state and caller failures under injected faults. The changed requirement uses version-two identifier fields and a different page size. The unfamiliar-code review requires a failing reproduction and a repair.

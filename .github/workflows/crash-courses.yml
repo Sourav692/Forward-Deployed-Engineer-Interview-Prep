@@ -1,8 +1,8 @@
 name: Crash courses
 
 # The three crash courses and the combined project share the root pyproject.toml and uv.lock.
-# Docker labs, capstones and notebooks need a local runtime and are checked by hand (see
-# courses/crash-course-kit/RELEASE.md); this job covers the Python tests and the release archive.
+# Docker assessments need a local runtime and remain manual. The integrations
+# notebook course runs offline in fresh kernels as part of this job.
 on:
   pull_request:
     branches: [main]
@@ -42,6 +42,13 @@ jobs:
             uv run --locked --no-sync pytest -q --import-mode=importlib courses/$course/sessions/*/lab/tests --variant starter -m smoke
           done
           uv run --locked --no-sync pytest -q courses/combined-project/lab/tests --variant solution
+      - name: Notebook-first integrations course
+        run: |
+          uv run --locked --no-sync python courses/resilient-api-integrations/export_checkpoints.py --check
+          uv run --locked --no-sync pytest -q courses/resilient-api-integrations/tests
+          uv run --locked --no-sync python courses/resilient-api-integrations/verify.py --variant solution
+          uv run --locked --no-sync python courses/resilient-api-integrations/verify.py --variant starter --smoke
+          uv run --locked --no-sync python courses/resilient-api-integrations/verify.py --variant solution --extended
       - name: Release archive builds and verifies
         run: |
           uv run --locked --no-sync python courses/crash-course-kit/release.py build
