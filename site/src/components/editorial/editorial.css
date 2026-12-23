@@ -8,7 +8,7 @@
 /* Hallmark · dropped the AreaGroup count link markup on /design · the same link (the theme's href, "N cases") renders in ContentsGroup as .cb-group-count */
 /* Hallmark · dismissed 77 · the index is a contents page (hero, eight themes, the method note) and a case page is a reading screen; neither is a landing strip */
 /* Hallmark · waive 39b · the worksheet's status and filter buttons are app controls inside the answer panel, 40px tall in a 44px row · the worksheet page is an app screen, where the range is 32 to 40px */
-/* Hallmark · answered F25 · the off-screen columns belong to a worksheet answer grid the reader types into; it scrolls sideways inside its own box, and pinning an editable column would cover the cell being typed in */
+/* Hallmark · answered F25 · below 640px a worksheet's answer grid stacks: one block per row, each field full width under its column's name; tables to read keep their columns and scroll in their own box */
 /* Hallmark · answered F4 · the second filled recipe is a pressed filter chip, a selection state, not a button; each page has one filled action style (cb-btn--primary) */
 /* Hallmark · dropped the AreaGroup count links and the pill nav markup on /practice · the same links render in ContentsGroup (.cb-group-count) and in the hero's On this page rows */
 /* Hallmark · dropped "Customer engagement" on the Story Bank cards · 54 names it as an eyebrow; the section head already says Choose a customer story */
