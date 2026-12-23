@@ -537,7 +537,8 @@ test('twins: designs, worksheets and classic designs link both ways', async ({ p
   const twin = (label: string) => page.locator('p', { hasText: `${label}:` }).getByRole('link')
   const classic = '/learn/ai-systems-design/classic-ai-designs/logistics-exceptions-designing-around-a-policy-gate'
   await page.goto('/design/sales-copilot')
-  await expect(twin('Practise this as a worksheet')).toHaveAttribute('href', '/practice/sales-copilot')
+  // A design names its worksheet once, under "Where next" (RD-13).
+  await expect(page.getByRole('region', { name: 'Where next' }).getByRole('link', { name: 'Sales copilot' })).toHaveAttribute('href', '/practice/sales-copilot')
   await page.goto('/practice/sales-copilot')
   await expect(twin('Read the worked design')).toHaveAttribute('href', '/design/sales-copilot')
   await page.goto('/design/logistics-exception-handling')
