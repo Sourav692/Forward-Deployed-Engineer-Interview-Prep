@@ -107,7 +107,7 @@ export default function AboutPage() {
             Report a Problem
           </h2>
           <p className="mt-2">
-            Every lesson, design and worksheet has a Report an issue link under its title, which opens an email that
+            Every lesson, design and worksheet has a Report an issue link, which opens an email that
             names the page. For anything else,{' '}
             <a href={reportHref({ title: 'About', path: '/about' })} className={link}>
               report an issue
