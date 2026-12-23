@@ -332,7 +332,7 @@ th { font-weight: 600; }
 }
 
 /* Long casebook prose retains a readable measure inside the approved shell. */
-.reading-section p, .detail-body p { max-width: 60ch; }
+.reading-section p, .detail-body p { max-width: 57ch; }
 .figure-caption { font-size: var(--text-sm); color: var(--color-muted); margin-top: var(--space-lg); }
 .reading-section pre { max-width: 100%; overflow-x: auto; background: var(--color-paper-2); padding: var(--space-md); margin-block: var(--space-lg); }
 .reading-section code { overflow-wrap: anywhere; }
@@ -356,7 +356,7 @@ th { font-weight: 600; }
 
 /* Compact approved case heading inside the real site navigation. */
 .editorial-page .casebook-rewrite-page .cb-case-head { border-bottom: 0; padding-bottom: 0; margin-bottom: 32px; }
-.editorial-page .casebook-rewrite-page .cb-purpose-text { font-size: 1.2rem; line-height: 1.6; max-width: 75ch; }
+.editorial-page .casebook-rewrite-page .cb-purpose-text { font-size: 1.2rem; line-height: 1.6; max-width: 57ch; }
 .editorial-page .casebook-rewrite-page .cb-facts { display: flex; flex-wrap: wrap; gap: 24px; border: 0; margin-block: 24px; }
 .editorial-page .casebook-rewrite-page .cb-facts > div { border: 0; padding: 0; }
 
