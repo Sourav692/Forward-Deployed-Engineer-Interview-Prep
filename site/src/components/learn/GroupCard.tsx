@@ -27,10 +27,12 @@ export function GroupCard({
 
   return (
     <article className={cx('cb-group-card relative flex w-full flex-col', !live && 'is-soon')}>
-      <div className="flex min-h-6 flex-wrap items-center gap-2">
-        {!live && <Tag>Coming soon</Tag>}
-      </div>
-      <h2 className="cb-entry-title mt-3">
+      {!live && (
+        <div className="mb-3">
+          <Tag>Coming soon</Tag>
+        </div>
+      )}
+      <h2 className="cb-entry-title">
         {live ? (
           <Link href={groupHref(group.slug)} className={cx('after:absolute after:inset-0', focusRing)}>
             {group.title}

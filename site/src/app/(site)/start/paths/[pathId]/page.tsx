@@ -3,11 +3,13 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { FLAG_HELP, FLAG_ORDER, PATHS, getPathById, pathVariants, personaFor } from '@/lib/paths'
 import { moduleTag, trackTag } from '@/lib/curriculum-href'
-import { getModuleBySlug, getTracks, learnHref, moduleInput, trackModules } from '@/lib/learn'
+import { allMinutes, getModuleBySlug, getTracks, learnHref, moduleInput, trackModules } from '@/lib/learn'
+import type { CurriculumModule } from '@/lib/curriculum-types'
 import { Breadcrumbs } from '@/components/learn/Breadcrumbs'
 import { PathFlag } from '@/components/learn/PathFlag'
-import { ModuleStatusBadge, StorageNotice } from '@/components/learn/ProgressIslands'
+import { ModuleStatusBadge, StorageNotice, TrackProgress } from '@/components/learn/ProgressIslands'
 import { ChoosePathPanel } from '@/components/start/ChoosePath'
+import { OpenNextTrack } from '@/components/start/OpenNextTrack'
 import { Tag, cx, focusRing } from '@/components/ui'
 import { breadcrumbJsonLd, pageMetadata } from '@/lib/seo'
 import { JsonLd } from '@/components/JsonLd'
@@ -37,6 +39,18 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 
 const link = cx('rounded-sm font-semibold text-accent underline underline-offset-2 hover:text-accent-hover', focusRing)
 
+/** The modules as rows, with each run of Coming soon modules folded into one "Planned" row. */
+function moduleRows(modules: CurriculumModule[]): (CurriculumModule | CurriculumModule[])[] {
+  const rows: (CurriculumModule | CurriculumModule[])[] = []
+  for (const m of modules) {
+    const last = rows.at(-1)
+    if (m.status !== 'coming-soon') rows.push(m)
+    else if (Array.isArray(last)) last.push(m)
+    else rows.push([m])
+  }
+  return rows
+}
+
 export default async function PathPage({ params }: { params: Promise<Params> }) {
   const path = getPathById((await params).pathId)
   if (!path) notFound()
@@ -50,6 +64,9 @@ export default async function PathPage({ params }: { params: Promise<Params> }) 
   const tracks = getTracks().map((t) => ({ track: t, modules: [...trackModules(t)].sort(byCode) }))
   // Count the modules this page lists, so the totals match the rows (a hidden registry module is not one of them).
   const listed = tracks.flatMap((t) => t.modules)
+  // One object per module: the badges and OpenNextTrack share it, so the page carries it once.
+  const inputs = new Map(listed.map((m) => [m.slug, moduleInput(m)]))
+  const minutes = allMinutes()
   const counts = FLAG_ORDER.map((f) => ({ f, n: listed.filter((m) => path.moduleFlags[m.slug] === f).length }))
 
   return (
@@ -117,7 +134,7 @@ export default async function PathPage({ params }: { params: Promise<Params> }) 
           <h2 id="sequence" className="text-xl font-semibold tracking-[-0.01em]">
             Modules, Track by Track
           </h2>
-          <p className="mt-1 text-sm text-muted">Work through the tracks in this order. Each module shows its flag on this path and your status.</p>
+          <p className="mt-1 text-sm text-muted">Work through the tracks in this order. Open a track to see each module, its flag on this path and your status.</p>
           <dl className="mt-3 grid gap-x-4 gap-y-1.5 text-xs text-muted sm:grid-cols-2">
             {FLAG_ORDER.map((f) => (
               <div key={f} className="flex items-center gap-2">
@@ -129,25 +146,52 @@ export default async function PathPage({ params }: { params: Promise<Params> }) 
             ))}
           </dl>
 
-          <ol className="mt-6 space-y-6">
+          <ol className="mt-6 border-t border-border-strong">
             {tracks.map(({ track, modules }) => {
               const onPath = modules.filter((m) => path.moduleFlags[m.slug] !== 'skip')
+              const name = (
+                <h3 className="cb-small-head flex min-w-0 flex-1 items-baseline gap-2">
+                  {/* Only Learn tracks have a code; the interview track's title says what it is. */}
+                  <span className="min-w-9 shrink-0 text-xs font-semibold tabular-nums text-subtle">{trackTag(track)}</span>
+                  <span>{track.title}</span>
+                </h3>
+              )
+              if (onPath.length === 0) {
+                return (
+                  <li key={track.slug} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-border py-3 pl-6 text-sm text-muted">
+                    {name}
+                    <span className="flex items-center gap-2 pl-11 sm:pl-0">
+                      <PathFlag flag="skip" size="xs" /> Not part of this path
+                    </span>
+                  </li>
+                )
+              }
               return (
-                <li key={track.slug}>
-                  <h3 className="cb-small-head flex flex-wrap items-baseline gap-2 text-base font-semibold">
-                    {/* Only Learn tracks have a code; the interview track's title says what it is. */}
-                    {trackTag(track) && <span className="text-xs font-semibold tabular-nums text-subtle">{trackTag(track)}</span>}
-                    <Link href={learnHref.track(track.slug)} className={cx('rounded-sm hover:text-accent', focusRing)}>
-                      {track.title}
-                    </Link>
-                  </h3>
-                  {onPath.length === 0 ? (
-                    <p className="mt-1 flex items-center gap-2 text-sm text-muted">
-                      <PathFlag flag="skip" size="xs" /> Not part of this path.
-                    </p>
-                  ) : (
-                    <ul className="mt-2 divide-y divide-border rounded-md border border-border bg-surface">
-                      {modules.map((m) => {
+                <li key={track.slug} className="border-b border-border">
+                  <details id={`track-${track.slug}`} open={track.slug === start?.track} className="cb-track">
+                    <summary className={cx('flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 py-3', focusRing)}>
+                      {name}
+                      <span className="flex w-full items-center gap-4 pl-11 text-xs text-muted sm:w-72 sm:pl-0">
+                        <span className="w-24 shrink-0 tabular-nums">
+                          {onPath.length} {onPath.length === 1 ? 'module' : 'modules'}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <TrackProgress trackSlug={track.slug} minutes={minutes} />
+                        </span>
+                      </span>
+                    </summary>
+                    <ul className="mb-4 divide-y divide-border rounded-md border border-border bg-surface sm:ml-6">
+                      {moduleRows(modules).map((m) => {
+                        if (Array.isArray(m)) {
+                          return (
+                            <li key={m[0].slug} className="px-3 py-2.5 text-sm text-muted">
+                              <span className="font-medium">
+                                Planned: {m.length} {m.length === 1 ? 'module' : 'modules'}.
+                              </span>{' '}
+                              {m.map((x) => x.title).join(', ')}
+                            </li>
+                          )
+                        }
                         const flag = path.moduleFlags[m.slug]
                         return (
                           <li key={m.slug} className="flex flex-col gap-1.5 px-3 py-2.5 sm:flex-row sm:items-center sm:gap-3">
@@ -163,17 +207,23 @@ export default async function PathPage({ params }: { params: Promise<Params> }) 
                             <div className="flex min-w-0 flex-wrap items-center gap-2 pl-11 sm:pl-0">
                               <PathFlag flag={flag} size="xs" srPrefix="Flag:" />
                               {m.status === 'partly' && <Tag>Partly ready</Tag>}
-                              <ModuleStatusBadge input={moduleInput(m)} size="xs" />
+                              <ModuleStatusBadge input={inputs.get(m.slug)!} size="xs" />
                             </div>
                           </li>
                         )
                       })}
+                      <li className="px-3 py-2.5 text-sm">
+                        <Link href={learnHref.track(track.slug)} className={link}>
+                          Open the track page
+                        </Link>
+                      </li>
                     </ul>
-                  )}
+                  </details>
                 </li>
               )
             })}
           </ol>
+          <OpenNextTrack pathId={path.id} startTrack={start?.track} modules={[...inputs.values()]} />
         </section>
 
         {variants.length > 0 && (
