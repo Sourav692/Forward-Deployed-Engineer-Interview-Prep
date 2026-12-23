@@ -11,8 +11,8 @@ import { fullCasebookHref } from '@/lib/casebook-interview'
 import './casebook-interview.css'
 import { CASEBOOK_MODULE } from '@/lib/scenario'
 import { Breadcrumbs, type Crumb } from '@/components/learn/Breadcrumbs'
-import { BeforeYouStart, Fact, WhereNext } from '@/components/PageIntro'
-import { PageHead } from '@/components/editorial/PageHead'
+import { BeforeYouStart, Fact, TwinLinks, WhereNext } from '@/components/PageIntro'
+import { PageFacts, PageHead, ReportLink } from '@/components/editorial/PageHead'
 import { pageTwins } from '@/lib/twins'
 import { SHOW_STUDY_TIME } from '@/lib/study-time'
 
@@ -69,20 +69,8 @@ export async function CaseStudyPage({
         tag={rewrite ? undefined : study.ref.trackTitle}
         standfirst={rewrite?.subtitle}
         title={study.title}
-        facts={[
-          { term: 'Kind', value: MODES[meta.mode].label },
-          { term: 'Level', value: itemLevel(`${study.ref.trackId}/${study.ref.slug}`, meta.difficulty) },
-          ...(showInterview ? [{ term: 'View', value: 'Interview prep' }] : []),
-          ...(rewrite ? [{ term: 'Sections', value: showInterview && interview ? String(interview.sections.length) : '5' }] : SHOW_STUDY_TIME
-            ? [{ term: 'Reading time', value: documents.length > 1 ? `${documents.length} documents, ${minutes} min in total` : `${minutes} min` }]
-            : documents.length > 1
-              ? [{ term: 'Documents', value: String(documents.length) }]
-              : []),
-        ]}
-        updated={rewrite?.updated ?? study.ref.updated}
-        twins={twins}
-        report={{ title: study.title, path: pagePath }}
       >
+        <p className="cb-spec">{[itemLevel(`${study.ref.trackId}/${study.ref.slug}`, meta.difficulty), ...(rewrite ? [study.ref.trackTitle] : [])].join(' · ')}</p>
         {/* A chapters case says all of this on its Introduction page instead. */}
         {!rewrite && !hasChapters(study) && (
           <BeforeYouStart meta={meta}>
@@ -94,22 +82,28 @@ export async function CaseStudyPage({
       {interview && <ViewToggle caseHref={caseHref} view={view} />}
 
       {showInterview && interview ? (
-        <>
-          <div className="iv-intro">
-            <p>
-              <strong>Interview view.</strong> The case brief, design walkthrough, technical deep dives and quick review,
-              condensed into bullets, tables and lines to say out loud, with interactive diagrams to step through.
-            </p>
-            <p>
-              Want to go deep? The <a href={fullCasebookHref(caseHref)}>full casebook</a> has the complete reasoning in
-              prose, the original diagrams, practice questions with worked answers and the sources.
-            </p>
-          </div>
-          <CasebookInterview payload={interview} fullHref={fullCasebookHref(caseHref)} />
-        </>
+        <CasebookInterview payload={interview} fullHref={fullCasebookHref(caseHref)} />
       ) : rewrite ? <>
         <CasebookReader payload={rewrite} progressId={`${study.ref.trackId}/${study.ref.slug}`} legacyTabs={(study.ref.tabs ?? []).map(tab => tab.id)} />
       </> : <CaseStudyView study={study} />}
+
+      <footer className="mt-12">
+        <PageFacts
+          facts={[
+            { term: 'Kind', value: MODES[meta.mode].label },
+            ...(showInterview ? [{ term: 'View', value: 'Interview prep' }] : []),
+            ...(rewrite ? [{ term: 'Sections', value: showInterview && interview ? String(interview.sections.length) : '5' }] : SHOW_STUDY_TIME
+              ? [{ term: 'Reading time', value: documents.length > 1 ? `${documents.length} documents, ${minutes} min in total` : `${minutes} min` }]
+              : documents.length > 1
+                ? [{ term: 'Documents', value: String(documents.length) }]
+                : []),
+          ]}
+          updated={rewrite?.updated ?? study.ref.updated}
+        />
+        {/* Where next, below, already links the counterpart. */}
+        <TwinLinks links={twins.filter((t) => !related.counterpart || t.href !== scenarioHref(related.counterpart))} />
+        <ReportLink report={{ title: study.title, path: pagePath }} />
+      </footer>
 
       <WhereNext reviews={related.reviews} counterpart={related.counterpart} next={null} />
     </div>
@@ -175,11 +169,6 @@ function ViewToggle({ caseHref, view }: { caseHref: string; view: 'interview' | 
         <a href={caseHref} aria-current={view === 'interview' ? 'page' : undefined}>Interview view</a>
         <a href={fullCasebookHref(caseHref)} aria-current={view === 'full' ? 'page' : undefined}>Full casebook</a>
       </span>
-      <p className="iv-toggle-note">
-        {view === 'interview'
-          ? 'Condensed for interview prep. Switch to the full casebook to go deep.'
-          : 'The complete case in five sections. Switch to the interview view for the condensed version.'}
-      </p>
     </nav>
   )
 }
