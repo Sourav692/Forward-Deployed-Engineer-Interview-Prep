@@ -23,6 +23,7 @@ import {
 import type { CurriculumModule } from '@/lib/curriculum-types'
 import { Breadcrumbs } from '@/components/learn/Breadcrumbs'
 import { CheckpointPanel } from '@/components/learn/CheckpointPanel'
+import { TRACKS } from '@/lib/curriculum'
 import { getCheckpoint } from '@/lib/checkpoints'
 import { ConfidenceControl } from '@/components/learn/ConfidenceControl'
 import { COPY } from '@/components/learn/copy'
@@ -60,12 +61,14 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { trackSlug, moduleSlug } = await params
   const mod = getModule(trackSlug, moduleSlug)
   if (!mod) return {}
+  // A scaffold module has no objective yet; its scope says what it will cover.
+  const about = capitalise(mod.objective || mod.scope)
   return pageMetadata({
     path: learnHref.module(mod),
-    title: `${mod.title} · ${getTrack(trackSlug)?.title ?? mod.track}`,
+    // A module named like a track adds its own track, so no two pages share a title.
+    title: TRACKS.some((t) => t.title === mod.title) ? `${mod.title} · ${getTrack(trackSlug)?.title}` : mod.title,
     ogTitle: mod.title,
-    // A scaffold module has no objective yet; its scope says what it will cover.
-    description: capitalise(mod.objective || mod.scope),
+    description: about.length < 50 ? `${mod.title}: ${about}.` : about,
   })
 }
 

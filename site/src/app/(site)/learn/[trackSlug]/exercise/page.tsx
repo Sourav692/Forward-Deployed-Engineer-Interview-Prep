@@ -30,8 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!page) return {}
   return pageMetadata({
     path: page.exercise.href,
-    title: `${page.exercise.title} · ${page.track.title}`,
-    ogTitle: page.exercise.title,
+    title: page.exercise.title,
     description: capitalise(page.section.exercise),
     type: 'article',
   })

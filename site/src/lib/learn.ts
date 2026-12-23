@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { cache } from 'react'
 import { marked } from 'marked'
 import { getCheckpoint } from './checkpoints'
+import { lessonDescription } from './describe'
 import { LESSONS, MODULES, TRACKS } from './curriculum'
 import { INTERVIEW_TRACK, LISTED_ELSEWHERE, MODULE_HOMES, curriculumHref, isLearnTrack } from './curriculum-href'
 import { groupHref, groupOfTrack } from './learn-stages'
@@ -323,6 +324,8 @@ const lessonFile = (l: LearnLesson) => join(LEARN_DIR, l.track, l.module, `${l.s
 
 export type LessonPage = {
   lesson: LearnLesson
+  /** For search results and share cards. */
+  description: string
   track: CurriculumTrack
   section: CurriculumSection | undefined
   module: CurriculumModule
@@ -350,12 +353,14 @@ export const getLessonPage = cache((trackSlug: string, moduleSlug: string, lesso
 
   const file = lessonFile(lesson)
   if (!existsSync(file)) throw new Error(`Lesson file missing: ${file}. Run \`npm run sync\`.`)
-  const doc = parseReading(readFileSync(file, 'utf8'), 'lesson')
+  const raw = readFileSync(file, 'utf8')
+  const doc = parseReading(raw, 'lesson')
 
   const siblings = readingList(mod).home
   const index = siblings.findIndex((l) => l.slug === lesson.slug)
   return {
     lesson,
+    description: lessonDescription(raw, lesson.title, capitalise(mod.objective)),
     track,
     section: getSection(mod),
     module: mod,
