@@ -143,7 +143,8 @@ export const NAV = [
 export const UTILITY_NAV = [{ id: 'progress', label: 'Progress', href: '/progress', match: ['/progress'] }] as const
 
 /**
- * The footer, in order (audit checks PR-05, PR-06, IA-15). The mobile menu lists the
+ * The footer's Reference and About links (audit checks PR-05, PR-06, IA-15); the layout adds
+ * the areas from `NAV` as the Study column. The mobile menu lists the
  * ones that have an icon (Glossary, Library, Settings), so Settings is reachable at
  * every width. "Report an issue" follows these.
  */

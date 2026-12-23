@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { Analytics } from '@vercel/analytics/next'
 import { Inter } from 'next/font/google'
 import Link from 'next/link'
-import { FOOTER_NAV, SITE_URL, reportHref } from '@/lib/editorial'
+import { FOOTER_NAV, NAV, SITE_URL, UTILITY_NAV, reportHref } from '@/lib/editorial'
 import { SITE } from '@/lib/registry'
 import { SearchDialog } from '@/components/SearchDialog'
 import { ThemeToggle } from '@/components/ThemeToggle'
@@ -19,6 +19,14 @@ const inter = Inter({
   variable: '--font-inter',
   display: 'swap',
 })
+
+const footerLink = 'inline-flex min-h-11 min-w-11 items-center text-muted underline-offset-2 hover:text-text hover:underline'
+const isAbout = (id: string) => id === 'about' || id === 'changelog'
+const FOOTER_COLUMNS = [
+  { title: 'Study', items: NAV },
+  { title: 'Reference', items: [...FOOTER_NAV.filter((i) => !isAbout(i.id)), ...UTILITY_NAV] },
+  { title: 'About', items: FOOTER_NAV.filter((i) => isAbout(i.id)) },
+]
 
 export const metadata: Metadata = {
   title: {
@@ -90,25 +98,33 @@ export default async function RootLayout({
         </main>
 
         <footer className="shell-chrome no-print mt-24 border-t border-border">
-          <div className="mx-auto max-w-[90rem] space-y-3 px-4 py-8 text-[0.8125rem] text-subtle sm:px-6">
-            <p>
-              {SITE.name} — {SITE.tagline}. Your answers are stored in this browser only.
-            </p>
-            <nav aria-label="Footer">
-              <ul className="flex flex-wrap gap-x-4">
-                {FOOTER_NAV.map((item) => (
-                  <li key={item.id}>
-                    <Link href={item.href} className="inline-flex min-h-11 min-w-11 items-center text-muted underline underline-offset-2 hover:text-text">
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-                <li>
-                  <a href={reportHref()} className="inline-flex min-h-11 min-w-11 items-center text-muted underline underline-offset-2 hover:text-text">
-                    Report an issue
-                  </a>
-                </li>
-              </ul>
+          <div className="mx-auto grid max-w-[90rem] gap-8 px-4 py-10 text-sm sm:px-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+            <div>
+              <Logo />
+              <p className="mt-2 max-w-sm text-muted">{SITE.tagline}. Your answers are stored in this browser only.</p>
+            </div>
+            <nav aria-label="Footer" className="grid gap-6 sm:grid-cols-3">
+              {FOOTER_COLUMNS.map(({ title, items }) => (
+                <div key={title}>
+                  <h2 className="text-sm font-semibold text-text">{title}</h2>
+                  <ul className="mt-1">
+                    {items.map((item) => (
+                      <li key={item.href}>
+                        <Link href={item.href} className={footerLink}>
+                          {item.label}
+                        </Link>
+                      </li>
+                    ))}
+                    {title === 'About' && (
+                      <li>
+                        <a href={reportHref()} className={footerLink}>
+                          Report an issue
+                        </a>
+                      </li>
+                    )}
+                  </ul>
+                </div>
+              ))}
             </nav>
           </div>
         </footer>
