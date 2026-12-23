@@ -176,6 +176,7 @@
 
 /* What is ready today: the one ink band */
 .band {
+  position: relative;
   --band-ink: var(--color-band-ink);
   margin-top: var(--section-gap);
   padding-block: var(--section-gap-s);
@@ -184,6 +185,10 @@
   clip-path: inset(0 -100vmax);
   color: var(--band-ink);
 }
+/* On dark paper the band is only a step darker, so a full-width rule marks each edge. */
+:global(.dark) .band::before, :global(.dark) .band::after { content: ""; position: absolute; left: 50%; width: 100vw; transform: translateX(-50%); border-top: var(--rule-hair) solid var(--color-rule-2); }
+:global(.dark) .band::before { top: 0; }
+:global(.dark) .band::after { bottom: 0; }
 .band :is(h2, th, td) { color: var(--band-ink); }
 .band p { color: var(--band-ink); }
 .tables { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-lg); }
