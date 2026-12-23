@@ -151,7 +151,7 @@
 .heroLead { margin-top: var(--space-lg); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-xl); }
 .express { margin-top: var(--space-md); font-family: var(--font-display); font-variation-settings: "opsz" 12; }
-.express a { font-weight: 500; }
+.express a { display: inline-block; padding-block: 0.8rem; font-weight: 500; }
 
 /* Areas: contents as rows */
 .rows { margin-top: var(--space-2xl); border-top: var(--rule-hair) solid var(--color-rule-2); }
