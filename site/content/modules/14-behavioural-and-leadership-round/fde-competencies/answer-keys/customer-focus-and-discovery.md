@@ -87,7 +87,7 @@ It's a method question. Give the process, then one illustration.
 
 > "The estimate was wrong because I scoped from the workload inventory, not the dependency graph. I sized the migration from the jobs we could see. I never traced lineage to find who read their outputs. Profiling the second region exposed downstream reporting jobs nobody had listed. Data-residency rules also forced some datasets to cut over in a fixed order. I rebuilt the plan from lineage. I mapped consumers per table, turned residency constraints into hard ordering rules, and sequenced cutover waves around both. The sponsor got two costed options: phase the region or move the date. We phased it. Delivery came later than first promised, with zero go-live escalations. Discovery now includes a lineage pass before I commit to any date."
 
-**NEEDS INPUT: this one is yours to write.**
+[FILL: your own story, drafted from the list below. The answer above is a worked example.]
 
 **What's being tested:** whether your estimates are calibrated, and whether you notice mid-flight or only at the deadline.
 
