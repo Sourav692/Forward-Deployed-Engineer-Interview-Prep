@@ -49,6 +49,6 @@ Run the repository's content checks from `site/` after documentation changes. No
 
 `coverage.json` maps source teaching units to their new lesson, behavioural evidence, and retained deeper source. Core pagination is in memory. Notebook 08 and the extended capstone own persistent resume. Notebook 09 and the existing interview pack own interview practice. Do not report a core pass as evidence for the extended contract or an independent human assessment.
 
-The notebooks preserve the service's limited teaching contracts. HTTPX phase timeouts do not enforce a hard total deadline. Adding an idempotency header does not establish provider support. Atomic replacement does not establish power-loss durability or concurrent-writer safety. Local quota waits do not coordinate a fleet. The simulator keeps state only in its own process.
+The notebooks preserve the service's limited teaching contracts. HTTPX phase timeouts do not enforce a hard total deadline. Adding an idempotency header does not establish provider support. Atomic replacement does not establish power-loss durability or concurrent-writer safety. Local quota waits do not coordinate a fleet. By default, the simulator keeps state in its own process. The introductory HTTPX notebook opts into SQLite to inspect persistent tickets and request history.
 
 Human timing, a usability pilot, and observed interview calibration remain pending. Record actual findings separately from automated results. Generated files and passing tests do not establish teaching quality by themselves.
