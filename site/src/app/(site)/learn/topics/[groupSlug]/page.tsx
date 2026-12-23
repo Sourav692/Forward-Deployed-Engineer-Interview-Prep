@@ -31,7 +31,7 @@ const findGroup = (slug: string) => liveGroups().find((g) => g.slug === slug)
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const group = findGroup((await params).groupSlug)
   if (!group) return {}
-  return pageMetadata({ path: groupHref(group.slug), title: group.title, description: group.summary })
+  return pageMetadata({ path: groupHref(group.slug), title: `${group.title} Tracks`, ogTitle: group.title, description: group.summary })
 }
 
 export default async function GroupPage({ params }: { params: Promise<Params> }) {

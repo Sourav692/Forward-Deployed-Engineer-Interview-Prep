@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   return study
     ? pageMetadata({
         path: fullCasebookHref(scenarioHref(study.ref)),
-        title: `${qualifiedTitle(study.ref)}: full casebook`,
+        title: `${study.title}: full casebook`,
         description: caseDescription(study),
       })
     : {}

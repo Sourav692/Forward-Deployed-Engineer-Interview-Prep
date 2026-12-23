@@ -17,6 +17,8 @@
  *    `og:image`, a favicon or exactly one `<h1>` (audit checks PR-02, PR-03, PR-10),
  *    or when a lesson, case or worksheet lacks its author and last-updated date (PQ-15),
  *    or one of those content pages lacks a report link (PR-15).
+ *    Fails when two sitemap pages share a <title>, or more than five a description, and
+ *    reports how many titles pass 60 characters, where search results cut them (RD-24).
  * 5. Fails when a fixed source in `src/lib/redirects.ts` does not answer with exactly
  *    one 308 (307 when temporary) to its destination, or that destination is not a 200
  *    page (IA-11).
@@ -121,10 +123,17 @@ function decode(path) {
  */
 const CODE = /\bT\d+\.\d+\b|\bI\d\b|\bG\d\d\b|(?<![&\w])#\d+|\bReview \d+/
 
+/** Pages by <title> and by meta description, to find shared ones. */
+const byTitle = new Map()
+const byDescription = new Map()
+const add = (map, key, path) => map.set(key, [...(map.get(key) ?? []), path])
+
 /** Head tags and headings every public page needs. */
 function headProblems(path, html) {
   const problems = []
   const title = html.match(/<title>([^<]*)<\/title>/)?.[1] ?? ''
+  add(byTitle, title, path)
+  add(byDescription, html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '', path)
   const heading = (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? '').replace(/<[^>]+>/g, '')
   for (const [tag, text] of [['<title>', title], ['<h1>', heading]]) {
     const code = text.match(CODE)?.[0]
@@ -159,6 +168,12 @@ await pool(pages, async (path) => {
     if (!linkedFrom.has(link)) linkedFrom.set(link, path)
   }
 })
+
+for (const [title, paths] of byTitle) if (paths.length > 1) errors.push(`${paths.length} pages share the title "${title}": ${paths.join(', ')}`)
+for (const [text, paths] of byDescription) {
+  if (paths.length > 5 || !text) errors.push(`${paths.length} page(s) have the description "${text}": ${paths.slice(0, 6).join(', ')}`)
+}
+const longTitles = [...byTitle.keys()].filter((t) => t.replace(/&#?\w+;/g, '&').length > 60).length
 
 for (const path of pages) {
   const code = status.get(path)
@@ -210,6 +225,7 @@ for (const [path, code] of status) {
 console.log(
   `check-routes: ${pages.length} sitemap URLs, ${extra.length} more internal links, ${status.size} fetched (${redirects} redirects), ${fixed.length} mapped redirects, ${readable} ready/partly modules checked`,
 )
+console.log(`check-routes: ${longTitles} of ${byTitle.size} titles are over 60 characters`)
 if (errors.length) {
   console.error(`\n${errors.length} problem(s):`)
   for (const e of errors) console.error(`  ${e}`)

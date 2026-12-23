@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { breadcrumbJsonLd, learningResourceJsonLd, pageMetadata } from '@/lib/seo'
 import { JsonLd } from '@/components/JsonLd'
-import { capitalise, getLessonPage, learnHref, lessonParams, moduleInput, sequenceModules, trackTrail } from '@/lib/learn'
+import { getLessonPage, learnHref, lessonParams, moduleInput, sequenceModules, trackTrail } from '@/lib/learn'
 import { Breadcrumbs } from '@/components/learn/Breadcrumbs'
 import { LessonActions } from '@/components/learn/LessonActions'
 import { LessonReader } from '@/components/learn/LessonReader'
@@ -40,9 +40,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   // The root layout's template appends "· Forward Deployed".
   return pageMetadata({
     path: page.lesson.href,
-    title: `${page.lesson.title} · ${page.module.title}`,
-    ogTitle: page.lesson.title,
-    description: capitalise(page.module.objective),
+    title: page.lesson.title,
+    description: page.description,
     type: 'article',
   })
 }
@@ -94,7 +93,7 @@ export default async function LessonPage({ params }: { params: Promise<Params> }
           ]),
           learningResourceJsonLd({
             name: lesson.title,
-            description: capitalise(mod.objective),
+            description: page.description,
             path: lesson.href,
             minutes: lesson.estMinutes,
             partOf: { name: mod.title, path: learnHref.module(mod) },
