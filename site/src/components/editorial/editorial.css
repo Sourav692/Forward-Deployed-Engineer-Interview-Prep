@@ -81,6 +81,8 @@
 
 .editorial-page a { text-decoration-color: var(--color-rule-2); text-underline-offset: 0.2em; }
 .editorial-page a:hover { text-decoration-color: var(--color-accent); }
+/* A text link is ink with an underline. The current item of a nav is marked by its own style. */
+.editorial-page a.text-accent:not([aria-current]) { text-decoration-line: underline; }
 .editorial-page :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
 /* Controls: an ink block and an ink-outlined block, square, label face. */
