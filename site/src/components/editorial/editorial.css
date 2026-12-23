@@ -320,7 +320,7 @@
 /* Reading text: Inter at 16/24 in a 60rem column, heads condensed, tables on hairlines. */
 .editorial-page .reading { font-size: 1rem; line-height: 1.5rem; color: var(--color-ink-2); max-width: 60rem; }
 /* Prose keeps a readable line; tables, code and diagrams use the full 60rem column. */
-.editorial-page :is(.reading, .prose) :is(p, ul, ol, blockquote) { max-width: 75ch; }
+.editorial-page :is(.reading, .prose) :is(p, ul, ol, blockquote) { max-width: 57ch; }
 .editorial-page section > h2 { font-size: var(--text-h2); line-height: 1.05; margin-bottom: 1.25rem; padding-top: 1rem; border-top: var(--rule-hair) solid var(--color-rule-2); }
 .editorial-page .reading h3 { font-size: var(--text-h3); line-height: 1.15; margin-top: 2rem; }
 .editorial-page .reading :is(h4, h5) { font-family: var(--font-body); font-weight: 600; font-variation-settings: normal; letter-spacing: 0; color: var(--color-ink); font-size: 1.0625rem; }
@@ -328,7 +328,7 @@
 .editorial-page .reading a { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-rule-2); }
 .editorial-page .reading a:hover { text-decoration-color: var(--color-accent); }
 .editorial-page .reading code { font-size: 0.875em; background: var(--color-paper-2); border: 0; }
-.editorial-page .reading blockquote { border-left: var(--rule-heavy) solid var(--color-ink); background: none; font-style: italic; color: var(--color-ink); padding-left: 1.25rem; }
+.editorial-page .reading blockquote { border-left: var(--rule-heavy) solid var(--color-ink); background: none; font-style: normal; color: var(--color-ink); padding-left: 1.25rem; }
 .editorial-page .reading hr { border-top: var(--rule-hair) solid var(--color-rule-2); }
 .editorial-page .reading .table-wrap { border: 0; border-top: 2px solid var(--color-ink); border-bottom: var(--rule-hair) solid var(--color-rule-2); max-width: none; }
 .editorial-page .reading table { font-size: 0.9375rem; }
