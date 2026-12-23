@@ -38,7 +38,7 @@ Reference review is an explicit selection:
 uv run --locked --group integrations python courses/resilient-api-integrations/verify.py --variant solution
 ```
 
-This runs all nine reference notebooks. It provides authored-code evidence, not an independent learner result. Review the reference after your own attempt.
+This runs the setup reference and all nine lesson reference notebooks, including the worked variations and explanation answers. It provides authored-code evidence, not an independent learner result. Review the reference after your own attempt. The [setup reference](solutions/00_setup.ipynb) also answers the prerequisite questions and missing-ticket variation.
 
 ## Verify the Extended Capstone
 

@@ -12,7 +12,7 @@ from integrations_course.checks import check, check_extended
 from integrations_course.verification import definition_namespace
 
 
-@pytest.mark.parametrize('path',sorted((COURSE/'solutions').glob('*.ipynb')),ids=lambda p:p.stem)
+@pytest.mark.parametrize('path',sorted((COURSE/'solutions').glob('0[1-9]*.ipynb')),ids=lambda p:p.stem)
 def test_solution_definitions(path):
     report=check(path.name[:2],definition_namespace(path),strict=True,verbose=False)
     assert report['complete'] and report['passed']==report['total']
