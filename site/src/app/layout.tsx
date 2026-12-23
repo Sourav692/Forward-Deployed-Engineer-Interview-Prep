@@ -93,16 +93,16 @@ export default async function RootLayout({
               {SITE.name} — {SITE.tagline}. Your answers are stored in this browser only.
             </p>
             <nav aria-label="Footer">
-              <ul className="flex flex-wrap gap-x-4 gap-y-2">
+              <ul className="flex flex-wrap gap-x-4">
                 {FOOTER_NAV.map((item) => (
                   <li key={item.id}>
-                    <Link href={item.href} className="text-muted underline underline-offset-2 hover:text-text">
+                    <Link href={item.href} className="inline-flex min-h-11 min-w-11 items-center text-muted underline underline-offset-2 hover:text-text">
                       {item.label}
                     </Link>
                   </li>
                 ))}
                 <li>
-                  <a href={reportHref()} className="text-muted underline underline-offset-2 hover:text-text">
+                  <a href={reportHref()} className="inline-flex min-h-11 min-w-11 items-center text-muted underline underline-offset-2 hover:text-text">
                     Report an issue
                   </a>
                 </li>
