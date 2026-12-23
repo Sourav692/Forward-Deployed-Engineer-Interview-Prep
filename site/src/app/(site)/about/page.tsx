@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { PageHead } from '@/components/editorial/PageHead'
 import Link from 'next/link'
 import { AUTHOR, FEEDBACK_EMAIL, RAG_COURSE_URL, reportHref } from '@/lib/editorial'
 import { getLearnManifest } from '@/lib/learn'
@@ -28,18 +29,20 @@ export default function AboutPage() {
     <div className="py-8 sm:py-10">
       <JsonLd data={breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Library', path: '/library' }, { name: 'About', path: '/about' }])} />
       <Breadcrumbs items={[{ label: 'Library', href: '/library' }, { label: 'About' }]} />
-      <header className="mb-8 max-w-3xl">
-        <h1 className="text-3xl font-semibold tracking-[-0.02em]">About</h1>
-        <p className="mt-3 text-base text-muted">
-          Forward Deployed is written and maintained by {AUTHOR}. It brings preparation for Forward Deployed Engineer
-          interviews into one place: the concepts, the worked system designs, timed practice and a review for the final
-          week.
-        </p>
-      </header>
+      <PageHead
+        title="About"
+        standfirst={
+          <>
+            Forward Deployed is written and maintained by {AUTHOR}. It brings preparation for Forward Deployed Engineer
+            interviews into one place: the concepts, the worked system designs, timed practice and a review for the final
+            week.
+            </>
+        }
+      />
 
-      <div className="max-w-3xl space-y-8 text-[0.9375rem] leading-relaxed text-muted">
+      <div className="max-w-3xl space-y-12 text-[0.9375rem] leading-relaxed text-muted">
         <section aria-labelledby="author">
-          <h2 id="author" className="text-lg font-semibold text-text">
+          <h2 id="author">
             About the Author
           </h2>
           <p className="mt-2">
@@ -58,7 +61,7 @@ export default function AboutPage() {
         </section>
 
         <section aria-labelledby="how-made">
-          <h2 id="how-made" className="text-lg font-semibold text-text">
+          <h2 id="how-made">
             How the Material Is Made
           </h2>
           <p className="mt-2">
@@ -85,7 +88,7 @@ export default function AboutPage() {
         </section>
 
         <section aria-labelledby="privacy">
-          <h2 id="privacy" className="text-lg font-semibold text-text">
+          <h2 id="privacy">
             Your Data
           </h2>
           <p className="mt-2">
@@ -100,7 +103,7 @@ export default function AboutPage() {
         </section>
 
         <section aria-labelledby="report">
-          <h2 id="report" className="text-lg font-semibold text-text">
+          <h2 id="report">
             Report a Problem
           </h2>
           <p className="mt-2">

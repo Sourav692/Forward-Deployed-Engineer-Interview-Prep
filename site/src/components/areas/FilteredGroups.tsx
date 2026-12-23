@@ -6,7 +6,6 @@ import { ChipGroup, type ChipOption } from '@/components/learn/ChipGroup'
 import { COPY } from '@/components/learn/copy'
 import { Button, EmptyState } from '@/components/ui'
 import { ContentsGroup } from '@/components/editorial/ContentsGroup'
-import { AreaGroup, LinkList } from './Area'
 import type { GroupItem, TrackGroup } from './data'
 import { SHOW_STUDY_TIME } from '@/lib/study-time'
 
@@ -33,7 +32,6 @@ export function FilteredGroups({
   noun,
   unit,
   time: timeProp = false,
-  contents = false,
 }: {
   groups: TrackGroup[]
   levels: Record<Level, string>
@@ -42,8 +40,6 @@ export function FilteredGroups({
   /** Each group's count label: ['case', 'cases']. */
   unit: [string, string]
   time?: boolean
-  /** Render each group as a casebook contents block (`ContentsGroup`) instead of a card. */
-  contents?: boolean
 }) {
   // The reading-time filter goes with the rest of the study time (SHOW_STUDY_TIME).
   const time = timeProp && SHOW_STUDY_TIME
@@ -92,17 +88,9 @@ export function FilteredGroups({
         {visible} of {total} {noun} shown
       </p>
       {shown.length > 0 ? (
-        <div className={contents ? undefined : 'space-y-4'}>
-          {shown.map((g) => contents ? <ContentsGroup key={g.id} group={g} unit={unit} /> : (
-            <AreaGroup
-              key={g.id}
-              id={g.id}
-              title={g.title}
-              blurb={g.blurb}
-              action={{ label: `${g.items.length} ${g.items.length === 1 ? unit[0] : unit[1]}`, href: g.href }}
-            >
-              <LinkList items={g.items} />
-            </AreaGroup>
+        <div>
+          {shown.map((g) => (
+            <ContentsGroup key={g.id} group={g} unit={unit} />
           ))}
         </div>
       ) : (

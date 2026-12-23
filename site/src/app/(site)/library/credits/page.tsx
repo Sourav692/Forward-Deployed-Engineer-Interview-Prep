@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { PageHead } from '@/components/editorial/PageHead'
 import Link from 'next/link'
 import { getLearnManifest, getModuleBySlug, inlineHtml, learnHref, type LearnLesson } from '@/lib/learn'
 import type { Rights } from '@/lib/curriculum-types'
@@ -55,25 +56,26 @@ export default function CreditsPage() {
     <div className="py-8 sm:py-10">
       <JsonLd data={breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Library', path: '/library' }, { name: 'Credits', path: '/library/credits' }])} />
       <Breadcrumbs items={[{ label: 'Library', href: '/library' }, { label: 'Credits' }]} />
-      <header className="mb-8 max-w-3xl">
-        <p className="text-xs font-semibold uppercase tracking-[0.1em] text-subtle">Library</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-[-0.02em]">Credits</h1>
-        <p className="mt-3 text-base text-muted">
-          {total} lessons draw on work by other authors. Each one carries its credit line under the lesson; this page
-          collects them by source so you can see what each source contributes and where.
-        </p>
-        <p className="mt-3 text-[0.9375rem] text-muted">
-          Each source shows its status: <strong className="font-semibold text-text">licensed</strong> (a licence
-          covers it), <strong className="font-semibold text-text">permitted</strong> (the source allows this use, or the
-          lessons only summarise its ideas in our own words) or{' '}
-          <strong className="font-semibold text-text">being rewritten in our own words</strong> (the lessons stay up
-          until their rewrite is published).
-        </p>
-      </header>
+      <PageHead
+        title="Credits"
+        standfirst={
+          <>
+            {total} lessons draw on work by other authors. Each one carries its credit line under the lesson; this page
+            collects them by source so you can see what each source contributes and where.
+            </>
+        }
+      />
+      <p className="mb-10 max-w-3xl text-[0.9375rem] text-muted">
+        Each source shows its status: <strong className="font-semibold text-text">licensed</strong> (a licence
+        covers it), <strong className="font-semibold text-text">permitted</strong> (the source allows this use, or the
+        lessons only summarise its ideas in our own words) or{' '}
+        <strong className="font-semibold text-text">being rewritten in our own words</strong> (the lessons stay up
+        until their rewrite is published).
+      </p>
 
-      <div className="flex max-w-3xl flex-col gap-6">
-        <section className="rounded-lg border border-border bg-surface p-4 sm:p-5">
-          <h2 className="text-base font-semibold leading-snug">
+      <div className="flex max-w-3xl flex-col gap-10">
+        <section>
+          <h2>
             <a href={RAG_COURSE_URL} className={inlineLink}>
               RAG &amp; Agents Engineering
             </a>
@@ -89,9 +91,9 @@ export default function CreditsPage() {
           </p>
         </section>
         {groups.map((group) => (
-          <section key={group.credit} className="rounded-lg border border-border bg-surface p-4 sm:p-5">
+          <section key={group.credit}>
             <h2
-              className="text-base font-semibold leading-snug [&_em]:italic"
+              className="[&_em]:italic"
               dangerouslySetInnerHTML={{ __html: inlineHtml(group.credit) }}
             />
             <p className="mt-1 text-[0.8125rem] text-subtle">

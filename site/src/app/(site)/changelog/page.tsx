@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { PageHead } from '@/components/editorial/PageHead'
 import { CHANGELOG } from '@/lib/changelog'
 import { formatDate } from '@/lib/editorial'
 import { breadcrumbJsonLd, pageMetadata } from '@/lib/seo'
@@ -18,18 +19,15 @@ export default function ChangelogPage() {
     <div className="py-8 sm:py-10">
       <JsonLd data={breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Library', path: '/library' }, { name: 'Changelog', path: '/changelog' }])} />
       <Breadcrumbs items={[{ label: 'Library', href: '/library' }, { label: 'Changelog' }]} />
-      <header className="mb-8 max-w-3xl">
-        <h1 className="text-3xl font-semibold tracking-[-0.02em]">Changelog</h1>
-        <p className="mt-3 text-base text-muted">New features, new content and larger rewrites, newest first.</p>
-      </header>
+      <PageHead title="Changelog" standfirst="New features, new content and larger rewrites, newest first." />
       <ol className="flex max-w-3xl flex-col gap-6">
         {CHANGELOG.map((entry) => (
-          <li key={`${entry.date}-${entry.title}`} className="border-l-2 border-border pl-4">
+          <li key={`${entry.date}-${entry.title}`} className="border-t border-border-strong pt-4">
             <p className="text-[0.8125rem] text-subtle">
               <time dateTime={entry.date}>{formatDate(entry.date)}</time>
             </p>
-            <h2 className="mt-0.5 text-base font-semibold">{entry.title}</h2>
-            <p className="mt-1 text-sm leading-relaxed text-muted">{entry.summary}</p>
+            <h2 className="mt-1 text-lg font-semibold">{entry.title}</h2>
+            <p className="mt-1 text-base leading-relaxed text-muted">{entry.summary}</p>
           </li>
         ))}
       </ol>

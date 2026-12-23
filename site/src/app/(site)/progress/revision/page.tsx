@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { PageHead } from '@/components/editorial/PageHead'
 import { Breadcrumbs } from '@/components/learn/Breadcrumbs'
 import { RevisionList } from '@/components/progress/ProgressLists'
 import { dashboardData } from '@/lib/dashboard'
@@ -14,10 +15,7 @@ export default async function Page() {
   return (
     <div className="max-w-3xl">
       <Breadcrumbs items={[{ label: 'Progress', href: '/progress' }, { label: 'Revision Queue' }]} />
-      <header className="mb-6">
-        <h1 className="text-3xl font-semibold tracking-[-0.02em]">Revision Queue</h1>
-        <p className="mt-3 text-base text-muted">Modules to review: rated low, or whose rating has faded.</p>
-      </header>
+      <PageHead title="Revision Queue" standfirst="Modules to review: rated low, or whose rating has faded." />
       <RevisionList modules={(await dashboardData()).modules} />
     </div>
   )

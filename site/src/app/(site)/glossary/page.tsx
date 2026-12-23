@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { PageHead } from '@/components/editorial/PageHead'
 import { GLOSSARY, glossaryAnchor, type GlossaryGroup } from '@/lib/glossary'
 import { breadcrumbJsonLd, pageMetadata } from '@/lib/seo'
 import { JsonLd } from '@/components/JsonLd'
@@ -28,21 +29,17 @@ export default function GlossaryPage() {
     <div className="py-12">
       <JsonLd data={breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Library', path: '/library' }, { name: 'Glossary', path: '/glossary' }])} />
       <Breadcrumbs items={[{ label: 'Library', href: '/library' }, { label: 'Glossary' }]} />
-      <header className="max-w-2xl">
-        <h1 className="text-[2rem] font-bold leading-tight tracking-[-0.02em]">Glossary</h1>
-        <p className="mt-4 text-[1.0625rem] leading-relaxed text-muted">
-          Every acronym and term the site leans on, said the simple way. Where a term comes
-          up a lot in interviews, there is a line you can actually say out loud. Acronyms are
-          also spelled out the first time they appear on each page.
-        </p>
-      </header>
+      <PageHead
+        title="Glossary"
+        standfirst="Every acronym and term the site leans on, said the simple way. Where a term comes up a lot in interviews, there is a line you can actually say out loud. Acronyms are also spelled out the first time they appear on each page."
+      />
 
-      <nav aria-label="Glossary sections" className="no-print mt-8 flex flex-wrap gap-2">
+      <nav aria-label="Glossary sections" className="no-print flex flex-wrap gap-2">
         {GROUPS.map((g) => (
           <a
             key={g}
             href={`#${glossaryAnchor(g)}`}
-            className="rounded-full border border-border px-3 py-1 text-[0.8125rem] text-muted transition-colors hover:border-border-strong hover:text-text"
+            className="border border-border-strong px-3 py-1.5 text-[0.8125rem] text-muted transition-colors hover:border-text hover:text-text"
           >
             {g}
           </a>
@@ -56,10 +53,10 @@ export default function GlossaryPage() {
           )
           return (
             <section key={group} id={glossaryAnchor(group)} className="scroll-mt-20">
-              <h2 className="text-[1.25rem] font-semibold tracking-[-0.014em]">{group}</h2>
-              <dl className="mt-4 divide-y divide-border rounded-xl border border-border bg-surface">
+              <h2>{group}</h2>
+              <dl className="divide-y divide-border border-b border-border">
                 {entries.map((e) => (
-                  <div key={e.term} id={glossaryAnchor(e.term)} className="scroll-mt-20 px-4 py-3.5 sm:grid sm:grid-cols-[12rem_1fr] sm:gap-6">
+                  <div key={e.term} id={glossaryAnchor(e.term)} className="scroll-mt-20 py-3.5 sm:grid sm:grid-cols-[12rem_1fr] sm:gap-6">
                     <dt>
                       <span className="text-[0.9375rem] font-semibold">{e.term}</span>
                       {e.expansion && (
