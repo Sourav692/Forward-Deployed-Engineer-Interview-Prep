@@ -55,7 +55,7 @@ export function AnswerKeyReveal({
         <div className="space-y-6 border-t border-border px-4 py-4">
           {sections.map((section) => (
             <div key={section.key}>
-              <h4 className="mb-2.5 text-[0.75rem] font-bold uppercase tracking-[0.08em] text-accent">
+              <h4 className="mb-2.5 text-base font-semibold text-text">
                 {section.title}
               </h4>
               <Blocks blocks={section.blocks} />

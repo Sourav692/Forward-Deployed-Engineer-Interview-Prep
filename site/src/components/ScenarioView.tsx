@@ -363,7 +363,7 @@ function AnswerStatusFilterBar({
 function BehavioralReadingGuide() {
   return (
     <aside className="no-print mb-5 rounded-xl border border-accent/25 bg-accent-soft px-4 py-3.5">
-      <h2 className="text-[0.9375rem] font-semibold">A simple way to read these answers</h2>
+      <h2 className="text-base font-semibold">A simple way to read these answers</h2>
       <p className="mt-1 text-[0.875rem] leading-relaxed text-muted">
         Listen for four things: what the customer needed, the problem you owned, what you did,
         and what changed. You do not need to sound technical. Use clear words and a real example.
@@ -406,7 +406,7 @@ function BehavioralAnswer({
         {sections.length > 0 ? (
           sections.map((answer) => (
             <div key={answer.key}>
-              <h3 className="mb-2.5 text-[0.75rem] font-bold uppercase tracking-[0.08em] text-accent">
+              <h3 className="mb-2.5 text-lg font-semibold text-text">
                 {answer.title}
               </h3>
               <Blocks blocks={makeBehavioralAnswerEasyToRead(answer.blocks)} />
