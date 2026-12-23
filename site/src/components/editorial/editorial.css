@@ -322,6 +322,8 @@
 /* Prose keeps a readable line; tables, code and diagrams use the full 60rem column. */
 .editorial-page :is(.reading, .prose) :is(p, ul, ol, blockquote) { max-width: 57ch; }
 .editorial-page section > h2 { font-size: var(--text-h2); line-height: 1.05; margin-bottom: 1.25rem; padding-top: 1rem; border-top: var(--rule-hair) solid var(--color-rule-2); }
+/* The next section's heading brings its own rule. */
+.editorial-page .reading > hr:last-child { display: none; }
 .editorial-page .reading h3 { font-size: var(--text-h3); line-height: 1.15; margin-top: 2rem; }
 .editorial-page .reading :is(h4, h5) { font-family: var(--font-body); font-weight: 600; font-variation-settings: normal; letter-spacing: 0; color: var(--color-ink); font-size: 1.0625rem; }
 .editorial-page .reading strong { color: var(--color-ink); font-weight: 600; }
@@ -364,7 +366,8 @@
 
 .editorial-page .cb-case-head + .cb-rows { border-top: 0; margin-top: -1.25rem; }
 .editorial-page .cb-case-head + :is(div, ol) > :first-child:is(section, li),
-.editorial-page .cb-case-head + :is(div, ol) > section:first-child > h2 { border-top: 0; padding-top: 0; }
+.editorial-page .cb-case-head + :is(div, ol) > section:first-child > h2,
+.editorial-page .lesson-reading > .cb-case-head + div > div > section:first-child > h2 { border-top: 0; padding-top: 0; }
 
 /* Start and Learn ------------------------------------------------------------------ */
 

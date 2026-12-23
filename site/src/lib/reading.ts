@@ -108,7 +108,8 @@ export function parseReading(markdown: string, idPrefix: string): ReadingDocumen
 
   const flush = () => {
     if (pending.length === 0) return
-    const html = render(pending, links).trim()
+    // Source comments (the generator's banner) are not text. A comment shown in a code block is escaped, so it stays.
+    const html = render(pending, links).replace(/<!--[\s\S]*?-->/g, '').trim()
     if (html) current.chunks.push({ kind: 'html', html })
     pending = []
   }
