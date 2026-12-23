@@ -660,7 +660,7 @@ for (const path of ['/no-such-page', '/learn/no-such-track', '/design/no-such-ca
 test('path page: modules in code order, gap modules flagged Later', async ({ page }) => {
   await page.goto('/start/paths/beginner')
   // Each module row starts with its code in a span.
-  const rows = page.locator('main ol > li > ul > li')
+  const rows = page.locator('main ol > li > details > ul > li')
   const codes = await rows.evaluateAll((items) => items.map((li) => li.querySelector('span')?.textContent ?? ''))
   const t1 = codes.filter((c) => c.startsWith('T1.'))
   expect(t1).toEqual([...t1].sort((a, b) => a.localeCompare(b, 'en', { numeric: true })))
