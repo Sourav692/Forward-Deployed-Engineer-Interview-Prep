@@ -118,11 +118,10 @@
 /* Hero (Counter): the claim on the left, the practice card as the action on the right */
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   align-items: center;
   column-gap: var(--space-2xl);
-  min-height: calc(100svh - 3.75rem);
-  padding-block: var(--space-xl);
+  padding-block: var(--space-lg);
 }
 .heroHead { font-size: var(--text-display); line-height: 0.95; max-width: none; }
 .heroLead { margin-top: var(--space-lg); }
@@ -256,7 +255,7 @@
 .close .actions { margin-top: 0; }
 
 @media (max-width: 60rem) {
-  .hero { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-xl); min-height: 0; }
+  .hero { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-xl); }
   .beside, .tables { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-xl); }
   .insideHead { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-md); }
   .insideAreas, .insideGroups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -320,53 +319,16 @@
 .scoreOption input { accent-color: var(--text); }
 .scoreOption span:first-of-type { flex-shrink: 0; color: var(--text); font-variant-numeric: lining-nums tabular-nums; }
 
-/* The journey */
-.journeyTrack { --journey-progress: 0; margin-top: var(--space-xl); }
-.journeyPanel { overflow: hidden; border-block: var(--rule-hair) solid var(--border-strong); background: var(--surface); }
-.journeyHeader { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 3.5rem; padding: var(--space-sm) 0; border-bottom: var(--rule-hair) solid var(--border); }
-.viewToggle { display: none; }
-.motionLayout { display: none; }
-.staticLayout { display: grid; }
+/* The journey: two drawn scenes, side by side from 640px */
+.journey { display: grid; margin-top: var(--space-xl); border-block: var(--rule-hair) solid var(--border-strong); background: var(--surface); }
 .staticScene + .staticScene { border-top: var(--rule-hair) solid var(--border); }
 .staticMap { width: 100%; height: auto; max-height: 19rem; background: var(--surface-2); }
-.mapCaption { fill: var(--text-muted); font-family: var(--font-body); font-size: 13px; }
+.mapCaption { fill: var(--text-muted); font-family: var(--font-body); font-size: 20px; }
 .island { stroke-linecap: round; }
-.worldStage { width: 100%; display: flex; flex-direction: column; }
-.worldCanvas { height: 24rem; position: relative; }
-.worldCanvas canvas { display: block; touch-action: pan-y; }
-.worldInspector { padding: var(--space-2xs) var(--space-lg) var(--space-sm); }
-.componentButtons { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
-.componentButtons button { min-height: 2.75rem; padding: var(--space-xs) var(--space-sm); border: var(--rule-hair) solid var(--border-strong); font-size: var(--text-sm); color: var(--text-muted); cursor: pointer; background: var(--surface); }
-.componentButtons button:hover { color: var(--text); }
-.componentButtons button:active { background: var(--surface-2); }
-.componentButtons button:disabled { opacity: 0.55; cursor: not-allowed; }
-.componentButtons button[aria-pressed='true'] { color: var(--bg); border-color: var(--text); background: var(--text); }
-.worldPreview { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.mapWindow[data-ready='true'] .worldPreview { display: none; }
-.mapWindow[data-ready='false'] .worldStage { visibility: hidden; }
-.journeyTrack[data-scene='0'] .worldInspector { visibility: hidden; }
 
 @media (min-width: 640px) {
-  .staticLayout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .journey { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .staticScene + .staticScene { border-top: 0; border-left: var(--rule-hair) solid var(--border); }
-}
-
-@media (min-width: 960px) and (prefers-reduced-motion: no-preference) {
-  .viewToggle { display: inline-flex; min-height: 2.75rem; }
-  .journeyTrack[data-motion='true'] { height: 165svh; min-height: 900px; }
-  .journeyTrack[data-motion='true'] .journeyPanel { position: sticky; top: 88px; }
-  .journeyTrack[data-motion='true'] .staticLayout { display: none; }
-  .journeyTrack[data-motion='true'] .motionLayout { display: grid; grid-template-columns: minmax(0, 35%) minmax(0, 65%); min-height: 30rem; }
-  .journeyCopy { padding: var(--space-xl) var(--space-lg) var(--space-lg) 0; }
-  .sceneCopy { padding-left: var(--space-md); border-left: var(--rule-hair) solid var(--border); }
-  .sceneCopy + .sceneCopy { margin-top: var(--space-xl); }
-  .sceneButton { display: flex; align-items: baseline; gap: var(--space-xs); width: 100%; text-align: left; cursor: pointer; }
-  .sceneButton > span:first-child { color: var(--text-muted); font-variant-numeric: lining-nums tabular-nums; }
-  .journeyTrack[data-scene='0'] [data-copy-scene='0'], .journeyTrack[data-scene='1'] [data-copy-scene='1'] { border-left: var(--rule-heavy) solid var(--text); }
-  .sceneButton[aria-current] { color: var(--text); }
-  .mapWindow { position: relative; overflow: hidden; align-self: stretch; min-height: 30rem; display: flex; align-items: center; background: var(--surface-2); }
-  .journeyProgress { height: 2px; background: var(--border); margin-top: var(--space-sm); }
-  .journeyProgress > span { display: block; height: 100%; background: var(--text); transform: scaleX(var(--journey-progress)); transform-origin: left; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -375,10 +337,5 @@
 }
 
 @media print {
-  .motionLayout { display: none !important; }
-  .staticLayout { display: grid !important; }
-  .journeyTrack { height: auto !important; min-height: 0 !important; }
-  .journeyPanel { position: static !important; }
-  .viewToggle { display: none; }
   .home, .band { box-shadow: none; clip-path: none; }
 }

@@ -29,8 +29,7 @@ const KB = 1024
 
 /** Budgets in KB of gzipped first-load JS beyond the framework baseline. */
 const BUDGETS = [
-  // The 3D world loads near the journey, never as part of the initial landing visit.
-  { label: 'landing', match: (r) => r === '/', kb: 45 },
+  { label: 'landing', match: (r) => r === '/', kb: 32 },
   { label: 'lesson', match: (r) => r === '/learn/[trackSlug]/[moduleSlug]/[lessonSlug]', kb: 90 },
   { label: 'module', match: (r) => r === '/learn/[trackSlug]/[moduleSlug]', kb: 90 },
   { label: 'exercise', match: (r) => r === '/learn/[trackSlug]/exercise', kb: 90 },
