@@ -416,9 +416,10 @@
 .editorial-page .cb-track[open] > summary::before { transform: rotate(45deg); }
 .editorial-page .cb-track > summary:hover { background: var(--color-paper-2); }
 /* Interactive lab in a lesson (FE-10): a ruled frame the lab sizes, then a caption line. */
-.editorial-page .cb-lab-frame { margin: 0; border: var(--rule-hair) solid var(--color-rule-2); background: var(--color-paper); }
-.editorial-page .cb-lab-frame iframe { display: block; width: 100%; border: 0; }
-.editorial-page .cb-lab-frame figcaption { border-top: var(--rule-hair) solid var(--color-rule); padding: 0.5rem 1rem; font-size: 0.875rem; color: var(--color-muted); }
+.editorial-page .cb-lab-frame { max-width: 46rem; margin: 1.5rem 0; border: var(--rule-hair) solid var(--color-rule-2); background: var(--color-paper); }
+.editorial-page .cb-lab-frame iframe { display: block; width: 100%; padding-inline: 1rem; border: 0; border-block: var(--rule-hair) solid var(--color-rule); }
+.editorial-page .cb-lab-frame figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; padding: 1rem 1.25rem; }
+.editorial-page .cb-lab-frame__foot { padding: 0.5rem 1.25rem; font-size: 0.875rem; color: var(--color-muted); }
 /* Interactive lab in a lesson (FE-06): a ruled card with the lab's name and an Open link. */
 .editorial-page .cb-lab-card { border: var(--rule-hair) solid var(--color-rule-2); background: var(--color-paper); padding: 1.25rem 1.5rem; }
 .editorial-page .cb-lab-card__title { margin-top: 0.25rem; font-family: var(--font-body); font-weight: 600; font-size: 1.125rem; line-height: 1.25; color: var(--color-ink); }
